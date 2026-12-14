@@ -1,7 +1,9 @@
-# Revisa cada Pull Request antes de unirlo a main.
+# Verifica cada Pull Request y cada push a main. El despliegue lo hace Vercel.
 name: CI
 
 on:
+  push:
+    branches: [main]
   pull_request:
     branches: [main]
 

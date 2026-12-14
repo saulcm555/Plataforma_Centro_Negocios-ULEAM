@@ -4,7 +4,7 @@ Prototipo funcional web de la **Plataforma Integral de Empleo y Centro de Negoci
 
 El prototipo cubre la **Etapa 1 – Núcleo de empleo** del Modelo de Gestión. Tiene tres roles: candidato (estudiante o graduado), empresa y administrador. Funciona solo con un navegador: no requiere instalar nada ni usar cuentas del equipo, y todos los datos son **ficticios**.
 
-- **Prototipo desplegado:** `https://<usuario>.github.io/<repositorio>/` ← _reemplazar tras el primer despliegue_
+- **Prototipo desplegado:** https://centronegocios-uleam-prototipo.vercel.app/
 - **Diseño en Figma (evidencia de la fase de diseño):** archivo _Plataforma de Centro de Negocios – ULEAM_
 - **División del trabajo:** [docs/Division_Prototipo_Funcional.md](docs/Division_Prototipo_Funcional.md)
 
@@ -39,12 +39,12 @@ _Completar con nombres y apellidos._
 ## Tecnologías
 
 - **React 19 + TypeScript (estricto) + Vite**: SPA estática.
-- **React Router (HashRouter)**: rutas compatibles con GitHub Pages; recargar una página nunca da error 404.
+- **React Router (HashRouter)**: rutas compatibles con cualquier hosting estático; recargar una página nunca da error 404.
 - **CSS Modules + variables CSS**: los tokens vienen del sistema de diseño de Figma.
 - **lucide-react**: íconos. **Montserrat y Open Sans**: fuentes alojadas en el propio sitio con `@fontsource`.
 - **localStorage + datos semilla JSON**: persistencia simulada, sin backend ni claves expuestas.
 - **Vitest + Testing Library**: pruebas. **oxlint** (con reglas de accesibilidad `jsx-a11y`) y **Prettier**: calidad de código.
-- **GitHub Actions + GitHub Pages**: despliegue automático con HTTPS.
+- **Vercel**: despliegue automático con HTTPS. **GitHub Actions**: verificación de calidad (CI).
 
 ## Ejecutar localmente
 
@@ -64,14 +64,13 @@ npm run dev        # http://localhost:5173
 | `npm run test:watch` | Pruebas en modo observación |
 | `npm run lint:fix` / `npm run format` | Corrige el lint y el formato automáticamente |
 
-## Despliegue (GitHub Pages)
+## Despliegue (Vercel)
 
-1. Crear un repositorio **público** en GitHub y subir el código a la rama `main`.
-2. En el repositorio, ir a **Settings → Pages → Build and deployment → Source** y elegir **GitHub Actions**.
-3. Cada push a `main` ejecuta `.github/workflows/deploy.yml`, que corre `npm run check`, construye y publica. La URL aparece en la pestaña **Actions** (job _Desplegar_) y en **Settings → Pages**.
-4. Copiar esa URL al inicio de este README.
+1. El repositorio está conectado a **Vercel**: cada push a `main` publica automáticamente en https://centronegocios-uleam-prototipo.vercel.app/ y cada Pull Request recibe una URL de vista previa.
+2. Configuración del proyecto en Vercel: _Framework_ **Vite**, _Build command_ `npm run build`, _Output directory_ `dist`.
+3. Cada push y Pull Request a `main` ejecuta `.github/workflows/ci.yml` (tipos, lint, formato, pruebas y build).
 
-El sitio usa `base: './'` y HashRouter, así que funciona con cualquier nombre de repositorio sin cambiar la configuración. Los Pull Requests a `main` se validan con `.github/workflows/ci.yml`.
+El sitio usa `base: './'` y HashRouter, así que no necesita reglas de reescritura y funciona en cualquier hosting estático.
 
 **Entrega:** crear la etiqueta `v1.0` antes de las 10:00 del 16/12/2026 (`git tag v1.0 && git push origin v1.0`).
 
