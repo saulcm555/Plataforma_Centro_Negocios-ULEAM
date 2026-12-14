@@ -25,6 +25,11 @@ export const CONSENTIMIENTOS_VIGENTES: Record<TipoConsentimiento, TextoConsentim
     texto:
       'Autorizo el tratamiento de mis datos personales según la Política de privacidad (LOPDP).',
   },
+  alertasVacantes: {
+    version: '1.0',
+    vigenteDesde: '2026-12-01',
+    texto: 'Deseo recibir alertas de vacantes por correo electrónico.',
+  },
   compartirDatos: {
     version: '1.0',
     vigenteDesde: '2026-08-01',
