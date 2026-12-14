@@ -1,0 +1,23 @@
+.pagina {
+  max-width: 840px;
+  padding-block: var(--space-8) var(--space-12);
+}
+.texto {
+  display: grid;
+  gap: var(--space-3);
+  font: var(--text-body);
+}
+.texto h3 {
+  margin-top: var(--space-3);
+  font: var(--text-h4);
+}
+.acciones {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: center;
+  margin-top: var(--space-3);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-border-default);
+}
