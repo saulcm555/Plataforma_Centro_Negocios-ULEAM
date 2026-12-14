@@ -132,13 +132,24 @@ const form = useForm({
 |---|---|---|---|---|
 | Base | A1 Inicio público | `/` | Portal público | 1 |
 | Base | E2 Estados de interfaz | `/guia/estados` | Patrones de retroalimentación (criterio 4) | 1 |
-| F1 Registro y acceso | A2, A3, A4, A5 y páginas legales | `/registro`, `/registro/candidato`, `/verificar-correo`, `/ingresar`, `/terminos`, `/privacidad` | Anexo A.2; módulo Usuarios, roles y permisos | 2, 3 |
+| F1 Registro de candidato | A2 Tipo de cuenta, A3 Datos personales, cuenta y consentimientos | `/registro`, `/registro/candidato`, `/terminos`, `/privacidad` | Anexos A.1 y A.2 · Usuarios, roles y permisos | 3 |
+| F1 Verificación y acceso | A4 Verificar correo, A5 Iniciar sesión | `/verificar-correo`, `/ingresar` | Anexo A.2 · Usuarios, roles y permisos | 2 |
 | F2 Empresa y verificación | B1, B2, D2 | `/registro/empresa`, `/empresa`, `/admin/empresas` | Anexo A.3; SOP fase 4 (máximo 48 h laborables) | 4, 8 |
 | F3 Perfil y hoja de vida | C1, C2, C3 | `/candidato`, `/candidato/perfil`, `/candidato/hoja-de-vida` | Módulo Perfiles de candidatos; §10.2 | 5 |
 | F4 Vacantes y ATS | B3, B4, C4–C7, D1, D3 | `/empresa/vacantes*`, `/empresa/postulantes`, `/candidato/vacantes*`, `/candidato/postulaciones`, `/admin`, `/admin/vacantes` | Módulos Vacantes y pasantías, Postulaciones y ATS, Administración y reportes; §10.3 | 6, 7, 8 |
 | Adicional | E1 Ferias y eventos; afinidad con IA responsable (C5) | `/candidato/eventos`, `/candidato/vacantes/:id` | Etapas 2–4; §10.5 IA responsable | 4, 7 |
 
 _Cada integrante completa o ajusta su fila al terminar su parte._
+
+### Probar el registro de candidato (F1)
+
+1. Abre `#/registro`, elige Estudiante o Graduado y pulsa **Continuar**. Empresa lleva a B1 (Parte 4).
+2. Usa datos ficticios, por ejemplo Ana Ejemplo, cédula `1300000120`, fecha `13/10/2000` y celular `0990000000`. Selecciona una carrera o escribe una distinta en **Otra carrera**.
+3. Prueba con `ana@demo.ec` y una contraseña de demostración como `Prueba#2026`. Si repites el registro, el formulario detectará la cédula o el correo que ya usaste.
+4. Abre los documentos sin salir del formulario. Acepta los términos y autoriza el tratamiento de los datos de prueba. Las alertas de vacantes son opcionales. Cada aceptación guarda el texto, la versión y la fecha en el navegador.
+5. Pulsa **Crear cuenta y verificar correo**. Escribe `123456` en A4 para activar la cuenta y llegar a C1. Si cierras la pestaña antes de verificar, inicia sesión con el mismo correo y contraseña para continuar.
+
+Para ejecutar las pruebas de esta parte con Node 24, usa `npm test -- src/features/registro`.
 
 ## Accesibilidad (WCAG 2.2) incluida en la base
 
@@ -163,6 +174,8 @@ Estas medidas ya vienen en la base del proyecto:
 ## Declaración de uso de herramientas de IA
 
 Durante el desarrollo se usó **Claude (Anthropic) mediante Claude Code** como asistente. Generó la estructura base del proyecto (configuración, sistema de diseño, layouts, router, despliegue y pruebas) y apoyó el prototipo en Figma. El equipo revisó el código generado, lo adaptó y es responsable de él, y puede explicar cada parte en la sustentación. _Cada integrante debe agregar aquí cómo usó IA en su parte, si la usó._
+
+En la Parte 3 se utilizó **Codex (OpenAI)** para comparar A2 y A3 con Figma, implementar el registro y los documentos simulados, escribir pruebas y revisar la navegación por teclado y la vista móvil.
 
 ## Datos y privacidad
 

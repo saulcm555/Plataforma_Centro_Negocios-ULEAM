@@ -1,10 +1,5 @@
-import { PendingPage } from '@/app/pages/PendingPage'
-import { SCREENS } from '@/app/screens'
+import { PaginaLegal } from './Documentos'
 
-/**
- * PARTE 3 – Jair. Marcador temporal: reemplaza este componente por la pantalla real
- * (ver Figma y Division_Prototipo_Funcional.md). Mantén el `export default`: el router lo carga así.
- */
 export default function PrivacidadPage() {
-  return <PendingPage screen={SCREENS.privacidad} layout="public" />
+  return <PaginaLegal tipo="privacidad" />
 }
