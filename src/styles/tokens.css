@@ -1,0 +1,131 @@
+/*
+ * Tokens de diseño – fuente: Figma "01 · Sistema de diseño" (colección "ULEAM · Tokens").
+ * Regla del equipo: los componentes NUNCA usan colores ni medidas sueltas; siempre estas variables.
+ * Contrastes verificados sobre blanco: red-700 6.2:1 · red-800 8.6:1 · gray-700 7.0:1 ·
+ * neutral-900 16:1 · neutral-600 6.4:1. lime-500 (2.4:1) es solo decorativo, nunca para texto.
+ */
+:root {
+  /* ---------- Primitivos de marca ---------- */
+  --brand-red-900: #6e0a12;
+  --brand-red-800: #9a0e18;
+  --brand-red-700: #c1121f;
+  --brand-red-100: #fbe3e5;
+  --brand-red-50: #fdf2f3;
+  --brand-gray-700: #58595b;
+  --brand-lime-500: #8db63c;
+  --brand-lime-100: #eef5e0;
+
+  /* ---------- Neutros ---------- */
+  --neutral-0: #ffffff;
+  --neutral-50: #f7f8fa;
+  --neutral-100: #eef0f3;
+  --neutral-200: #dde1e6;
+  --neutral-300: #c4cad2;
+  --neutral-400: #9aa1ab;
+  --neutral-500: #7a808a;
+  --neutral-600: #5b616b;
+  --neutral-700: #434851;
+  --neutral-800: #2e323a;
+  --neutral-900: #1c1f24;
+  --neutral-950: #111317;
+
+  /* ---------- Retroalimentación ---------- */
+  --success-700: #1e7a3b;
+  --success-100: #e3f4e8;
+  --warning-700: #8a5a00;
+  --warning-100: #fdf1d8;
+  --danger-700: #b42318;
+  --danger-100: #fde7e5;
+  --info-700: #1d4e89;
+  --info-100: #e3edf9;
+
+  /* ---------- Semánticos (usar estos en componentes) ---------- */
+  --color-text-primary: var(--neutral-900);
+  --color-text-secondary: var(--neutral-600);
+  --color-text-disabled: var(--neutral-400);
+  --color-text-inverse: var(--neutral-0);
+  --color-text-brand: var(--brand-red-700);
+  --color-text-link: var(--brand-red-800);
+
+  --color-surface-page: var(--neutral-50);
+  --color-surface-card: var(--neutral-0);
+  --color-surface-muted: var(--neutral-100);
+  --color-surface-brand: var(--brand-red-700);
+  --color-surface-brand-subtle: var(--brand-red-50);
+  --color-surface-inverse: var(--neutral-900);
+
+  --color-border-default: var(--neutral-200);
+  --color-border-strong: var(--neutral-500); /* 3:1 para bordes de controles (WCAG 1.4.11) */
+  --color-border-focus: var(--info-700);
+
+  --color-action-primary: var(--brand-red-700);
+  --color-action-primary-hover: var(--brand-red-800);
+  --color-action-primary-active: var(--brand-red-900);
+
+  /* ---------- Tipografía ---------- */
+  --font-heading: 'Montserrat Variable', 'Montserrat', system-ui, sans-serif;
+  --font-body: 'Open Sans Variable', 'Open Sans', system-ui, sans-serif;
+
+  --text-display: 800 3rem/3.5rem var(--font-heading); /* 48/56 */
+  --text-h1: 700 2.25rem/2.75rem var(--font-heading); /* 36/44 */
+  --text-h2: 700 1.75rem/2.25rem var(--font-heading); /* 28/36 */
+  --text-h3: 600 1.375rem/1.875rem var(--font-heading); /* 22/30 */
+  --text-h4: 600 1.125rem/1.625rem var(--font-heading); /* 18/26 */
+  --text-body-lg: 400 1.125rem/1.75rem var(--font-body); /* 18/28 */
+  --text-body: 400 1rem/1.5rem var(--font-body); /* 16/24 */
+  --text-body-strong: 600 1rem/1.5rem var(--font-body);
+  --text-small: 400 0.875rem/1.25rem var(--font-body); /* 14/20 */
+  --text-small-strong: 600 0.875rem/1.25rem var(--font-body);
+  --text-label: 600 0.875rem/1.25rem var(--font-body);
+  --text-caption: 400 0.75rem/1rem var(--font-body); /* 12/16 */
+  --text-caption-strong: 600 0.75rem/1rem var(--font-body);
+  --text-button: 600 0.9375rem/1.25rem var(--font-body); /* 15/20 */
+  --text-overline: 700 0.75rem/1rem var(--font-heading);
+
+  /* ---------- Espaciado (escala de 4 px) ---------- */
+  --space-1: 0.25rem; /* 4 */
+  --space-2: 0.5rem; /* 8 */
+  --space-3: 0.75rem; /* 12 */
+  --space-4: 1rem; /* 16 */
+  --space-5: 1.25rem; /* 20 */
+  --space-6: 1.5rem; /* 24 */
+  --space-8: 2rem; /* 32 */
+  --space-10: 2.5rem; /* 40 */
+  --space-12: 3rem; /* 48 */
+  --space-16: 4rem; /* 64 */
+  --space-24: 6rem; /* 96 */
+
+  /* ---------- Radios ---------- */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 999px;
+
+  /* ---------- Elevación y foco ---------- */
+  --elevation-1: 0 1px 2px rgb(17 19 23 / 0.06), 0 1px 3px rgb(17 19 23 / 0.08);
+  --elevation-2: 0 4px 12px rgb(17 19 23 / 0.1), 0 2px 4px rgb(17 19 23 / 0.06);
+  --elevation-3: 0 12px 32px rgb(17 19 23 / 0.18);
+  --focus-ring: 0 0 0 3px var(--neutral-0), 0 0 0 5px var(--color-border-focus);
+
+  /* ---------- Layout ---------- */
+  --container-max: 1200px;
+  --sidebar-width: 264px;
+  --topbar-height: 64px;
+  --navbar-height: 72px;
+  --target-min: 44px; /* objetivo táctil (supera el mínimo WCAG 2.2 de 24 px) */
+
+  /* ---------- Movimiento ---------- */
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+
+  /* ---------- Capas ---------- */
+  --z-sticky: 10;
+  --z-drawer: 40;
+  --z-modal: 50;
+  --z-toast: 60;
+}
+
+/* Breakpoints de referencia (CSS no permite variables en media queries):
+   sm 600px · md 768px · lg 1024px · xl 1280px. Diseño mobile-first desde 360px. */

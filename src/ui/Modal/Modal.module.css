@@ -1,0 +1,84 @@
+.dialog {
+  width: min(560px, calc(100vw - var(--space-8)));
+  max-height: calc(100dvh - var(--space-8));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--elevation-3);
+  color: var(--color-text-primary);
+}
+
+.dialog::backdrop {
+  background: rgb(17 19 23 / 0.55);
+}
+
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+  animation: enter var(--duration-base) var(--ease-out);
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-6) var(--space-6) var(--space-2);
+}
+
+.title {
+  font: var(--text-h3);
+}
+
+.description {
+  margin-top: var(--space-1);
+  font: var(--text-small);
+  color: var(--color-text-secondary);
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: var(--target-min);
+  height: var(--target-min);
+  margin: calc(var(--space-2) * -1) calc(var(--space-2) * -1) 0 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--neutral-700);
+}
+
+.close:hover {
+  background: var(--neutral-100);
+}
+
+.body {
+  padding: var(--space-4) var(--space-6);
+  overflow-y: auto;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-6) var(--space-6);
+}
+
+.lg {
+  width: min(800px, calc(100vw - var(--space-8)));
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+@media (max-width: 599px) {
+  .footer > * {
+    flex: 1 1 100%;
+  }
+}

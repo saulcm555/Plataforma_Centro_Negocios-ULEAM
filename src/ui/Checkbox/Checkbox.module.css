@@ -1,0 +1,78 @@
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-height: var(--target-min);
+  padding-block: var(--space-2);
+  cursor: pointer;
+}
+
+.input {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  accent-color: var(--brand-red-700);
+  cursor: pointer;
+}
+
+.input[aria-invalid='true'] {
+  outline: 2px solid var(--danger-700);
+  outline-offset: 1px;
+}
+
+.text {
+  font: var(--text-body);
+  color: var(--color-text-primary);
+}
+
+.disabled {
+  cursor: not-allowed;
+  color: var(--color-text-disabled);
+}
+
+.hint {
+  font: var(--text-small);
+  color: var(--color-text-secondary);
+  padding-inline-start: calc(20px + var(--space-3));
+}
+
+.error {
+  display: flex;
+  gap: var(--space-1);
+  font: var(--text-small);
+  color: var(--danger-700);
+  padding-inline-start: calc(20px + var(--space-3));
+}
+
+.fieldset {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.legend {
+  font: var(--text-label);
+  margin-bottom: var(--space-1);
+  padding: 0;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+}
+
+.horizontal {
+  flex-direction: row;
+  flex-wrap: wrap;
+  column-gap: var(--space-6);
+}

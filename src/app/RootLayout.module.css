@@ -1,0 +1,34 @@
+.progress {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: var(--z-toast);
+  height: 3px;
+  overflow: hidden;
+  background: var(--brand-red-100);
+}
+
+.progress::after {
+  content: '';
+  display: block;
+  width: 40%;
+  height: 100%;
+  background: var(--brand-red-700);
+  animation: progress 1s ease-in-out infinite;
+}
+
+@keyframes progress {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+.fallback {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  color: var(--color-text-secondary);
+}

@@ -1,0 +1,232 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.main {
+  flex: 1;
+}
+
+/* ---------- Barra institucional ---------- */
+.topbar {
+  display: none;
+  background: var(--brand-red-900);
+  color: var(--neutral-0);
+  font: var(--text-caption);
+}
+
+.topbarInner {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-block: var(--space-2);
+}
+
+/* ---------- Navbar ---------- */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  background: var(--neutral-0);
+  border-bottom: 1px solid var(--color-border-default);
+}
+
+.headerInner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--navbar-height);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+}
+
+.brand img {
+  height: 40px;
+  width: auto;
+}
+
+.nav {
+  display: none;
+}
+
+.navList {
+  display: flex;
+  gap: var(--space-1);
+  list-style: none;
+  padding: 0;
+}
+
+.navLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--neutral-800);
+  font: var(--text-small-strong);
+  text-decoration: none;
+}
+
+.navLink:hover {
+  background: var(--neutral-100);
+  color: var(--neutral-900);
+}
+
+.navLink[aria-current='page'] {
+  color: var(--brand-red-800);
+  box-shadow: inset 0 -3px 0 var(--brand-red-700);
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+
+.actions {
+  display: none;
+  align-items: center;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+}
+
+.menuButton {
+  display: inline-grid;
+  place-items: center;
+  width: var(--target-min);
+  height: var(--target-min);
+  margin-inline-start: auto;
+  border: 1.5px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  background: var(--neutral-0);
+  color: var(--neutral-900);
+}
+
+/* ---------- Menú móvil ---------- */
+.mobilePanel {
+  border-top: 1px solid var(--color-border-default);
+  background: var(--neutral-0);
+  box-shadow: var(--elevation-2);
+}
+
+.mobileList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  list-style: none;
+  padding: var(--space-3) 0;
+}
+
+.mobileList .navLink {
+  width: 100%;
+  font: var(--text-body-strong);
+}
+
+.mobileList .navLink[aria-current='page'] {
+  box-shadow: inset 3px 0 0 var(--brand-red-700);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  background: var(--brand-red-50);
+}
+
+.mobileActions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-bottom: var(--space-4);
+}
+
+@media (min-width: 1024px) {
+  .topbar {
+    display: block;
+  }
+  .nav,
+  .actions {
+    display: flex;
+  }
+  .nav {
+    margin-inline-start: var(--space-6);
+  }
+  .menuButton,
+  .mobilePanel {
+    display: none;
+  }
+}
+
+/* ---------- Footer ---------- */
+.footer {
+  background: var(--neutral-900);
+  color: var(--neutral-200);
+  font: var(--text-small);
+}
+
+.footerGrid {
+  display: grid;
+  gap: var(--space-8);
+  padding-block: var(--space-12) var(--space-8);
+}
+
+.footerLogo {
+  display: inline-block;
+  align-self: flex-start;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--neutral-0);
+}
+
+.footerLogo img {
+  height: 40px;
+  width: auto;
+}
+
+.footerAbout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 40ch;
+}
+
+.footerHeading {
+  margin-bottom: var(--space-3);
+  font: var(--text-overline);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--neutral-0);
+}
+
+.footerList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  list-style: none;
+  padding: 0;
+}
+
+.footer a {
+  color: var(--neutral-200);
+}
+
+.footer a:hover {
+  color: var(--neutral-0);
+}
+
+.footer :focus-visible {
+  outline-color: var(--neutral-0);
+}
+
+.footerBottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-block: var(--space-6);
+  border-top: 1px solid var(--neutral-800);
+  font: var(--text-caption);
+  color: var(--neutral-300);
+}
+
+@media (min-width: 768px) {
+  .footerGrid {
+    grid-template-columns: 2fr repeat(3, 1fr);
+  }
+}

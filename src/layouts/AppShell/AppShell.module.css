@@ -1,0 +1,220 @@
+.shell {
+  min-height: 100dvh;
+}
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: 0;
+  z-index: var(--z-drawer);
+  display: flex;
+  flex-direction: column;
+  width: min(var(--sidebar-width), 85vw);
+  background: var(--neutral-0);
+  border-inline-end: 1px solid var(--color-border-default);
+  transform: translateX(-100%);
+  transition: transform var(--duration-base) var(--ease-out);
+  visibility: hidden;
+}
+
+.sidebarOpen {
+  transform: none;
+  visibility: visible;
+  box-shadow: var(--elevation-3);
+}
+
+.sidebarHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-5) var(--space-5) var(--space-3);
+}
+
+.sidebarHeader img {
+  height: 38px;
+  width: auto;
+}
+
+.roleTag {
+  margin: 0 var(--space-5) var(--space-4);
+  font: var(--text-overline);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-brand);
+}
+
+.navList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: 0 var(--space-3);
+  list-style: none;
+  overflow-y: auto;
+}
+
+.navLink {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--target-min);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--neutral-700);
+  font: var(--text-small-strong);
+  text-decoration: none;
+}
+
+.navLink:hover {
+  background: var(--neutral-100);
+  color: var(--neutral-900);
+}
+
+.navLink[aria-current='page'] {
+  background: var(--brand-red-50);
+  color: var(--brand-red-800);
+  box-shadow: inset 3px 0 0 var(--brand-red-700);
+}
+
+.sidebarFooter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: auto;
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  border-top: 1px solid var(--color-border-default);
+}
+
+.userRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.userText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.userName {
+  font: var(--text-small-strong);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.userMeta {
+  font: var(--text-caption);
+  color: var(--color-text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.iconButton {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: var(--target-min);
+  height: var(--target-min);
+  border: 1.5px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  background: var(--neutral-0);
+  color: var(--neutral-900);
+}
+
+.iconButton:hover {
+  background: var(--neutral-100);
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-drawer) - 1);
+  border: 0;
+  background: rgb(17 19 23 / 0.45);
+}
+
+/* ---------- Topbar ---------- */
+.content {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--topbar-height);
+  padding-inline: var(--space-4);
+  background: var(--neutral-0);
+  border-bottom: 1px solid var(--color-border-default);
+}
+
+.topbarTitle {
+  flex: 1;
+  min-width: 0;
+  font: var(--text-h4);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.topbarUser {
+  display: none;
+}
+
+.main {
+  flex: 1;
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding: var(--space-6) var(--space-4) var(--space-12);
+}
+
+@media (min-width: 768px) {
+  .main {
+    padding: var(--space-8);
+  }
+  .topbarUser {
+    display: flex;
+  }
+}
+
+/* Escritorio: sidebar fijo y siempre visible. */
+@media (min-width: 1024px) {
+  .sidebar {
+    transform: none;
+    visibility: visible;
+    box-shadow: none;
+  }
+  .closeButton,
+  .menuButton,
+  .backdrop {
+    display: none;
+  }
+  .content {
+    margin-inline-start: var(--sidebar-width);
+  }
+  .topbar {
+    padding-inline: var(--space-8);
+  }
+}
+
+.signOut {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: start;
+}
+
+.alignEnd {
+  text-align: end;
+}

@@ -1,0 +1,400 @@
+/* ---------- Hero ---------- */
+.hero {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    135deg,
+    var(--brand-red-800) 0%,
+    var(--brand-red-700) 60%,
+    #d6303c 100%
+  );
+  color: var(--neutral-0);
+}
+
+.hero::after {
+  content: '';
+  position: absolute;
+  inset-inline-end: -120px;
+  inset-block-start: -120px;
+  width: 360px;
+  height: 360px;
+  border-radius: 50%;
+  border: 48px solid rgb(255 255 255 / 0.06);
+  pointer-events: none;
+}
+
+.heroInner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding-block: var(--space-12) var(--space-16);
+}
+
+.overline {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  background: rgb(255 255 255 / 0.14);
+  font: var(--text-caption-strong);
+  letter-spacing: 0.04em;
+}
+
+.limeDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--brand-lime-500);
+}
+
+.heroTitle {
+  font: var(--text-h1);
+  max-width: 20ch;
+}
+
+.heroText {
+  font: var(--text-body-lg);
+  max-width: 60ch;
+  color: rgb(255 255 255 / 0.92);
+}
+
+.search {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--neutral-0);
+  color: var(--color-text-primary);
+  box-shadow: var(--elevation-3);
+  max-width: 880px;
+}
+
+.searchSubmit {
+  align-self: end;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-4);
+  max-width: 880px;
+  list-style: none;
+  padding: 0;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+}
+
+.statValue {
+  font: var(--text-h2);
+}
+
+.statLabel {
+  font: var(--text-small);
+  color: rgb(255 255 255 / 0.88);
+}
+
+@media (min-width: 768px) {
+  .heroTitle {
+    font: var(--text-display);
+  }
+  .search {
+    grid-template-columns: 2fr 1fr auto;
+    align-items: start;
+  }
+  .searchSubmit {
+    margin-top: calc(1.25rem + var(--space-1));
+  }
+  .stats {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* ---------- Secciones ---------- */
+.section {
+  padding-block: var(--space-16);
+}
+
+.sectionMuted {
+  background: var(--neutral-0);
+  border-block: 1px solid var(--color-border-default);
+}
+
+.sectionHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-8);
+}
+
+.sectionOverline {
+  font: var(--text-overline);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-brand);
+}
+
+.sectionTitle {
+  font: var(--text-h2);
+}
+
+.sectionText {
+  margin-top: var(--space-2);
+  color: var(--color-text-secondary);
+  max-width: 60ch;
+}
+
+/* ---------- Roles ---------- */
+.roles {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.roleCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-8);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-xl);
+  background: var(--neutral-0);
+  box-shadow: var(--elevation-1);
+}
+
+.roleIcon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-lg);
+  background: var(--brand-red-50);
+  color: var(--brand-red-700);
+}
+
+.roleTitle {
+  font: var(--text-h3);
+}
+
+.benefits {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.benefits li {
+  display: flex;
+  gap: var(--space-2);
+  color: var(--neutral-800);
+}
+
+.benefits svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+  color: var(--success-700);
+}
+
+.roleCta {
+  margin-top: auto;
+  align-self: flex-start;
+}
+
+@media (min-width: 768px) {
+  .roles {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ---------- Vacantes ---------- */
+.jobs {
+  display: grid;
+  gap: var(--space-4);
+  list-style: none;
+  padding: 0;
+}
+
+.jobCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  height: 100%;
+  padding: var(--space-5);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  background: var(--neutral-0);
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.jobCard:hover {
+  border-color: var(--brand-red-700);
+  box-shadow: var(--elevation-2);
+}
+
+.jobCard:focus-within {
+  outline: 3px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
+.jobHead {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+}
+
+.jobTitle {
+  font: var(--text-h4);
+}
+
+/* El enlace cubre toda la tarjeta (área de clic amplia) sin anidar elementos interactivos. */
+.jobLink {
+  color: inherit;
+  text-decoration: none;
+}
+
+.jobLink::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.jobLink:focus-visible {
+  outline: none;
+}
+
+.jobCompany {
+  font: var(--text-small);
+  color: var(--color-text-secondary);
+}
+
+.jobMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  padding: 0;
+  list-style: none;
+  font: var(--text-small);
+  color: var(--neutral-700);
+}
+
+.jobMeta li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.jobFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border-default);
+  font: var(--text-caption);
+  color: var(--color-text-secondary);
+}
+
+@media (min-width: 768px) {
+  .jobs {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ---------- Pasos ---------- */
+.steps {
+  display: grid;
+  gap: var(--space-6);
+  list-style: none;
+  padding: 0;
+  counter-reset: paso;
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.stepNumber {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--brand-red-700);
+  color: var(--neutral-0);
+  font: var(--text-h4);
+}
+
+.stepTitle {
+  font: var(--text-h4);
+}
+
+.stepText {
+  color: var(--color-text-secondary);
+}
+
+@media (min-width: 768px) {
+  .steps {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ---------- Banner ferias ---------- */
+.banner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-16);
+  padding: var(--space-8);
+  border-radius: var(--radius-xl);
+  background: var(--neutral-900);
+  color: var(--neutral-0);
+}
+
+.bannerAccent {
+  width: 64px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--brand-lime-500);
+}
+
+.bannerTitle {
+  font: var(--text-h3);
+}
+
+.bannerText {
+  color: var(--neutral-200);
+  max-width: 60ch;
+}
+
+.banner :focus-visible {
+  outline-color: var(--neutral-0);
+}
+
+@media (min-width: 768px) {
+  .banner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.jobDate {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
