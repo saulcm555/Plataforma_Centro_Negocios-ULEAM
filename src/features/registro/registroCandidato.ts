@@ -10,11 +10,11 @@ import {
 } from '@/data'
 import { aFechaIso, parseFecha, validar, type ReglasFormulario } from '@/validation'
 
-export const carreras = SEMILLAS.candidatos.map(({ carrera, facultad }) => ({
-  value: carrera,
-  label: carrera,
-  facultad,
-}))
+const facultades = new Map(SEMILLAS.candidatos.map((c) => [c.carrera, c.facultad]))
+export const carreras = [
+  ...Array.from(facultades.keys(), (carrera) => ({ value: carrera, label: carrera })),
+  { value: 'otra', label: 'Otra carrera' },
+]
 
 export function datosIniciales(tipo: TipoCandidato) {
   return {
@@ -25,6 +25,7 @@ export function datosIniciales(tipo: TipoCandidato) {
     celular: '',
     tipo,
     carrera: '',
+    otraCarrera: '',
     correo: '',
     contrasena: '',
     confirmacion: '',
@@ -44,6 +45,8 @@ export const reglasPorPaso = [
     fechaNacimiento: (valor) => validar.fecha(valor, { noFutura: true }),
     celular: validar.celular,
     carrera: (valor) => validar.requerido(valor, 'tu carrera'),
+    otraCarrera: (valor, datos) =>
+      datos.carrera === 'otra' ? validar.requerido(valor, 'el nombre de tu carrera') : null,
   },
   {
     correo: validar.correo,
@@ -80,6 +83,7 @@ async function guardar(datos: DatosRegistro): Promise<keyof typeof erroresDuplic
   if (await existeCedula(datos.cedula)) return 'cedula'
   const nombres = datos.nombres.trim()
   const apellidos = datos.apellidos.trim()
+  const carrera = datos.carrera === 'otra' ? datos.otraCarrera.trim() : datos.carrera
   const usuario = await registrarUsuario({
     nombre: `${nombres} ${apellidos}`,
     correo: datos.correo,
@@ -101,8 +105,8 @@ async function guardar(datos: DatosRegistro): Promise<keyof typeof erroresDuplic
       fechaNacimiento: aFechaIso(fecha),
       celular: datos.celular.trim(),
       tipo: datos.tipo,
-      carrera: datos.carrera,
-      facultad: carreras.find((c) => c.value === datos.carrera)?.facultad ?? '',
+      carrera,
+      facultad: facultades.get(carrera) ?? '',
       ciudad: '',
       resumen: '',
       competencias: [],

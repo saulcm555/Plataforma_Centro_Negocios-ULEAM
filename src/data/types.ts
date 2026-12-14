@@ -33,11 +33,7 @@ export interface Usuario extends Entidad {
 }
 
 export type TipoConsentimiento =
-  | 'terminos'
-  | 'privacidad'
-  | 'alertasVacantes'
-  | 'compartirDatos'
-  | 'registroEmpresa'
+  'terminos' | 'privacidad' | 'alertasVacantes' | 'compartirDatos' | 'registroEmpresa'
 
 /** Registro de un consentimiento aceptado, con la VERSIÓN del texto (criterio 9 y LOPDP). */
 export interface Consentimiento extends Entidad {
