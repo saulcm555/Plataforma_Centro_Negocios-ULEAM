@@ -27,14 +27,22 @@ _Completar con nombres y apellidos._
 
 ## Usuarios de prueba por rol
 
-> **Temporal:** mientras la Parte 2 implementa el inicio de sesión real, en `/ingresar` hay un **acceso de demostración** con un botón por rol. Al terminar la Parte 2, esta tabla debe tener correo y contraseña de prueba para cada rol.
+Todas las cuentas son **ficticias** y usan la misma contraseña de prueba: **`Demo#2026uleam`**. No es una contraseña real: en el navegador solo se guarda un _hash_ simulado. En `/ingresar` hay un recuadro "Cuentas de prueba" con un botón **Usar** que completa el formulario.
 
-| Rol | Correo de prueba | Contraseña de prueba |
+| Rol | Correo de prueba | Para probar |
 |---|---|---|
-| Candidato | _pendiente (Parte 2)_ | _pendiente_ |
-| Empresa (Aprobada) | _pendiente (Parte 2)_ | _pendiente_ |
-| Empresa (Pendiente) | _pendiente (Parte 2)_ | _pendiente_ |
-| Administrador | _pendiente (Parte 2)_ | _pendiente_ |
+| Candidato (estudiante) | `candidato@demo.ec` | Perfil completo, 3 postulaciones e inscripciones a ferias |
+| Candidato (graduado) | `graduado@demo.ec` | Postulaciones en varios estados del ATS |
+| Candidato (estudiante) | `estudiante@demo.ec` | Perfil vacío (estados vacíos de C1/C2) |
+| Candidato (correo sin verificar) | `nuevo@demo.ec` | Al ingresar pasa a A4; código de prueba **`123456`** |
+| Empresa (Aprobada) | `empresa@demo.ec` | Publicar vacantes y ATS (también `atunera@demo.ec`, `brisa@demo.ec`) |
+| Empresa (Pendiente) | `pendiente@demo.ec` | Publicación bloqueada hasta la verificación (también `agroexport@demo.ec`) |
+| Empresa (Rechazada) | `rechazada@demo.ec` | Motivo del rechazo y reenvío |
+| Administrador | `admin@demo.ec` | Tablero, verificación y moderación (también `verificador@demo.ec`, `moderador@demo.ec`) |
+
+**Reglas simuladas de acceso:** tras **5 intentos fallidos** el correo se bloquea **15 minutos**; "Recordar este dispositivo" mantiene la sesión al cerrar el navegador (si no se marca, dura solo en la pestaña); la verificación de correo usa el código fijo `123456` y permite reenviar cada 60 s.
+
+**Restablecer datos de demostración:** el botón al final del recuadro "Cuentas de prueba" (en `/ingresar`) borra lo creado durante la prueba (cuentas, vacantes, postulaciones…) y los bloqueos, y vuelve a cargar los datos semilla.
 
 ## Tecnologías
 
@@ -79,7 +87,9 @@ El sitio usa `base: './'` y HashRouter, así que no necesita reglas de reescritu
 ```
 src/
 ├─ app/          # router, rutas (paths.ts), navegación por rol, registro de pantallas, páginas de error
-├─ auth/         # contrato de sesión, SessionProvider, guardas por rol (RequireRole)
+├─ auth/         # sesión (useSession: login/logout), autenticación simulada, guardas por rol
+├─ data/         # tipos, semillas JSON, repositorios sobre localStorage y useDatos (Parte 2)
+├─ validation/   # 10 reglas del Anexo A.1 + useForm (errores junto al campo) (Parte 2)
 ├─ layouts/      # PublicLayout (navbar + footer) y AppShell (sidebar + topbar por rol)
 ├─ ui/           # sistema de diseño: Button, TextField, Modal, Tabs, Stepper, Toast, estados…
 ├─ lib/          # utilidades puras: formato de moneda/fecha, almacenamiento seguro
@@ -87,6 +97,34 @@ src/
 └─ features/     # una carpeta por área; cada integrante trabaja en la suya
 docs/            # informes en PDF y evidencias (/docs/evidencias)
 ```
+
+## Datos, sesión y validaciones (cómo usarlos)
+
+```tsx
+import { useSession } from '@/auth'
+import { vacantesRepo, useDatos, registrarConsentimiento } from '@/data'
+import { validar, useForm } from '@/validation'
+
+const { user, login, logout } = useSession()
+
+// Lectura con estados de carga / error (retraso simulado de 400 ms)
+const { estado, datos, error, recargar } = useDatos(
+  () => vacantesRepo.list((v) => v.estado === 'Publicada'),
+  [],
+)
+
+// Formulario con errores en español junto al campo
+const form = useForm({
+  valoresIniciales: { cedula: '', acepto: false },
+  reglas: { cedula: validar.cedula, acepto: (v) => validar.consentimiento(v) },
+})
+// <TextField label="Cédula" {...form.campo('cedula')} />  <Checkbox {...form.casilla('acepto')} />
+```
+
+- **Repositorios** (`usuariosRepo`, `candidatosRepo`, `empresasRepo`, `vacantesRepo`, `postulacionesRepo`, `eventosRepo`, `inscripcionesRepo`, `consentimientosRepo`): `list`, `get`, `find`, `create`, `update` y `remove`, todos asíncronos.
+- **Registro de cuentas (A3, B1):** `registrarUsuario({ nombre, correo, contrasena, rol })` de `@/auth` crea la cuenta sin verificar, rechaza correos duplicados y deja lista la verificación; luego navega a `PATHS.verificarCorreo`.
+- **Consentimientos:** `CONSENTIMIENTOS_VIGENTES` tiene el texto y la versión; `registrarConsentimiento(usuarioId, tipo, referenciaId?)` los guarda con versión y fecha.
+- **Reglas del Anexo A.1:** `cedula`, `ruc`, `correo`, `celular`, `contrasena` (+ `requisitosContrasena` / `fortalezaContrasena` para el indicador), `fecha`, `rangoFechas`, `monto`, `rangoMontos`, `archivo` (`'pdf'` ≤ 5 MB, `'imagen'` JPG/PNG ≤ 2 MB), `url` y `consentimiento`.
 
 ## Tabla de trazabilidad
 

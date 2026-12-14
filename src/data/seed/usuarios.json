@@ -1,0 +1,119 @@
+[
+  {
+    "id": "usr-cand-01",
+    "correo": "candidato@demo.ec",
+    "nombre": "María Fernanda Zambrano",
+    "rol": "candidato",
+    "contrasenaHash": "fnv1a$043b53bc879182c2",
+    "correoVerificado": true,
+    "creadoEn": "2026-09-02T14:10:00.000Z"
+  },
+  {
+    "id": "usr-cand-02",
+    "correo": "graduado@demo.ec",
+    "nombre": "Carlos Andrés Mendoza",
+    "rol": "candidato",
+    "contrasenaHash": "fnv1a$2781560f8e95608b",
+    "correoVerificado": true,
+    "creadoEn": "2026-10-15T16:45:00.000Z"
+  },
+  {
+    "id": "usr-cand-03",
+    "correo": "estudiante@demo.ec",
+    "nombre": "Valeria Sofía Cedeño",
+    "rol": "candidato",
+    "contrasenaHash": "fnv1a$f7159efa2c6c8de8",
+    "correoVerificado": true,
+    "creadoEn": "2026-12-12T20:05:00.000Z"
+  },
+  {
+    "id": "usr-cand-04",
+    "correo": "nuevo@demo.ec",
+    "nombre": "José Luis Pincay",
+    "rol": "candidato",
+    "contrasenaHash": "fnv1a$867278d5b875bf09",
+    "correoVerificado": false,
+    "creadoEn": "2026-12-13T08:30:00.000Z"
+  },
+  {
+    "id": "usr-emp-01",
+    "correo": "empresa@demo.ec",
+    "nombre": "TecnoPacífico S.A.",
+    "rol": "empresa",
+    "contrasenaHash": "fnv1a$012112f48246fb6c",
+    "correoVerificado": true,
+    "creadoEn": "2026-08-20T15:00:00.000Z"
+  },
+  {
+    "id": "usr-emp-02",
+    "correo": "atunera@demo.ec",
+    "nombre": "Atunera del Litoral Cía. Ltda.",
+    "rol": "empresa",
+    "contrasenaHash": "fnv1a$598d1687d22c766b",
+    "correoVerificado": true,
+    "creadoEn": "2026-09-05T13:20:00.000Z"
+  },
+  {
+    "id": "usr-emp-03",
+    "correo": "brisa@demo.ec",
+    "nombre": "Agencia Brisa Creativa",
+    "rol": "empresa",
+    "contrasenaHash": "fnv1a$37cb0c920dc260ce",
+    "correoVerificado": true,
+    "creadoEn": "2026-10-01T17:40:00.000Z"
+  },
+  {
+    "id": "usr-emp-04",
+    "correo": "pendiente@demo.ec",
+    "nombre": "Logística Puerto Manta S.A.",
+    "rol": "empresa",
+    "contrasenaHash": "fnv1a$8871400d28a4ab35",
+    "correoVerificado": true,
+    "creadoEn": "2026-12-13T14:00:00.000Z"
+  },
+  {
+    "id": "usr-emp-05",
+    "correo": "agroexport@demo.ec",
+    "nombre": "AgroExport Manabí S.A.",
+    "rol": "empresa",
+    "contrasenaHash": "fnv1a$717cc340b71a20c0",
+    "correoVerificado": true,
+    "creadoEn": "2026-12-11T19:30:00.000Z"
+  },
+  {
+    "id": "usr-emp-06",
+    "correo": "rechazada@demo.ec",
+    "nombre": "Inversiones Costa Azul",
+    "rol": "empresa",
+    "contrasenaHash": "fnv1a$fc14cd6329ca7e4f",
+    "correoVerificado": true,
+    "creadoEn": "2026-12-02T14:15:00.000Z"
+  },
+  {
+    "id": "usr-adm-01",
+    "correo": "admin@demo.ec",
+    "nombre": "Coordinación Centro de Negocios",
+    "rol": "admin",
+    "contrasenaHash": "fnv1a$f0bac44a9f99c22a",
+    "correoVerificado": true,
+    "creadoEn": "2026-08-01T13:00:00.000Z"
+  },
+  {
+    "id": "usr-adm-02",
+    "correo": "verificador@demo.ec",
+    "nombre": "Analista de Verificación",
+    "rol": "admin",
+    "contrasenaHash": "fnv1a$1b3f2309d7fa7cf5",
+    "correoVerificado": true,
+    "creadoEn": "2026-08-01T13:05:00.000Z"
+  },
+  {
+    "id": "usr-adm-03",
+    "correo": "moderador@demo.ec",
+    "nombre": "Moderación de Vacantes",
+    "rol": "admin",
+    "contrasenaHash": "fnv1a$7214058c657d936c",
+    "correoVerificado": true,
+    "creadoEn": "2026-08-01T13:10:00.000Z"
+  }
+]

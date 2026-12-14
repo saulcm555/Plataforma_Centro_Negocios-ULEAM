@@ -1,0 +1,37 @@
+[
+  {
+    "id": "ins-01",
+    "eventoId": "evt-01",
+    "usuarioId": "usr-cand-01",
+    "estado": "Activa",
+    "fecha": "2026-12-05T15:00:00.000Z"
+  },
+  {
+    "id": "ins-02",
+    "eventoId": "evt-02",
+    "usuarioId": "usr-cand-01",
+    "estado": "Activa",
+    "fecha": "2026-12-09T16:20:00.000Z"
+  },
+  {
+    "id": "ins-03",
+    "eventoId": "evt-02",
+    "usuarioId": "usr-cand-02",
+    "estado": "Activa",
+    "fecha": "2026-12-10T18:00:00.000Z"
+  },
+  {
+    "id": "ins-04",
+    "eventoId": "evt-01",
+    "usuarioId": "usr-emp-01",
+    "estado": "Activa",
+    "fecha": "2026-12-03T14:00:00.000Z"
+  },
+  {
+    "id": "ins-05",
+    "eventoId": "evt-03",
+    "usuarioId": "usr-cand-02",
+    "estado": "Cancelada",
+    "fecha": "2026-12-01T19:00:00.000Z"
+  }
+]

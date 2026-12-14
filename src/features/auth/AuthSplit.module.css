@@ -1,0 +1,126 @@
+.wrapper {
+  padding-block: var(--space-6) var(--space-12);
+}
+
+.split {
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface-card);
+  box-shadow: var(--elevation-1);
+}
+
+/* ---------- Panel institucional ---------- */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-6) var(--space-5);
+  background: var(--color-surface-brand);
+  color: var(--color-text-inverse);
+}
+
+.panelLogo {
+  align-self: center;
+  height: 56px;
+  width: auto;
+  max-width: 100%;
+}
+
+.panelBody {
+  display: none;
+}
+
+.panelTitle {
+  font: var(--text-h2);
+}
+
+.panelText {
+  font: var(--text-body);
+  opacity: 0.95;
+}
+
+.benefits {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  list-style: none;
+  padding: 0;
+  font: var(--text-small-strong);
+}
+
+.benefits li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.benefitIcon {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-full);
+  background: var(--brand-red-900);
+}
+
+.panelFooter {
+  display: none;
+  font: var(--text-caption);
+  padding-top: var(--space-4);
+  border-top: 3px solid var(--brand-lime-500);
+  width: fit-content;
+}
+
+/* ---------- Área del formulario ---------- */
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+  padding: var(--space-6) var(--space-4) var(--space-8);
+  background: var(--color-surface-page);
+}
+
+@media (min-width: 600px) {
+  .content {
+    padding: var(--space-8) var(--space-8) var(--space-10);
+  }
+}
+
+@media (min-width: 1024px) {
+  .wrapper {
+    padding-block: var(--space-10) var(--space-16);
+  }
+
+  .split {
+    grid-template-columns: minmax(300px, 5fr) 9fr;
+    min-height: 640px;
+  }
+
+  .panel {
+    padding: var(--space-10) var(--space-8);
+  }
+
+  .panelLogo {
+    height: 80px;
+  }
+
+  .panelBody {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    margin-top: var(--space-10);
+  }
+
+  .panelFooter {
+    display: block;
+    margin-top: auto;
+  }
+
+  .content {
+    padding: var(--space-10) var(--space-12) var(--space-12);
+  }
+}

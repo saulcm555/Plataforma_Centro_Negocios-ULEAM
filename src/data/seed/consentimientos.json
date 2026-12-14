@@ -1,0 +1,264 @@
+[
+  {
+    "id": "con-cand-01-ter",
+    "usuarioId": "usr-cand-01",
+    "tipo": "terminos",
+    "version": "1.0",
+    "texto": "Acepto los Términos y condiciones de uso de la Plataforma Integral de Empleo y Centro de Negocios ULEAM.",
+    "aceptadoEn": "2026-09-02T14:10:00.000Z"
+  },
+  {
+    "id": "con-cand-01-pri",
+    "usuarioId": "usr-cand-01",
+    "tipo": "privacidad",
+    "version": "1.0",
+    "texto": "Autorizo el tratamiento de mis datos personales según la Política de privacidad (LOPDP).",
+    "aceptadoEn": "2026-09-02T14:10:00.000Z"
+  },
+  {
+    "id": "con-cand-02-ter",
+    "usuarioId": "usr-cand-02",
+    "tipo": "terminos",
+    "version": "1.0",
+    "texto": "Acepto los Términos y condiciones de uso de la Plataforma Integral de Empleo y Centro de Negocios ULEAM.",
+    "aceptadoEn": "2026-10-15T16:45:00.000Z"
+  },
+  {
+    "id": "con-cand-02-pri",
+    "usuarioId": "usr-cand-02",
+    "tipo": "privacidad",
+    "version": "1.0",
+    "texto": "Autorizo el tratamiento de mis datos personales según la Política de privacidad (LOPDP).",
+    "aceptadoEn": "2026-10-15T16:45:00.000Z"
+  },
+  {
+    "id": "con-cand-03-ter",
+    "usuarioId": "usr-cand-03",
+    "tipo": "terminos",
+    "version": "1.0",
+    "texto": "Acepto los Términos y condiciones de uso de la Plataforma Integral de Empleo y Centro de Negocios ULEAM.",
+    "aceptadoEn": "2026-12-12T20:05:00.000Z"
+  },
+  {
+    "id": "con-cand-03-pri",
+    "usuarioId": "usr-cand-03",
+    "tipo": "privacidad",
+    "version": "1.0",
+    "texto": "Autorizo el tratamiento de mis datos personales según la Política de privacidad (LOPDP).",
+    "aceptadoEn": "2026-12-12T20:05:00.000Z"
+  },
+  {
+    "id": "con-cand-04-ter",
+    "usuarioId": "usr-cand-04",
+    "tipo": "terminos",
+    "version": "1.0",
+    "texto": "Acepto los Términos y condiciones de uso de la Plataforma Integral de Empleo y Centro de Negocios ULEAM.",
+    "aceptadoEn": "2026-12-13T08:30:00.000Z"
+  },
+  {
+    "id": "con-cand-04-pri",
+    "usuarioId": "usr-cand-04",
+    "tipo": "privacidad",
+    "version": "1.0",
+    "texto": "Autorizo el tratamiento de mis datos personales según la Política de privacidad (LOPDP).",
+    "aceptadoEn": "2026-12-13T08:30:00.000Z"
+  },
+  {
+    "id": "con-emp-01-ter",
+    "usuarioId": "usr-emp-01",
+    "tipo": "terminos",
+    "version": "1.0",
+    "texto": "Acepto los Términos y condiciones de uso de la Plataforma Integral de Empleo y Centro de Negocios ULEAM.",
+    "aceptadoEn": "2026-08-20T15:00:00.000Z"
+  },
+  {
+    "id": "con-emp-01-pri",
+    "usuarioId": "usr-emp-01",
+    "tipo": "privacidad",
+    "version": "1.0",
+    "texto": "Autorizo el tratamiento de mis datos personales según la Política de privacidad (LOPDP).",
+    "aceptadoEn": "2026-08-20T15:00:00.000Z"
+  },
+  {
+    "id": "con-emp-02-ter",
+    "usuarioId": "usr-emp-02",
+    "tipo": "terminos",
+    "version": "1.0",
+    "texto": "Acepto los Términos y condiciones de uso de la Plataforma Integral de Empleo y Centro de Negocios ULEAM.",
+    "aceptadoEn": "2026-09-05T13:20:00.000Z"
+  },
+  {
+    "id": "con-emp-02-pri",
+    "usuarioId": "usr-emp-02",
+    "tipo": "privacidad",
+    "version": "1.0",
+    "texto": "Autorizo el tratamiento de mis datos personales según la Política de privacidad (LOPDP).",
+    "aceptadoEn": "2026-09-05T13:20:00.000Z"
+  },
+  {
+    "id": "con-emp-03-ter",
+    "usuarioId": "usr-emp-03",
+    "tipo": "terminos",
+    "version": "1.0",
+    "texto": "Acepto los Términos y condiciones de uso de la Plataforma Integral de Empleo y Centro de Negocios ULEAM.",
+    "aceptadoEn": "2026-10-01T17:40:00.000Z"
+  },
+  {
+    "id": "con-emp-03-pri",
+    "usuarioId": "usr-emp-03",
+    "tipo": "privacidad",
+    "version": "1.0",
+    "texto": "Autorizo el tratamiento de mis datos personales según la Política de privacidad (LOPDP).",
+    "aceptadoEn": "2026-10-01T17:40:00.000Z"
+  },
+  {
+    "id": "con-emp-04-ter",
+    "usuarioId": "usr-emp-04",
+    "tipo": "terminos",
+    "version": "1.0",
+    "texto": "Acepto los Términos y condiciones de uso de la Plataforma Integral de Empleo y Centro de Negocios ULEAM.",
+    "aceptadoEn": "2026-12-13T14:00:00.000Z"
+  },
+  {
+    "id": "con-emp-04-pri",
+    "usuarioId": "usr-emp-04",
+    "tipo": "privacidad",
+    "version": "1.0",
+    "texto": "Autorizo el tratamiento de mis datos personales según la Política de privacidad (LOPDP).",
+    "aceptadoEn": "2026-12-13T14:00:00.000Z"
+  },
+  {
+    "id": "con-emp-05-ter",
+    "usuarioId": "usr-emp-05",
+    "tipo": "terminos",
+    "version": "1.0",
+    "texto": "Acepto los Términos y condiciones de uso de la Plataforma Integral de Empleo y Centro de Negocios ULEAM.",
+    "aceptadoEn": "2026-12-11T19:30:00.000Z"
+  },
+  {
+    "id": "con-emp-05-pri",
+    "usuarioId": "usr-emp-05",
+    "tipo": "privacidad",
+    "version": "1.0",
+    "texto": "Autorizo el tratamiento de mis datos personales según la Política de privacidad (LOPDP).",
+    "aceptadoEn": "2026-12-11T19:30:00.000Z"
+  },
+  {
+    "id": "con-emp-06-ter",
+    "usuarioId": "usr-emp-06",
+    "tipo": "terminos",
+    "version": "1.0",
+    "texto": "Acepto los Términos y condiciones de uso de la Plataforma Integral de Empleo y Centro de Negocios ULEAM.",
+    "aceptadoEn": "2026-12-02T14:15:00.000Z"
+  },
+  {
+    "id": "con-emp-06-pri",
+    "usuarioId": "usr-emp-06",
+    "tipo": "privacidad",
+    "version": "1.0",
+    "texto": "Autorizo el tratamiento de mis datos personales según la Política de privacidad (LOPDP).",
+    "aceptadoEn": "2026-12-02T14:15:00.000Z"
+  },
+  {
+    "id": "con-adm-01-ter",
+    "usuarioId": "usr-adm-01",
+    "tipo": "terminos",
+    "version": "1.0",
+    "texto": "Acepto los Términos y condiciones de uso de la Plataforma Integral de Empleo y Centro de Negocios ULEAM.",
+    "aceptadoEn": "2026-08-01T13:00:00.000Z"
+  },
+  {
+    "id": "con-adm-01-pri",
+    "usuarioId": "usr-adm-01",
+    "tipo": "privacidad",
+    "version": "1.0",
+    "texto": "Autorizo el tratamiento de mis datos personales según la Política de privacidad (LOPDP).",
+    "aceptadoEn": "2026-08-01T13:00:00.000Z"
+  },
+  {
+    "id": "con-adm-02-ter",
+    "usuarioId": "usr-adm-02",
+    "tipo": "terminos",
+    "version": "1.0",
+    "texto": "Acepto los Términos y condiciones de uso de la Plataforma Integral de Empleo y Centro de Negocios ULEAM.",
+    "aceptadoEn": "2026-08-01T13:05:00.000Z"
+  },
+  {
+    "id": "con-adm-02-pri",
+    "usuarioId": "usr-adm-02",
+    "tipo": "privacidad",
+    "version": "1.0",
+    "texto": "Autorizo el tratamiento de mis datos personales según la Política de privacidad (LOPDP).",
+    "aceptadoEn": "2026-08-01T13:05:00.000Z"
+  },
+  {
+    "id": "con-adm-03-ter",
+    "usuarioId": "usr-adm-03",
+    "tipo": "terminos",
+    "version": "1.0",
+    "texto": "Acepto los Términos y condiciones de uso de la Plataforma Integral de Empleo y Centro de Negocios ULEAM.",
+    "aceptadoEn": "2026-08-01T13:10:00.000Z"
+  },
+  {
+    "id": "con-adm-03-pri",
+    "usuarioId": "usr-adm-03",
+    "tipo": "privacidad",
+    "version": "1.0",
+    "texto": "Autorizo el tratamiento de mis datos personales según la Política de privacidad (LOPDP).",
+    "aceptadoEn": "2026-08-01T13:10:00.000Z"
+  },
+  {
+    "id": "con-c01-dat-1",
+    "usuarioId": "usr-cand-01",
+    "tipo": "compartirDatos",
+    "version": "1.0",
+    "texto": "Autorizo compartir mi hoja de vida y datos de contacto con la empresa de esta vacante.",
+    "aceptadoEn": "2026-12-11T17:20:00.000Z",
+    "referenciaId": "vac-001"
+  },
+  {
+    "id": "con-c01-dat-2",
+    "usuarioId": "usr-cand-01",
+    "tipo": "compartirDatos",
+    "version": "1.0",
+    "texto": "Autorizo compartir mi hoja de vida y datos de contacto con la empresa de esta vacante.",
+    "aceptadoEn": "2026-12-06T13:10:00.000Z",
+    "referenciaId": "vac-004"
+  },
+  {
+    "id": "con-c01-dat-3",
+    "usuarioId": "usr-cand-01",
+    "tipo": "compartirDatos",
+    "version": "1.0",
+    "texto": "Autorizo compartir mi hoja de vida y datos de contacto con la empresa de esta vacante.",
+    "aceptadoEn": "2026-10-20T15:00:00.000Z",
+    "referenciaId": "vac-012"
+  },
+  {
+    "id": "con-c02-dat-1",
+    "usuarioId": "usr-cand-02",
+    "tipo": "compartirDatos",
+    "version": "1.0",
+    "texto": "Autorizo compartir mi hoja de vida y datos de contacto con la empresa de esta vacante.",
+    "aceptadoEn": "2026-12-12T22:05:00.000Z",
+    "referenciaId": "vac-002"
+  },
+  {
+    "id": "con-c02-dat-2",
+    "usuarioId": "usr-cand-02",
+    "tipo": "compartirDatos",
+    "version": "1.0",
+    "texto": "Autorizo compartir mi hoja de vida y datos de contacto con la empresa de esta vacante.",
+    "aceptadoEn": "2026-12-03T18:30:00.000Z",
+    "referenciaId": "vac-005"
+  },
+  {
+    "id": "con-c02-dat-3",
+    "usuarioId": "usr-cand-02",
+    "tipo": "compartirDatos",
+    "version": "1.0",
+    "texto": "Autorizo compartir mi hoja de vida y datos de contacto con la empresa de esta vacante.",
+    "aceptadoEn": "2026-12-02T15:00:00.000Z",
+    "referenciaId": "vac-008"
+  }
+]

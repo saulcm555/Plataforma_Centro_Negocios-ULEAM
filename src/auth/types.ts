@@ -21,12 +21,34 @@ export interface SessionUser {
   rol: Role
 }
 
+export interface SignInOptions {
+  /**
+   * `true` (por defecto): la sesión se guarda en localStorage y sobrevive a cerrar el navegador.
+   * `false`: se guarda en sessionStorage y termina al cerrar la pestaña ("Recordar este dispositivo").
+   */
+  remember?: boolean
+}
+
+/** Resultado de `login` (ver `ResultadoLogin` en `authService.ts`). */
+export type LoginResult =
+  | { ok: true; usuario: SessionUser }
+  | { ok: false; motivo: 'credenciales'; intentosRestantes: number }
+  | { ok: false; motivo: 'bloqueado'; hasta: Date }
+  | { ok: false; motivo: 'correoNoVerificado'; correo: string }
+
 export interface SessionContextValue {
   user: SessionUser | null
   /** `true` si la sesión terminó porque la persona pulsó "Cerrar sesión" (no por falta de acceso). */
   signedOutByUser: boolean
-  /** Inicia sesión con un usuario YA autenticado (la verificación de credenciales es de la Parte 2). */
-  signIn: (user: SessionUser) => void
+  /**
+   * Verifica correo y contraseña contra los datos simulados y, si son correctos y el correo
+   * está verificado, inicia la sesión. Devuelve el motivo si no se pudo.
+   */
+  login: (correo: string, contrasena: string, options?: SignInOptions) => Promise<LoginResult>
+  /** Cierra la sesión (alias de `signOut`). */
+  logout: () => void
+  /** Inicia sesión con un usuario YA autenticado (p. ej. después de verificar el correo en A4). */
+  signIn: (user: SessionUser, options?: SignInOptions) => void
   signOut: () => void
   /** Olvida la marca `signedOutByUser` una vez usada (la llama <RequireRole>). */
   acknowledgeSignOut: () => void

@@ -1,0 +1,136 @@
+[
+  {
+    "id": "emp-01",
+    "usuarioId": "usr-emp-01",
+    "razonSocial": "TecnoPacífico S.A.",
+    "nombreComercial": "TecnoPacífico",
+    "ruc": "1391712345001",
+    "sector": "Tecnología y software",
+    "sitioWeb": "https://tecnopacifico.example.com",
+    "ciudad": "Manta",
+    "contactoNombre": "Andrea Vélez (ficticia)",
+    "contactoCorreo": "rrhh@tecnopacifico.example.com",
+    "contactoCelular": "0991112233",
+    "estado": "Aprobada",
+    "fechaEnvio": "2026-08-20T15:00:00.000Z",
+    "fechaRevision": "2026-08-21T16:30:00.000Z",
+    "documentos": [
+      { "tipo": "ruc", "archivoNombre": "ruc-tecnopacifico.pdf", "tamanoBytes": 612000 },
+      {
+        "tipo": "nombramiento",
+        "archivoNombre": "nombramiento-representante.pdf",
+        "tamanoBytes": 845000
+      },
+      { "tipo": "logo", "archivoNombre": "logo-tecnopacifico.png", "tamanoBytes": 98000 }
+    ]
+  },
+  {
+    "id": "emp-02",
+    "usuarioId": "usr-emp-02",
+    "razonSocial": "Atunera del Litoral Cía. Ltda.",
+    "nombreComercial": "Atunera del Litoral",
+    "ruc": "1391723456001",
+    "sector": "Pesca e industria alimentaria",
+    "sitioWeb": "https://atuneradellitoral.example.com",
+    "ciudad": "Manta",
+    "contactoNombre": "Luis Alcívar (ficticio)",
+    "contactoCorreo": "talento@atuneradellitoral.example.com",
+    "contactoCelular": "0992223344",
+    "estado": "Aprobada",
+    "fechaEnvio": "2026-09-05T13:20:00.000Z",
+    "fechaRevision": "2026-09-07T14:00:00.000Z",
+    "documentos": [
+      { "tipo": "ruc", "archivoNombre": "ruc-atunera.pdf", "tamanoBytes": 530000 },
+      { "tipo": "nombramiento", "archivoNombre": "nombramiento-atunera.pdf", "tamanoBytes": 702000 }
+    ]
+  },
+  {
+    "id": "emp-03",
+    "usuarioId": "usr-emp-03",
+    "razonSocial": "Agencia Brisa Creativa S.A.S.",
+    "nombreComercial": "Brisa Creativa",
+    "ruc": "1391734567001",
+    "sector": "Publicidad y marketing",
+    "sitioWeb": "https://brisacreativa.example.com",
+    "ciudad": "Portoviejo",
+    "contactoNombre": "Daniela Moreira (ficticia)",
+    "contactoCorreo": "hola@brisacreativa.example.com",
+    "contactoCelular": "0993334455",
+    "estado": "Aprobada",
+    "fechaEnvio": "2026-10-01T17:40:00.000Z",
+    "fechaRevision": "2026-10-02T15:10:00.000Z",
+    "documentos": [
+      { "tipo": "ruc", "archivoNombre": "ruc-brisa.pdf", "tamanoBytes": 410000 },
+      { "tipo": "nombramiento", "archivoNombre": "nombramiento-brisa.pdf", "tamanoBytes": 390000 },
+      { "tipo": "logo", "archivoNombre": "logo-brisa.jpg", "tamanoBytes": 154000 }
+    ]
+  },
+  {
+    "id": "emp-04",
+    "usuarioId": "usr-emp-04",
+    "razonSocial": "Logística Puerto Manta S.A.",
+    "nombreComercial": "LogiPuerto",
+    "ruc": "1391745678001",
+    "sector": "Logística y transporte",
+    "sitioWeb": "https://logipuerto.example.com",
+    "ciudad": "Manta",
+    "contactoNombre": "Ricardo Intriago (ficticio)",
+    "contactoCorreo": "seleccion@logipuerto.example.com",
+    "contactoCelular": "0994445566",
+    "estado": "Pendiente",
+    "fechaEnvio": "2026-12-13T14:00:00.000Z",
+    "documentos": [
+      { "tipo": "ruc", "archivoNombre": "ruc-logipuerto.pdf", "tamanoBytes": 590000 },
+      {
+        "tipo": "nombramiento",
+        "archivoNombre": "nombramiento-logipuerto.pdf",
+        "tamanoBytes": 660000
+      }
+    ]
+  },
+  {
+    "id": "emp-05",
+    "usuarioId": "usr-emp-05",
+    "razonSocial": "AgroExport Manabí S.A.",
+    "nombreComercial": "AgroExport",
+    "ruc": "1391756789001",
+    "sector": "Agroindustria",
+    "sitioWeb": "https://agroexportmanabi.example.com",
+    "ciudad": "Chone",
+    "contactoNombre": "Gabriela Zambrano (ficticia)",
+    "contactoCorreo": "rrhh@agroexportmanabi.example.com",
+    "contactoCelular": "0995556677",
+    "estado": "Pendiente",
+    "fechaEnvio": "2026-12-11T19:30:00.000Z",
+    "documentos": [
+      { "tipo": "ruc", "archivoNombre": "ruc-agroexport.pdf", "tamanoBytes": 480000 },
+      {
+        "tipo": "nombramiento",
+        "archivoNombre": "nombramiento-agroexport.pdf",
+        "tamanoBytes": 512000
+      },
+      { "tipo": "logo", "archivoNombre": "logo-agroexport.png", "tamanoBytes": 120000 }
+    ]
+  },
+  {
+    "id": "emp-06",
+    "usuarioId": "usr-emp-06",
+    "razonSocial": "Inversiones Costa Azul Cía. Ltda.",
+    "nombreComercial": "Costa Azul",
+    "ruc": "1391767890001",
+    "sector": "Turismo y hotelería",
+    "sitioWeb": "https://costaazul.example.com",
+    "ciudad": "Puerto López",
+    "contactoNombre": "Martín Quijije (ficticio)",
+    "contactoCorreo": "contacto@costaazul.example.com",
+    "contactoCelular": "0996667788",
+    "estado": "Rechazada",
+    "fechaEnvio": "2026-12-02T14:15:00.000Z",
+    "fechaRevision": "2026-12-04T16:00:00.000Z",
+    "motivoRechazo": "El nombramiento del representante legal está vencido. Sube un nombramiento vigente en PDF y vuelve a enviar la solicitud.",
+    "documentos": [
+      { "tipo": "ruc", "archivoNombre": "ruc-costaazul.pdf", "tamanoBytes": 455000 },
+      { "tipo": "nombramiento", "archivoNombre": "nombramiento-2019.pdf", "tamanoBytes": 380000 }
+    ]
+  }
+]

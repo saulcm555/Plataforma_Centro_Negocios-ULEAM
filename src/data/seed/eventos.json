@@ -1,0 +1,38 @@
+[
+  {
+    "id": "evt-01",
+    "titulo": "Feria de Empleo y Pasantías ULEAM 2026",
+    "tipo": "Feria",
+    "descripcion": "Más de 20 empresas verificadas presentan vacantes y pasantías. Lleva tu hoja de vida estandarizada.",
+    "inicio": "2026-12-18T14:00:00.000Z",
+    "fin": "2026-12-18T21:00:00.000Z",
+    "lugar": "Coliseo Universitario, campus Manta",
+    "modalidad": "Presencial",
+    "cupos": 300,
+    "organizador": "Centro de Negocios ULEAM"
+  },
+  {
+    "id": "evt-02",
+    "titulo": "Taller: Cómo destacar tu perfil por competencias",
+    "tipo": "Taller",
+    "descripcion": "Aprende a describir tus competencias con evidencias y a preparar tu hoja de vida para procesos de selección.",
+    "inicio": "2027-01-12T20:00:00.000Z",
+    "fin": "2027-01-12T22:00:00.000Z",
+    "lugar": "Sala virtual institucional",
+    "modalidad": "Remota",
+    "cupos": 3,
+    "organizador": "Centro de Negocios ULEAM"
+  },
+  {
+    "id": "evt-03",
+    "titulo": "Feria de Emprendimiento y Negocios Manabí",
+    "tipo": "Feria",
+    "descripcion": "Encuentro entre emprendimientos de estudiantes y graduados con empresas e inversionistas de la provincia.",
+    "inicio": "2027-02-05T15:00:00.000Z",
+    "fin": "2027-02-05T22:00:00.000Z",
+    "lugar": "Auditorio central, campus Manta",
+    "modalidad": "Híbrida",
+    "cupos": 150,
+    "organizador": "Centro de Negocios ULEAM"
+  }
+]

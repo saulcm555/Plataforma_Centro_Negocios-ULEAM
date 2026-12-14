@@ -1,0 +1,123 @@
+[
+  {
+    "id": "cand-01",
+    "usuarioId": "usr-cand-01",
+    "nombres": "María Fernanda",
+    "apellidos": "Zambrano Vera",
+    "cedula": "1305123455",
+    "fechaNacimiento": "2003-04-18",
+    "celular": "0991234567",
+    "tipo": "estudiante",
+    "carrera": "Ingeniería en Software",
+    "facultad": "Facultad de Ciencias de la Vida y Tecnologías",
+    "semestre": 8,
+    "ciudad": "Manta",
+    "resumen": "Estudiante de octavo semestre con interés en desarrollo web y experiencia en proyectos de vinculación con la comunidad.",
+    "competencias": [
+      {
+        "nombre": "React",
+        "nivel": "intermedio",
+        "evidencia": "Proyecto integrador: portal de turismo de Manta"
+      },
+      { "nombre": "TypeScript", "nivel": "intermedio" },
+      {
+        "nombre": "HTML y CSS",
+        "nivel": "avanzado",
+        "evidencia": "Sitio web del club de robótica"
+      },
+      { "nombre": "Trabajo en equipo", "nivel": "avanzado" },
+      { "nombre": "Git", "nivel": "basico" }
+    ],
+    "experiencia": [
+      {
+        "id": "exp-01-1",
+        "cargo": "Practicante de desarrollo web",
+        "organizacion": "Proyecto de vinculación ULEAM (ficticio)",
+        "inicio": "2025-05-01",
+        "fin": "2025-08-31",
+        "descripcion": "Maquetación de páginas informativas y pruebas de usabilidad."
+      }
+    ],
+    "certificados": [
+      {
+        "id": "cert-01-1",
+        "nombre": "Curso de React básico",
+        "archivoNombre": "certificado-react.pdf",
+        "tamanoBytes": 482133,
+        "subidoEn": "2026-10-03T15:00:00.000Z"
+      }
+    ]
+  },
+  {
+    "id": "cand-02",
+    "usuarioId": "usr-cand-02",
+    "nombres": "Carlos Andrés",
+    "apellidos": "Mendoza Loor",
+    "cedula": "1312345679",
+    "fechaNacimiento": "1999-11-02",
+    "celular": "0987654321",
+    "tipo": "graduado",
+    "carrera": "Comercio Exterior",
+    "facultad": "Facultad de Ciencias Administrativas, Contables y Comercio",
+    "anioGraduacion": 2024,
+    "ciudad": "Manta",
+    "resumen": "Graduado en Comercio Exterior con experiencia en trámites aduaneros y logística portuaria.",
+    "competencias": [
+      { "nombre": "Comercio internacional", "nivel": "avanzado" },
+      {
+        "nombre": "Logística",
+        "nivel": "intermedio",
+        "evidencia": "Prácticas en operador portuario"
+      },
+      { "nombre": "Inglés", "nivel": "intermedio" },
+      { "nombre": "Excel", "nivel": "avanzado" }
+    ],
+    "experiencia": [
+      {
+        "id": "exp-02-1",
+        "cargo": "Asistente de aduanas",
+        "organizacion": "Agencia Aduanera Ficticia Cía. Ltda.",
+        "inicio": "2024-03-01",
+        "fin": null,
+        "descripcion": "Preparación de documentos de exportación y seguimiento de embarques."
+      }
+    ],
+    "certificados": []
+  },
+  {
+    "id": "cand-03",
+    "usuarioId": "usr-cand-03",
+    "nombres": "Valeria Sofía",
+    "apellidos": "Cedeño Macías",
+    "cedula": "1309876546",
+    "fechaNacimiento": "2004-07-25",
+    "celular": "0961122334",
+    "tipo": "estudiante",
+    "carrera": "Mercadotecnia",
+    "facultad": "Facultad de Ciencias Administrativas, Contables y Comercio",
+    "semestre": 6,
+    "ciudad": "Portoviejo",
+    "resumen": "",
+    "competencias": [],
+    "experiencia": [],
+    "certificados": []
+  },
+  {
+    "id": "cand-04",
+    "usuarioId": "usr-cand-04",
+    "nombres": "José Luis",
+    "apellidos": "Pincay Chávez",
+    "cedula": "1324567898",
+    "fechaNacimiento": "2002-01-30",
+    "celular": "0978899001",
+    "tipo": "graduado",
+    "carrera": "Administración de Empresas",
+    "facultad": "Facultad de Ciencias Administrativas, Contables y Comercio",
+    "anioGraduacion": 2025,
+    "ciudad": "Montecristi",
+    "resumen": "",
+    "competencias": [],
+    "experiencia": [],
+    "certificados": []
+  }
+]

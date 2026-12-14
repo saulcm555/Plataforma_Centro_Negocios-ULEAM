@@ -37,7 +37,7 @@ export function Footer() {
       <div className={`container ${styles.footerGrid}`}>
         <div className={styles.footerAbout}>
           <span className={styles.footerLogo}>
-            <Logo height={40} />
+            <Logo variant="white" height={40} />
           </span>
           <p>
             Plataforma Integral de Empleo y Centro de Negocios: conecta a estudiantes y graduados de

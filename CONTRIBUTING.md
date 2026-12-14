@@ -30,7 +30,8 @@ docs(readme): agrega usuarios de prueba
 | El usuario actual o cerrar sesión | `const { user } = useSession()` desde `@/auth` |
 | Un mensaje de confirmación | `const { showToast } = useToast()` |
 | Formatear dinero, fechas o iniciales | `@/lib/format` |
-| Guardar en localStorage | Repositorios de `src/data` (Parte 2). Si aún no existen, usa `@/lib/storage` |
+| Leer o guardar datos | Repositorios de `@/data` (`vacantesRepo.list()`, `update`…) y `useDatos` para carga/error |
+| Validar un formulario | `import { validar, useForm } from '@/validation'` (errores junto al campo) |
 | Un componente que solo usa mi pantalla | Dentro de mi carpeta `src/features/<área>/` |
 | Un componente que usarán otros | Coordinar con Saul (Parte 1) y agregarlo a `src/ui` |
 

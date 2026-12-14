@@ -1,14 +1,30 @@
-import { LogIn } from 'lucide-react'
-import { useLocation, useNavigate } from 'react-router'
-import { PendingPage } from '@/app/pages/PendingPage'
-import pageStyles from '@/app/pages/pages.module.css'
-import { SCREENS } from '@/app/screens'
-import { DEMO_USERS } from '@/auth/demoUsers'
+import { ArrowLeft, Info, LogIn } from 'lucide-react'
+import { useState } from 'react'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router'
+import { PATHS } from '@/app/paths'
+import { BLOQUEO_MINUTOS, MAX_INTENTOS } from '@/auth/authService'
+import type { LoginRedirectState } from '@/auth/RequireRole'
 import { ROLE_HOME } from '@/auth/roleHome'
 import { useSession } from '@/auth/sessionContext'
 import { ROLE_LABELS, type SessionUser } from '@/auth/types'
-import type { LoginRedirectState } from '@/auth/RequireRole'
-import { Button, Card } from '@/ui'
+import { ResetDemoDataButton } from '@/data/ResetDemoDataButton'
+import { Alert, Button, ButtonLink, Checkbox, TextField, useToast } from '@/ui'
+import { useForm, validar } from '@/validation'
+import { AuthSplit } from './AuthSplit'
+import styles from './auth.module.css'
+
+/** Contraseña común de las cuentas de prueba (datos ficticios, ver README). */
+export const DEMO_PASSWORD = 'Demo#2026uleam'
+
+const CUENTAS_PRUEBA = [
+  { rol: 'Candidato', correo: 'candidato@demo.ec' },
+  { rol: 'Empresa aprobada', correo: 'empresa@demo.ec' },
+  { rol: 'Empresa pendiente', correo: 'pendiente@demo.ec' },
+  { rol: 'Administrador', correo: 'admin@demo.ec' },
+] as const
+
+type AvisoLogin =
+  { tipo: 'credenciales'; intentosRestantes: number } | { tipo: 'bloqueado'; hasta: Date }
 
 function getRedirectTarget(state: unknown): string | null {
   if (typeof state === 'object' && state !== null && 'from' in state) {
@@ -18,44 +34,198 @@ function getRedirectTarget(state: unknown): string | null {
   return null
 }
 
-/**
- * PARTE 2 – Lilibeth (pantalla A5). Hoy solo ofrece un acceso de demostración por rol
- * para que el equipo pueda probar los paneles. Reemplázalo por el formulario real.
- */
+function horaCorta(fecha: Date): string {
+  return fecha.toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit' })
+}
+
+/** PARTE 2 – Lilibeth · A5 Iniciar sesión. */
 export default function LoginPage() {
-  const { signIn } = useSession()
+  const { user, login } = useSession()
   const navigate = useNavigate()
   const location = useLocation()
+  const { showToast } = useToast()
   const redirectTo = getRedirectTarget(location.state)
+  const [aviso, setAviso] = useState<AvisoLogin | null>(null)
 
-  function enterAs(user: SessionUser) {
-    signIn(user)
-    const target =
-      redirectTo && redirectTo.startsWith(ROLE_HOME[user.rol]) ? redirectTo : ROLE_HOME[user.rol]
-    navigate(target, { replace: true })
+  const form = useForm({
+    valoresIniciales: { correo: '', contrasena: '', recordar: false },
+    reglas: {
+      correo: (valor) => validar.correo(valor),
+      contrasena: (valor) => (valor === '' ? 'Escribe tu contraseña.' : null),
+    },
+  })
+
+  // Con sesión abierta no tiene sentido mostrar el formulario: va a su pantalla (o a la que pidió).
+  if (user) {
+    return <Navigate to={destinoPara(user, redirectTo)} replace />
+  }
+
+  const enviar = form.handleSubmit(async ({ correo, contrasena, recordar }) => {
+    setAviso(null)
+    const resultado = await login(correo, contrasena, { remember: recordar })
+    if (resultado.ok) {
+      showToast({
+        tone: 'success',
+        title: `¡Hola, ${resultado.usuario.nombre}!`,
+        message: `Ingresaste como ${ROLE_LABELS[resultado.usuario.rol].toLowerCase()}.`,
+      })
+      return // El <Navigate> de arriba lleva a la pantalla de su rol.
+    }
+    if (resultado.motivo === 'correoNoVerificado') {
+      showToast({
+        tone: 'info',
+        title: 'Verifica tu correo',
+        message: 'Antes de ingresar, confirma tu correo con el código de 6 dígitos.',
+      })
+      navigate(PATHS.verificarCorreo)
+      return
+    }
+    if (resultado.motivo === 'bloqueado') {
+      setAviso({ tipo: 'bloqueado', hasta: resultado.hasta })
+      form.setError('contrasena', undefined)
+      return
+    }
+    setAviso({ tipo: 'credenciales', intentosRestantes: resultado.intentosRestantes })
+    form.setError('contrasena', 'Revisa mayúsculas y minúsculas.')
+    document.getElementById('login-contrasena')?.focus()
+  })
+
+  function usarCuenta(correo: string) {
+    setAviso(null)
+    form.reset({ correo, contrasena: DEMO_PASSWORD, recordar: form.valores.recordar })
+    document.getElementById('login-submit')?.focus()
   }
 
   return (
-    <PendingPage screen={SCREENS.ingresar} layout="public">
-      <Card
-        as="section"
-        title="Acceso de demostración (temporal)"
-        subtitle="Entra con un usuario ficticio para recorrer cada panel. Se reemplazará por el inicio de sesión real."
-        titleAs="h2"
-      >
-        <div className={pageStyles.demoGrid}>
-          {DEMO_USERS.map((user) => (
+    <AuthSplit
+      panelTitle="Bienvenido/a de nuevo"
+      panelText="Ingresa para revisar tus postulaciones, vacantes y procesos."
+    >
+      <div className={styles.topRow}>
+        <Link to={PATHS.home} className={styles.backLink}>
+          <ArrowLeft size={16} aria-hidden="true" />
+          Volver al inicio
+        </Link>
+      </div>
+
+      <div className={styles.formColumn}>
+        <header className={styles.header}>
+          <h1 className={styles.title}>Inicia sesión</h1>
+          <p className={styles.subtitle}>Usa el correo con el que te registraste.</p>
+        </header>
+
+        {redirectTo && !aviso && (
+          <Alert tone="info">Inicia sesión para continuar a la pantalla que abriste.</Alert>
+        )}
+
+        {aviso?.tipo === 'credenciales' && (
+          <Alert tone="danger" title="Correo o contraseña incorrectos" live>
+            Verifica tus datos. Tras {MAX_INTENTOS} intentos fallidos la cuenta se bloquea{' '}
+            {BLOQUEO_MINUTOS} minutos. Te{' '}
+            {aviso.intentosRestantes === 1
+              ? 'queda 1 intento'
+              : `quedan ${aviso.intentosRestantes} intentos`}
+            .
+          </Alert>
+        )}
+        {aviso?.tipo === 'bloqueado' && (
+          <Alert tone="danger" title="Cuenta bloqueada temporalmente" live>
+            Por seguridad bloqueamos el ingreso con este correo durante {BLOQUEO_MINUTOS} minutos.
+            Podrás intentarlo de nuevo a las {horaCorta(aviso.hasta)}.
+          </Alert>
+        )}
+
+        <form className={styles.form} onSubmit={enviar} noValidate>
+          <TextField
+            id="login-correo"
+            label="Correo electrónico"
+            type="email"
+            autoComplete="email"
+            inputMode="email"
+            placeholder="nombre@correo.ec"
+            required
+            {...form.campo('correo')}
+          />
+          <TextField
+            id="login-contrasena"
+            label="Contraseña"
+            type="password"
+            autoComplete="current-password"
+            required
+            revealable
+            {...form.campo('contrasena')}
+          />
+          <div className={styles.row}>
+            <Checkbox label="Recordar este dispositivo" {...form.casilla('recordar')} />
             <Button
-              key={user.id}
-              variant="secondary"
-              icon={<LogIn size={18} />}
-              onClick={() => enterAs(user)}
+              variant="tertiary"
+              size="sm"
+              onClick={() =>
+                showToast({
+                  tone: 'info',
+                  title: 'Recuperación simulada',
+                  message:
+                    'En este prototipo no se envían correos. Usa una de las cuentas de prueba.',
+                })
+              }
             >
-              Entrar como {ROLE_LABELS[user.rol].toLowerCase()}
+              ¿Olvidaste tu contraseña?
             </Button>
-          ))}
+          </div>
+          <Button
+            id="login-submit"
+            type="submit"
+            fullWidth
+            loading={form.enviando}
+            icon={<LogIn size={18} />}
+          >
+            Iniciar sesión
+          </Button>
+        </form>
+
+        <div className={styles.divider} aria-hidden="true">
+          <span>o</span>
         </div>
-      </Card>
-    </PendingPage>
+
+        <ButtonLink to={PATHS.registro} variant="secondary" fullWidth>
+          Crear una cuenta nueva
+        </ButtonLink>
+
+        <section className={styles.demoBox} aria-labelledby="cuentas-prueba">
+          <h2 id="cuentas-prueba" className={styles.demoTitle}>
+            <Info size={18} aria-hidden="true" />
+            Cuentas de prueba (datos ficticios)
+          </h2>
+          <ul className={styles.demoList}>
+            {CUENTAS_PRUEBA.map((cuenta) => (
+              <li key={cuenta.correo}>
+                <span>
+                  {cuenta.rol} · <span className={styles.mono}>{cuenta.correo}</span>
+                </span>
+                <Button
+                  variant="tertiary"
+                  size="sm"
+                  onClick={() => usarCuenta(cuenta.correo)}
+                  aria-label={`Completar con la cuenta de ${cuenta.rol.toLowerCase()}`}
+                >
+                  Usar
+                </Button>
+              </li>
+            ))}
+          </ul>
+          <p className={styles.demoNote}>
+            Contraseña para todas: <span className={styles.mono}>{DEMO_PASSWORD}</span>. No son
+            contraseñas reales: se guardan con un hash simulado solo en este navegador.
+          </p>
+          <ResetDemoDataButton />
+        </section>
+      </div>
+    </AuthSplit>
   )
+}
+
+/** Vuelve a la ruta que pidió (si es de su rol) o va al inicio de su rol. */
+function destinoPara(user: SessionUser, redirectTo: string | null): string {
+  const home = ROLE_HOME[user.rol]
+  return redirectTo && redirectTo.startsWith(home) ? redirectTo : home
 }

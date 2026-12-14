@@ -1,0 +1,254 @@
+/**
+ * MODELOS DE DATOS compartidos por todo el equipo (Parte 2 – Lilibeth).
+ * Todas las pantallas leen y escriben estos tipos a través de los repositorios de `@/data`.
+ * Si necesitas un campo nuevo, avisa a la Parte 2 para no romper las semillas ni a otras partes.
+ *
+ * Convención de fechas: se guardan como texto ISO 8601
+ * (`"2026-12-13"` para fechas y `"2026-12-13T15:30:00.000Z"` para fecha y hora).
+ * Para mostrarlas usa `formatDate` de `@/lib/format`; para validar lo que escribe la persona
+ * (dd/mm/aaaa) usa `@/validation`.
+ */
+import type { Role } from '@/auth/types'
+
+/** Todas las entidades tienen un identificador de texto único. */
+export interface Entidad {
+  id: string
+}
+
+// ---------------------------------------------------------------------------
+// Usuarios y consentimientos
+// ---------------------------------------------------------------------------
+
+export type Rol = Role
+
+export interface Usuario extends Entidad {
+  correo: string
+  nombre: string
+  rol: Rol
+  /** Hash SIMULADO de la contraseña (ver `@/auth/password`). Nunca se guarda la contraseña. */
+  contrasenaHash: string
+  /** F1: la cuenta se activa al verificar el correo (A4). */
+  correoVerificado: boolean
+  creadoEn: string
+}
+
+export type TipoConsentimiento = 'terminos' | 'privacidad' | 'compartirDatos' | 'registroEmpresa'
+
+/** Registro de un consentimiento aceptado, con la VERSIÓN del texto (criterio 9 y LOPDP). */
+export interface Consentimiento extends Entidad {
+  usuarioId: string
+  tipo: TipoConsentimiento
+  version: string
+  /** Texto exacto que la persona aceptó. */
+  texto: string
+  aceptadoEn: string
+  /** Vacante, empresa o evento al que se refiere (p. ej. al postular). */
+  referenciaId?: string
+}
+
+// ---------------------------------------------------------------------------
+// Candidatos
+// ---------------------------------------------------------------------------
+
+export type TipoCandidato = 'estudiante' | 'graduado'
+export type NivelCompetencia = 'basico' | 'intermedio' | 'avanzado'
+
+export interface Competencia {
+  nombre: string
+  nivel: NivelCompetencia
+  /** Evidencia breve: proyecto, certificado, práctica… */
+  evidencia?: string
+}
+
+export interface Experiencia extends Entidad {
+  cargo: string
+  organizacion: string
+  /** Fecha ISO `aaaa-mm-dd`. */
+  inicio: string
+  /** Fecha ISO `aaaa-mm-dd`; `null` si es el trabajo actual. */
+  fin: string | null
+  descripcion?: string
+}
+
+export interface Certificado extends Entidad {
+  nombre: string
+  archivoNombre: string
+  tamanoBytes: number
+  subidoEn: string
+}
+
+export interface Candidato extends Entidad {
+  usuarioId: string
+  nombres: string
+  apellidos: string
+  cedula: string
+  /** Fecha ISO `aaaa-mm-dd`. */
+  fechaNacimiento: string
+  celular: string
+  tipo: TipoCandidato
+  carrera: string
+  facultad: string
+  /** Solo estudiantes. */
+  semestre?: number
+  /** Solo graduados. */
+  anioGraduacion?: number
+  ciudad: string
+  resumen: string
+  competencias: Competencia[]
+  experiencia: Experiencia[]
+  certificados: Certificado[]
+}
+
+// ---------------------------------------------------------------------------
+// Empresas
+// ---------------------------------------------------------------------------
+
+export const ESTADOS_EMPRESA = ['Pendiente', 'Aprobada', 'Rechazada'] as const
+export type EstadoEmpresa = (typeof ESTADOS_EMPRESA)[number]
+
+export type TipoDocumentoEmpresa = 'ruc' | 'nombramiento' | 'logo'
+
+export interface DocumentoEmpresa {
+  tipo: TipoDocumentoEmpresa
+  archivoNombre: string
+  tamanoBytes: number
+}
+
+export interface Empresa extends Entidad {
+  usuarioId: string
+  razonSocial: string
+  nombreComercial: string
+  ruc: string
+  sector: string
+  sitioWeb: string
+  ciudad: string
+  contactoNombre: string
+  contactoCorreo: string
+  contactoCelular: string
+  estado: EstadoEmpresa
+  /** Fecha y hora en que envió la solicitud de verificación (inicia el plazo de 48 h laborables). */
+  fechaEnvio: string
+  /** Fecha y hora de la última decisión del administrador. */
+  fechaRevision?: string
+  /** Obligatorio cuando el estado es "Rechazada". */
+  motivoRechazo?: string
+  documentos: DocumentoEmpresa[]
+}
+
+// ---------------------------------------------------------------------------
+// Vacantes y postulaciones
+// ---------------------------------------------------------------------------
+
+export const ESTADOS_VACANTE = [
+  'Borrador',
+  'EnModeracion',
+  'Publicada',
+  'Rechazada',
+  'Cerrada',
+] as const
+export type EstadoVacante = (typeof ESTADOS_VACANTE)[number]
+
+export const ESTADO_VACANTE_LABELS: Record<EstadoVacante, string> = {
+  Borrador: 'Borrador',
+  EnModeracion: 'En moderación',
+  Publicada: 'Publicada',
+  Rechazada: 'Rechazada',
+  Cerrada: 'Cerrada',
+}
+
+export type Modalidad = 'Presencial' | 'Híbrida' | 'Remota'
+export type TipoVacante = 'Empleo' | 'Pasantía'
+
+export interface CompetenciaRequerida {
+  nombre: string
+  nivel: NivelCompetencia
+}
+
+export interface Vacante extends Entidad {
+  empresaId: string
+  titulo: string
+  area: string
+  modalidad: Modalidad
+  ubicacion: string
+  tipo: TipoVacante
+  descripcion: string
+  /** Base para calcular la afinidad (Parte 7). Nunca incluir atributos protegidos. */
+  competenciasRequeridas: CompetenciaRequerida[]
+  requisitos: string[]
+  /** Salario mensual en USD; `null` si no se informa (p. ej. pasantías no remuneradas). */
+  salario: number | null
+  /** Fechas ISO `aaaa-mm-dd`. */
+  fechaPublicacion: string
+  fechaCierre: string
+  estado: EstadoVacante
+  motivoRechazo?: string
+  /** D3: contenido marcado como inapropiado por el administrador. */
+  marcadaInapropiada?: boolean
+  creadaEn: string
+}
+
+export const ESTADOS_POSTULACION = [
+  'Recibida',
+  'EnRevision',
+  'Entrevista',
+  'Seleccionada',
+  'Descartada',
+  'Retirada',
+] as const
+export type EstadoPostulacion = (typeof ESTADOS_POSTULACION)[number]
+
+export const ESTADO_POSTULACION_LABELS: Record<EstadoPostulacion, string> = {
+  Recibida: 'Recibida',
+  EnRevision: 'En revisión',
+  Entrevista: 'Entrevista',
+  Seleccionada: 'Seleccionada',
+  Descartada: 'Descartada',
+  Retirada: 'Retirada',
+}
+
+export interface CambioEstadoPostulacion {
+  estado: EstadoPostulacion
+  fecha: string
+  /** Motivo del descarte, nota de la entrevista, etc. */
+  nota?: string
+}
+
+export interface Postulacion extends Entidad {
+  vacanteId: string
+  candidatoId: string
+  estado: EstadoPostulacion
+  fechaPostulacion: string
+  /** Línea de tiempo para C7 y B4; el último elemento coincide con `estado`. */
+  historial: CambioEstadoPostulacion[]
+  /** Consentimiento "compartirDatos" aceptado al postular (C6). */
+  consentimientoId: string
+  motivoDescarte?: string
+}
+
+// ---------------------------------------------------------------------------
+// Ferias y eventos (funcionalidad adicional, Parte 4)
+// ---------------------------------------------------------------------------
+
+export type TipoEvento = 'Feria' | 'Taller' | 'Charla'
+
+export interface Evento extends Entidad {
+  titulo: string
+  tipo: TipoEvento
+  descripcion: string
+  /** Fecha y hora ISO de inicio y fin. */
+  inicio: string
+  fin: string
+  lugar: string
+  modalidad: Modalidad
+  cupos: number
+  organizador: string
+}
+
+export type EstadoInscripcion = 'Activa' | 'Cancelada'
+
+export interface Inscripcion extends Entidad {
+  eventoId: string
+  usuarioId: string
+  estado: EstadoInscripcion
+  fecha: string
+}
