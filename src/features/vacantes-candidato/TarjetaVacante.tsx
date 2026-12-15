@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { PATHS } from '@/app/paths'
 import type { Candidato, VacanteGuardada } from '@/data'
 import { evaluarAfinidad } from '@/data/afinidad'
+import { tonoAfinidad } from '@/features/vacantes-empresa/ats'
 import { mostrarFecha, mostrarSalario } from '@/features/vacantes-empresa/vacantesEmpresa'
 import { Avatar, Badge, Card } from '@/ui'
 import type { ResultadoVacante } from './catalogo'
@@ -72,7 +73,7 @@ export function TarjetaVacante({ vacante, empresa, candidato, guardada, busqueda
           {mostrarFecha(vacante.fechaPublicacion)}
         </span>
         {afinidad !== null && (
-          <Badge tone="success" withDot={false}>
+          <Badge tone={tonoAfinidad(afinidad)} withDot={false}>
             {afinidad} % de afinidad
           </Badge>
         )}

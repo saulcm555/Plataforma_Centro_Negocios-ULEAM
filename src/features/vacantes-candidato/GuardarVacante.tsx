@@ -2,6 +2,7 @@ import { Heart } from 'lucide-react'
 import { useState } from 'react'
 import { RepositoryError, vacantesGuardadasRepo, type VacanteGuardada } from '@/data'
 import { Button, useToast } from '@/ui'
+import styles from './vacantesCandidato.module.css'
 
 interface Props {
   candidatoId: string
@@ -49,7 +50,7 @@ export function GuardarVacante({ candidatoId, vacanteId, titulo, guardada, conTe
       onClick={() => void alternar()}
       icon={<Heart size={18} fill={guardada ? 'currentColor' : 'none'} />}
     >
-      {conTexto && texto}
+      {conTexto && <span className={styles.textoGuardada}>{texto}</span>}
     </Button>
   )
 }

@@ -7,7 +7,7 @@ import {
   MapPin,
   Wallet,
 } from 'lucide-react'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router'
 import { PATHS } from '@/app/paths'
 import { useSession } from '@/auth'
@@ -147,6 +147,7 @@ export default function DetalleVacantePage() {
   const usuarioId = user?.id ?? ''
   const navigate = useNavigate()
   const [confirmarId, setConfirmarId] = useState<string | null>(null)
+  const botonPostularId = useId()
   const { state } = useLocation()
   const busqueda = typeof state?.busqueda === 'string' ? state.busqueda : ''
   const volver = { pathname: PATHS.candidato.vacantes, search: busqueda }
@@ -249,6 +250,7 @@ export default function DetalleVacantePage() {
               </ButtonLink>
             ) : (
               <Button
+                id={botonPostularId}
                 disabled={!disponible}
                 icon={<ArrowRight size={18} />}
                 onClick={() => setConfirmarId(id)}
@@ -326,9 +328,12 @@ export default function DetalleVacantePage() {
           correo={user.correo}
           vacante={vacante}
           empresa={empresa}
-          onClose={() => setConfirmarId(null)}
-          onSuccess={(postulacion) =>
-            void navigate(PATHS.candidato.postulaciones, { state: { enviada: postulacion.id } })
+          onClose={() => {
+            setConfirmarId(null)
+            requestAnimationFrame(() => document.getElementById(botonPostularId)?.focus())
+          }}
+          onSuccess={(enviada) =>
+            void navigate(PATHS.candidato.postulaciones, { state: { enviada: enviada.id } })
           }
         />
       )}

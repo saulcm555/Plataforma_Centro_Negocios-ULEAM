@@ -84,6 +84,7 @@ export function FiltrosVacantes({ iniciales, areas, ubicaciones, aplicar, limpia
           name="minimo"
           label="Mínimo"
           inputMode="decimal"
+          maxLength={12}
           value={filtros.minimo}
           onChange={(e) => campo('minimo', e.target.value)}
           {...(errorMinimo ? { error: errorMinimo } : {})}
@@ -93,6 +94,7 @@ export function FiltrosVacantes({ iniciales, areas, ubicaciones, aplicar, limpia
           name="maximo"
           label="Máximo"
           inputMode="decimal"
+          maxLength={12}
           value={filtros.maximo}
           onChange={(e) => campo('maximo', e.target.value)}
           {...(error && !errorMinimo ? { error } : {})}

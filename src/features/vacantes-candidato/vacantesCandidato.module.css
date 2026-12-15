@@ -377,8 +377,20 @@
     flex: 1;
   }
 
+  .accionesPostular .textoGuardada {
+    display: none;
+  }
+
   .conAcciones {
     padding-block-end: var(--space-12);
+  }
+
+  .seguimiento [role='tablist'] {
+    flex-wrap: wrap;
+  }
+
+  .seguimiento [role='tab'] {
+    padding-inline: var(--space-2);
   }
 }
 
@@ -531,10 +543,9 @@
   .cabeceraPostulaciones,
   .filaPostulacion {
     display: grid;
-    grid-template-columns: minmax(160px, 1.6fr) minmax(85px, 0.8fr) minmax(100px, 0.9fr) minmax(
-        100px,
-        1fr
-      ) 88px;
+    grid-template-columns:
+      minmax(160px, 1.6fr) minmax(85px, 0.8fr) minmax(100px, 0.9fr) minmax(100px, 1fr)
+      88px;
     gap: var(--space-2);
     align-items: center;
   }
