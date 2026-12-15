@@ -137,7 +137,8 @@ const form = useForm({
 | F1 Verificación y acceso | A4 Verificar correo, A5 Iniciar sesión | `/verificar-correo`, `/ingresar` | Anexo A.2 · Usuarios, roles y permisos | 2 |
 | F2 Empresa y verificación | B1, B2, D2 | `/registro/empresa`, `/empresa`, `/admin/empresas` | Anexo A.3; SOP fase 4 (máximo 48 h laborables) | 4, 8 |
 | F3 Perfil y hoja de vida | C1 Inicio del candidato, C2 Perfil por competencias y certificados, C3 Hoja de vida en PDF | `/candidato`, `/candidato/perfil`, `/candidato/hoja-de-vida` | Módulo Perfiles de candidatos; §10.2 | 5 |
-| F4 Vacantes y ATS | B3, Mis vacantes, B4, C4–C7, D1, D3 | `/empresa/vacantes*`, `/empresa/postulantes`, `/candidato/vacantes*`, `/candidato/postulaciones`, `/admin`, `/admin/vacantes` | Módulos Vacantes y pasantías, Postulaciones y ATS, Administración y reportes; §10.3 | 6, 7, 8 |
+| F4 Vacantes y ATS | B3, Mis vacantes, B4, D1, D3 | `/empresa/vacantes*`, `/empresa/postulantes`, `/admin`, `/admin/vacantes` | Módulos Vacantes y pasantías, Postulaciones y ATS, Administración y reportes; §10.3 | 6, 8 |
+| F4 Búsqueda y postulación del candidato | C4–C7, M2 y M4 | `/candidato/vacantes`, `/candidato/vacantes/:id`, `/candidato/postulaciones` | Vacantes y pasantías, Postulaciones y ATS; §10.3 y §10.5 | 7 |
 | Adicional | E1 Ferias y eventos; afinidad con IA responsable (C5) | `/candidato/eventos`, `/candidato/vacantes/:id` | Etapas 2–4; §10.5 IA responsable | 4, 7 |
 
 _Cada integrante completa o ajusta su fila al terminar su parte._
@@ -170,6 +171,18 @@ Elementos de Figma simulados por no tener servidor:
 
 El componente `HojaDeVida` (`@/features/perfil/HojaDeVida`) es reutilizable en B4 y C6: `<HojaDeVida candidato={candidato} correo={correo} />`.
 
+### Probar la búsqueda y postulación (F4, Parte 7)
+
+1. Ingresa con `estudiante@demo.ec`. En **Buscar vacantes** combina una palabra clave, área, modalidad, ubicación, salario o tipo. A 360 px, **Filtros** abre una hoja inferior. Para probar la validación, escribe un mínimo mayor que el máximo y pulsa **Aplicar filtros**.
+2. Abre una vacante publicada con fechas vigentes. El detalle compara las competencias y los niveles requeridos con los del perfil. Una coincidencia de nivel da un punto, un nivel inferior da medio y una competencia ausente da cero. La afinidad es orientativa y no condiciona el envío.
+3. Pulsa **Postularme**, abre **Ver CV**, marca el consentimiento y envía. El estado inicial es **Recibida**. La postulación guarda la versión del consentimiento y una copia de la hoja de vida mostrada. Probar de nuevo con la misma vacante lleva a **Ver mi postulación**.
+4. En el mismo navegador entra con la empresa de la vacante (por ejemplo `empresa@demo.ec` para **Desarrollador/a Frontend Junior**). Abre **Postulantes (ATS)** y cambia el estado a **En revisión**. Vuelve al candidato y comprueba el movimiento en **Mis postulaciones**. Retira la postulación con confirmación y revisa el último movimiento en **Finalizadas**.
+5. Guarda una vacante con el corazón y búscala en la pestaña **Guardadas**.
+
+Para continuar D3, actualiza `vacantesRepo` con el estado `Publicada` y fechas vigentes al aprobar. C4 vuelve a consultar ese repositorio y lista la vacante si no está marcada como inapropiada. D1 puede contar las postulaciones desde `postulacionesRepo`, que comparte los estados y el historial con B4 y C7.
+
+Ejecuta las pruebas del flujo con Node 24 usando `npm test -- src/features/vacantes-candidato`.
+
 ## Accesibilidad (WCAG 2.2) incluida en la base
 
 Estas medidas ya vienen en la base del proyecto:
@@ -197,6 +210,8 @@ Durante el desarrollo se usó **Claude (Anthropic) mediante Claude Code** como a
 En la Parte 3 se utilizó **Codex (OpenAI)** para comparar A2 y A3 con Figma, implementar el registro y los documentos simulados, escribir pruebas y revisar la navegación por teclado y la vista móvil.
 
 En la Parte 5 se utilizó **Claude Code (Anthropic)** para llevar C1, C2 y C3 de Figma a código, generar el PDF, escribir pruebas y revisar las pantallas en escritorio y móvil.
+
+En la Parte 7 se utilizó **Codex (OpenAI)** para trasladar C4–C7 de Figma, conectar el catálogo, la hoja de vida y el ATS, y verificar el flujo con datos ficticios.
 
 ## Datos y privacidad
 
