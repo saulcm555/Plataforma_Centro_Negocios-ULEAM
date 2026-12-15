@@ -108,15 +108,13 @@ export function prepararCambio(
   }
 }
 
-/** Vuelve a leer la postulación antes de guardar, por si la persona la retiró mientras tanto. */
+/** Valida sobre el estado vigente, por si la persona retiró su postulación. */
 export async function cambiarEstado(
   id: string,
   estado: EstadoPostulacion,
   nota: string,
 ): Promise<Postulacion> {
-  const actual = await postulacionesRepo.get(id)
-  if (!actual) throw new RepositoryError('Esta postulación ya no existe.')
-  return postulacionesRepo.update(id, prepararCambio(actual, estado, nota))
+  return postulacionesRepo.update(id, (actual) => prepararCambio(actual, estado, nota))
 }
 
 /** Vacantes de la empresa y quienes postularon, de la postulación más reciente a la más antigua. */

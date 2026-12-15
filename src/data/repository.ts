@@ -79,8 +79,18 @@ export function suscribirseADatos(listener: (entidad: string) => void): () => vo
   const handler = (event: Event) => {
     listener((event as CustomEvent<DataChangedDetail>).detail.entidad)
   }
+  const desdeOtraPestana = (event: StorageEvent) => {
+    if (event.storageArea !== window.localStorage) return
+    if (event.key === null) listener('*')
+    else if (event.key.startsWith(DATA_KEY_PREFIX))
+      listener(event.key.slice(DATA_KEY_PREFIX.length))
+  }
   window.addEventListener(DATA_CHANGED_EVENT, handler)
-  return () => window.removeEventListener(DATA_CHANGED_EVENT, handler)
+  window.addEventListener('storage', desdeOtraPestana)
+  return () => {
+    window.removeEventListener(DATA_CHANGED_EVENT, handler)
+    window.removeEventListener('storage', desdeOtraPestana)
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -89,6 +99,7 @@ export function suscribirseADatos(listener: (entidad: string) => void): () => vo
 
 export type NuevoRegistro<T extends Entidad> = Omit<T, 'id'> & { id?: string }
 export type CambiosRegistro<T extends Entidad> = Partial<Omit<T, 'id'>>
+type Actualizacion<T extends Entidad> = CambiosRegistro<T> | ((actual: T) => CambiosRegistro<T>)
 
 export interface Repository<T extends Entidad> {
   /** Nombre de la entidad (también es parte de la clave en localStorage). */
@@ -101,8 +112,8 @@ export interface Repository<T extends Entidad> {
   find(condicion: (item: T) => boolean): Promise<T | null>
   /** Crea un registro; si no trae `id`, se genera uno. */
   create(datos: NuevoRegistro<T>): Promise<T>
-  /** Aplica cambios parciales. Lanza `RepositoryError` si el registro no existe. */
-  update(id: string, cambios: CambiosRegistro<T>): Promise<T>
+  /** Aplica cambios parciales o los calcula sobre el registro al momento de guardar. */
+  update(id: string, cambios: Actualizacion<T>): Promise<T>
   /** Elimina un registro. Lanza `RepositoryError` si no existe. */
   remove(id: string): Promise<void>
 }
@@ -171,7 +182,8 @@ export function createRepository<T extends Entidad>(
       const index = items.findIndex((item) => item.id === id)
       const actual = items[index]
       if (!actual) throw noEncontrado(id)
-      const actualizado = { ...actual, ...cambios, id } as T
+      const parcial = typeof cambios === 'function' ? cambios(actual) : cambios
+      const actualizado = { ...actual, ...parcial, id } as T
       const siguiente = [...items]
       siguiente[index] = actualizado
       guardar(siguiente)

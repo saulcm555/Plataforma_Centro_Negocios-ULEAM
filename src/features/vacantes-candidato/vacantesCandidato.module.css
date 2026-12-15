@@ -381,3 +381,180 @@
     padding-block-end: var(--space-12);
   }
 }
+
+.seguimiento {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.pagina .listaPostulaciones {
+  padding: 0;
+  gap: 0;
+}
+
+.cabeceraPostulaciones {
+  display: none;
+}
+
+.registros,
+.progresoPostulacion,
+.eventosPostulacion {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.registroPostulacion + .registroPostulacion {
+  border-block-start: 1px solid var(--color-border-default);
+}
+
+.filaPostulacion {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+  padding: var(--space-3) var(--space-4);
+}
+
+.filaPostulacion h3 {
+  font: var(--text-body-strong);
+}
+
+.filaPostulacion h3 a {
+  color: var(--color-text-primary);
+  text-underline-offset: var(--space-1);
+}
+
+.filaPostulacion > div:first-child {
+  grid-column: 1 / -1;
+}
+
+.filaPostulacion > span {
+  justify-self: start;
+}
+
+.filaPostulacion > button {
+  justify-self: end;
+}
+
+.filaExpandida {
+  background: var(--color-surface-brand-subtle);
+}
+
+.progresoPostulacion {
+  display: flex;
+  align-items: center;
+  min-width: 100px;
+  max-width: 180px;
+  gap: var(--space-1);
+}
+
+.progresoPostulacion li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.progresoPostulacion li:not(:last-child) {
+  flex: 1;
+}
+
+.progresoPostulacion li:not(:last-child)::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--color-border-strong);
+}
+
+.punto {
+  display: grid;
+  place-items: center;
+  width: var(--space-4);
+  height: var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-card);
+}
+
+.puntoActual,
+.puntoCumplido {
+  color: var(--color-text-inverse);
+  border-color: transparent;
+}
+
+.puntoActual {
+  background: var(--info-700);
+}
+
+.puntoCumplido {
+  background: var(--success-700);
+}
+
+.historialPostulacion:not([hidden]) {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.historialPostulacion h4 {
+  font: var(--text-body-strong);
+}
+
+.eventosPostulacion {
+  padding-inline-start: var(--space-4);
+  border-inline-start: 2px solid var(--color-border-default);
+  font: var(--text-small);
+}
+
+.eventosPostulacion > li {
+  position: relative;
+  padding-block-end: var(--space-3);
+}
+
+.eventosPostulacion > li:last-child {
+  padding-block-end: 0;
+}
+
+.eventosPostulacion > li::before {
+  position: absolute;
+  inset-inline-start: calc(-1 * var(--space-5) - 2px);
+  inset-block-start: var(--space-1);
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--info-700);
+  content: '';
+}
+
+@media (min-width: 768px) {
+  .cabeceraPostulaciones,
+  .filaPostulacion {
+    display: grid;
+    grid-template-columns: minmax(160px, 1.6fr) minmax(85px, 0.8fr) minmax(100px, 0.9fr) minmax(
+        100px,
+        1fr
+      ) 88px;
+    gap: var(--space-2);
+    align-items: center;
+  }
+
+  .cabeceraPostulaciones {
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-surface-muted);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    color: var(--color-text-secondary);
+    font: var(--text-small-strong);
+  }
+
+  .filaPostulacion > div:first-child {
+    grid-column: auto;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .cabeceraPostulaciones,
+  .filaPostulacion {
+    grid-template-columns: minmax(130px, 1.6fr) 90px minmax(90px, 0.9fr) 100px 85px;
+  }
+}
