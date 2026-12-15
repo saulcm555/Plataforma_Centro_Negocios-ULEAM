@@ -25,6 +25,7 @@ import type {
   Postulacion,
   Usuario,
   Vacante,
+  VacanteGuardada,
 } from './types'
 
 /**
@@ -40,6 +41,7 @@ export const SEMILLAS = {
   candidatos: semilla<Candidato>(candidatosSeed),
   empresas: semilla<Empresa>(empresasSeed),
   vacantes: semilla<Vacante>(vacantesSeed),
+  vacantesGuardadas: semilla<VacanteGuardada>([]),
   postulaciones: semilla<Postulacion>(postulacionesSeed),
   eventos: semilla<Evento>(eventosSeed),
   inscripciones: semilla<Inscripcion>(inscripcionesSeed),
@@ -50,6 +52,11 @@ export const usuariosRepo = createRepository<Usuario>('usuarios', SEMILLAS.usuar
 export const candidatosRepo = createRepository<Candidato>('candidatos', SEMILLAS.candidatos, 'cand')
 export const empresasRepo = createRepository<Empresa>('empresas', SEMILLAS.empresas, 'emp')
 export const vacantesRepo = createRepository<Vacante>('vacantes', SEMILLAS.vacantes, 'vac')
+export const vacantesGuardadasRepo = createRepository(
+  'vacantesGuardadas',
+  SEMILLAS.vacantesGuardadas,
+  'guardada',
+)
 export const postulacionesRepo = createRepository<Postulacion>(
   'postulaciones',
   SEMILLAS.postulaciones,

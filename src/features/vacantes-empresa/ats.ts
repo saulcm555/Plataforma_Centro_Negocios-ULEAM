@@ -9,10 +9,10 @@ import {
   type CambiosRegistro,
   type Candidato,
   type EstadoPostulacion,
-  type NivelCompetencia,
   type Postulacion,
   type Vacante,
 } from '@/data'
+import { evaluarAfinidad } from '@/data/afinidad'
 import { formatDate } from '@/lib/format'
 import type { BadgeTone } from '@/ui'
 import { empresaDeUsuario } from './vacantesEmpresa'
@@ -27,27 +27,11 @@ export interface Postulante {
   afinidad: number | null
 }
 
-const PESO_NIVEL: Record<NivelCompetencia, number> = { basico: 1, intermedio: 2, avanzado: 3 }
-
-/**
- * Afinidad orientativa (IA responsable, §10.5): SOLO compara competencias requeridas con las del
- * perfil, nunca edad, sexo u otros atributos. Cumplir el nivel suma 1; tenerla en un nivel menor,
- * 0,5. Versión local: cuando la Parte 7 entregue su cálculo de C5, impórtalo y borra este.
- */
 export function calcularAfinidad(
   candidato: Pick<Candidato, 'competencias'>,
   vacante: Pick<Vacante, 'competenciasRequeridas'>,
 ): number | null {
-  const requeridas = vacante.competenciasRequeridas
-  if (requeridas.length === 0) return null
-  const puntos = requeridas.reduce((suma, requerida) => {
-    const propia = candidato.competencias.find(
-      (c) => c.nombre.toLowerCase() === requerida.nombre.toLowerCase(),
-    )
-    if (!propia) return suma
-    return suma + (PESO_NIVEL[propia.nivel] >= PESO_NIVEL[requerida.nivel] ? 1 : 0.5)
-  }, 0)
-  return Math.round((puntos / requeridas.length) * 100)
+  return evaluarAfinidad(candidato.competencias, vacante.competenciasRequeridas).porcentaje
 }
 
 export function tonoAfinidad(afinidad: number): BadgeTone {

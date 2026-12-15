@@ -14,6 +14,7 @@ export {
   SEMILLAS,
   usuariosRepo,
   vacantesRepo,
+  vacantesGuardadasRepo,
 } from './repositories'
 export {
   configurarSimulacion,

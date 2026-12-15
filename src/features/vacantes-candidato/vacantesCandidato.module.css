@@ -1,0 +1,191 @@
+.pagina {
+  --color-action-primary: var(--info-700);
+  --color-action-primary-hover: var(--neutral-800);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.buscador,
+.filtros,
+.resultados,
+.tarjetas,
+.tarjeta {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.buscador {
+  padding: var(--space-4);
+  margin-block-end: var(--space-4);
+  background: var(--color-surface-card);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+}
+
+.catalogo {
+  display: grid;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.filtrosEscritorio {
+  display: none;
+}
+
+.resultados {
+  min-width: 0;
+}
+
+.filtros {
+  gap: var(--space-4);
+}
+
+.rango {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.rango legend {
+  margin-block-end: var(--space-2);
+  font: var(--text-label);
+}
+
+.acciones,
+.etiquetas,
+.paginacion,
+.barraResultados {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.acciones > * {
+  flex: 1 1 auto;
+}
+
+.etiquetas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.barraResultados {
+  align-items: end;
+  justify-content: space-between;
+}
+
+.barraResultados > div {
+  min-width: 0;
+}
+
+.encabezadoTarjeta {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.empresaTitulo {
+  flex: 1;
+  min-width: 0;
+}
+
+.empresaTitulo h3 {
+  font: var(--text-h4);
+}
+
+.empresaTitulo a {
+  color: var(--color-text-primary);
+  text-decoration-thickness: 1px;
+  text-underline-offset: var(--space-1);
+}
+
+.verificada,
+.metadatos li,
+.pieTarjeta > span:first-child {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.verificada {
+  flex-wrap: wrap;
+  font: var(--text-small);
+  color: var(--color-text-secondary);
+}
+
+.verificada svg {
+  color: var(--success-700);
+}
+
+.metadatos {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-4);
+  row-gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  color: var(--color-text-secondary);
+  font: var(--text-small);
+  list-style: none;
+}
+
+.metadatos svg,
+.pieTarjeta svg {
+  flex-shrink: 0;
+}
+
+.pieTarjeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--color-border-default);
+  color: var(--color-text-secondary);
+  font: var(--text-caption);
+}
+
+.secundario {
+  color: var(--color-text-secondary);
+  font: var(--text-small);
+}
+
+.paginacion {
+  justify-content: center;
+}
+
+@media (min-width: 600px) {
+  .buscador {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+
+  .tarjetas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .catalogo {
+    grid-template-columns: minmax(220px, 248px) minmax(0, 1fr);
+  }
+
+  .filtrosEscritorio {
+    display: block;
+  }
+
+  .barraResultados .filtrosMoviles {
+    display: none;
+  }
+
+  .barraResultados {
+    justify-content: end;
+  }
+}

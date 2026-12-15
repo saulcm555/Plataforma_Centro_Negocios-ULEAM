@@ -225,6 +225,11 @@ export interface Vacante extends Entidad {
   creadaEn: string
 }
 
+export interface VacanteGuardada extends Entidad {
+  candidatoId: string
+  vacanteId: string
+}
+
 export const ESTADOS_POSTULACION = [
   'Recibida',
   'EnRevision',
