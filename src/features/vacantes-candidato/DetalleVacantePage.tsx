@@ -1,8 +1,24 @@
-import { ArrowLeft, BadgeCheck, Briefcase, CalendarDays, MapPin, Wallet } from 'lucide-react'
-import { useLocation, useParams } from 'react-router'
+import {
+  ArrowLeft,
+  ArrowRight,
+  BadgeCheck,
+  Briefcase,
+  CalendarDays,
+  MapPin,
+  Wallet,
+} from 'lucide-react'
+import { useState } from 'react'
+import { useLocation, useNavigate, useParams } from 'react-router'
 import { PATHS } from '@/app/paths'
 import { useSession } from '@/auth'
-import { candidatosRepo, empresasRepo, useDatos, vacantesGuardadasRepo, vacantesRepo } from '@/data'
+import {
+  candidatosRepo,
+  empresasRepo,
+  postulacionesRepo,
+  useDatos,
+  vacantesGuardadasRepo,
+  vacantesRepo,
+} from '@/data'
 import { evaluarAfinidad } from '@/data/afinidad'
 import { Encabezado } from '@/features/vacantes-empresa/Encabezado'
 import {
@@ -10,6 +26,7 @@ import {
   mostrarSalario,
   NIVEL_LABELS,
 } from '@/features/vacantes-empresa/vacantesEmpresa'
+import { cx } from '@/lib/cx'
 import {
   Alert,
   Avatar,
@@ -23,6 +40,7 @@ import {
   TagChip,
 } from '@/ui'
 import { REPOS_CATALOGO, vacanteDisponible } from './catalogo'
+import { ConfirmarPostulacion } from './ConfirmarPostulacion'
 import { GuardarVacante } from './GuardarVacante'
 import styles from './vacantesCandidato.module.css'
 
@@ -38,15 +56,18 @@ async function cargarDetalle(id: string, usuarioId: string) {
   ) {
     return null
   }
-  const [empresa, guardada] = await Promise.all([
+  const [empresa, guardada, postulacion] = await Promise.all([
     empresasRepo.get(vacante.empresaId),
     candidato
       ? vacantesGuardadasRepo.find(
           (item) => item.candidatoId === candidato.id && item.vacanteId === id,
         )
       : null,
+    candidato
+      ? postulacionesRepo.find((item) => item.candidatoId === candidato.id && item.vacanteId === id)
+      : null,
   ])
-  return empresa ? { vacante, candidato, empresa, guardada } : null
+  return empresa ? { vacante, candidato, empresa, guardada, postulacion } : null
 }
 
 function Afinidad({ afinidad }: { afinidad: ReturnType<typeof evaluarAfinidad> }) {
@@ -124,6 +145,8 @@ export default function DetalleVacantePage() {
   const { id = '' } = useParams()
   const { user } = useSession()
   const usuarioId = user?.id ?? ''
+  const navigate = useNavigate()
+  const [confirmarId, setConfirmarId] = useState<string | null>(null)
   const { state } = useLocation()
   const busqueda = typeof state?.busqueda === 'string' ? state.busqueda : ''
   const volver = { pathname: PATHS.candidato.vacantes, search: busqueda }
@@ -131,7 +154,7 @@ export default function DetalleVacantePage() {
     () => cargarDetalle(id, usuarioId),
     [id, usuarioId],
     {
-      escuchar: REPOS_CATALOGO,
+      escuchar: [...REPOS_CATALOGO, 'postulaciones'],
     },
   )
 
@@ -144,7 +167,7 @@ export default function DetalleVacantePage() {
         actions={<Button onClick={recargar}>Reintentar</Button>}
       />
     )
-  if (!datos && estado === 'cargando')
+  if (estado === 'cargando' && datos?.vacante.id !== id)
     return <LoadingState label="Cargando detalle de la vacante…" />
   if (!datos)
     return (
@@ -156,10 +179,11 @@ export default function DetalleVacantePage() {
       />
     )
 
-  const { vacante, candidato, empresa, guardada } = datos
+  const { vacante, candidato, empresa, guardada, postulacion } = datos
+  const disponible = vacanteDisponible(vacante)
   const afinidad = evaluarAfinidad(candidato?.competencias ?? [], vacante.competenciasRequeridas)
   return (
-    <div className={styles.pagina}>
+    <div className={cx(styles.pagina, candidato && styles.conAcciones)}>
       <ButtonLink
         className={styles.volver}
         to={volver}
@@ -211,18 +235,42 @@ export default function DetalleVacantePage() {
           </ul>
         </div>
         {candidato && (
-          <GuardarVacante
-            candidatoId={candidato.id}
-            vacanteId={vacante.id}
-            titulo={vacante.titulo}
-            guardada={guardada ?? undefined}
-            conTexto
-          />
+          <div className={styles.accionesPostular}>
+            <GuardarVacante
+              candidatoId={candidato.id}
+              vacanteId={vacante.id}
+              titulo={vacante.titulo}
+              guardada={guardada ?? undefined}
+              conTexto
+            />
+            {postulacion ? (
+              <ButtonLink to={PATHS.candidato.postulaciones} variant="secondary">
+                Ver mi postulación
+              </ButtonLink>
+            ) : (
+              <Button
+                disabled={!disponible}
+                icon={<ArrowRight size={18} />}
+                onClick={() => setConfirmarId(id)}
+              >
+                Postularme
+              </Button>
+            )}
+          </div>
         )}
       </Card>
-      {!vacanteDisponible(vacante) && (
+      {!disponible && (
         <Alert tone="warning" title="Postulaciones cerradas">
           Esta vacante ya no admite postulaciones o aún no abre.
+        </Alert>
+      )}
+      {!candidato && disponible && (
+        <Alert
+          tone="info"
+          title="Completa tu perfil"
+          actions={<ButtonLink to={PATHS.candidato.perfil}>Ir a mi perfil</ButtonLink>}
+        >
+          Necesitas una hoja de vida para postular.
         </Alert>
       )}
       <div className={styles.detalle}>
@@ -272,6 +320,18 @@ export default function DetalleVacantePage() {
           </Card>
         </aside>
       </div>
+      {confirmarId === id && candidato && user && (
+        <ConfirmarPostulacion
+          candidato={candidato}
+          correo={user.correo}
+          vacante={vacante}
+          empresa={empresa}
+          onClose={() => setConfirmarId(null)}
+          onSuccess={(postulacion) =>
+            void navigate(PATHS.candidato.postulaciones, { state: { enviada: postulacion.id } })
+          }
+        />
+      )}
     </div>
   )
 }

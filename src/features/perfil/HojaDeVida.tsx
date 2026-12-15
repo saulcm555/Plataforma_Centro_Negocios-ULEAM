@@ -1,10 +1,10 @@
-import type { Candidato } from '@/data'
+import type { PerfilHojaDeVida } from '@/data'
 import { Avatar, Logo } from '@/ui'
 import styles from './HojaDeVida.module.css'
 import { contenidoCv, type OpcionesCv } from './perfil'
 
 interface HojaDeVidaProps extends OpcionesCv {
-  candidato: Candidato
+  candidato: PerfilHojaDeVida
   correo: string
 }
 

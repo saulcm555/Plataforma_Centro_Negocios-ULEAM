@@ -135,6 +135,28 @@ export interface Candidato extends Entidad {
   vacantesGuardadas?: string[]
 }
 
+/** Datos visibles en la hoja de vida estandarizada. */
+export type PerfilHojaDeVida = Pick<
+  Candidato,
+  | 'id'
+  | 'nombres'
+  | 'apellidos'
+  | 'celular'
+  | 'tipo'
+  | 'carrera'
+  | 'facultad'
+  | 'semestre'
+  | 'anioGraduacion'
+  | 'ciudad'
+  | 'resumen'
+  | 'competencias'
+  | 'experiencia'
+  | 'bachillerato'
+  | 'idiomas'
+  | 'portafolio'
+  | 'foto'
+> & { certificados: Pick<Certificado, 'nombre'>[] }
+
 // ---------------------------------------------------------------------------
 // Empresas
 // ---------------------------------------------------------------------------
@@ -265,6 +287,9 @@ export interface Postulacion extends Entidad {
   historial: CambioEstadoPostulacion[]
   /** Consentimiento "compartirDatos" aceptado al postular (C6). */
   consentimientoId: string
+  /** Copia compartida al postular. Las postulaciones anteriores pueden no tenerla. */
+  hojaDeVida?: { perfil: PerfilHojaDeVida; correo: string }
+  mensaje?: string
   motivoDescarte?: string
 }
 
