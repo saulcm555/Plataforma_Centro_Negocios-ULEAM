@@ -51,6 +51,7 @@ Todas las cuentas son **ficticias** y usan la misma contraseña de prueba: **`De
 - **CSS Modules + variables CSS**: los tokens vienen del sistema de diseño de Figma.
 - **lucide-react**: íconos. **Montserrat y Open Sans**: fuentes alojadas en el propio sitio con `@fontsource`.
 - **localStorage + datos semilla JSON**: persistencia simulada, sin backend ni claves expuestas.
+- **jsPDF**: hoja de vida en PDF con texto seleccionable; se descarga solo al generar el documento.
 - **Vitest + Testing Library**: pruebas. **oxlint** (con reglas de accesibilidad `jsx-a11y`) y **Prettier**: calidad de código.
 - **Vercel**: despliegue automático con HTTPS. **GitHub Actions**: verificación de calidad (CI).
 
@@ -135,7 +136,7 @@ const form = useForm({
 | F1 Registro de candidato | A2 Tipo de cuenta, A3 Datos personales, cuenta y consentimientos | `/registro`, `/registro/candidato`, `/terminos`, `/privacidad` | Anexos A.1 y A.2 · Usuarios, roles y permisos | 3 |
 | F1 Verificación y acceso | A4 Verificar correo, A5 Iniciar sesión | `/verificar-correo`, `/ingresar` | Anexo A.2 · Usuarios, roles y permisos | 2 |
 | F2 Empresa y verificación | B1, B2, D2 | `/registro/empresa`, `/empresa`, `/admin/empresas` | Anexo A.3; SOP fase 4 (máximo 48 h laborables) | 4, 8 |
-| F3 Perfil y hoja de vida | C1, C2, C3 | `/candidato`, `/candidato/perfil`, `/candidato/hoja-de-vida` | Módulo Perfiles de candidatos; §10.2 | 5 |
+| F3 Perfil y hoja de vida | C1 Inicio del candidato, C2 Perfil por competencias y certificados, C3 Hoja de vida en PDF | `/candidato`, `/candidato/perfil`, `/candidato/hoja-de-vida` | Módulo Perfiles de candidatos; §10.2 | 5 |
 | F4 Vacantes y ATS | B3, Mis vacantes, B4, C4–C7, D1, D3 | `/empresa/vacantes*`, `/empresa/postulantes`, `/candidato/vacantes*`, `/candidato/postulaciones`, `/admin`, `/admin/vacantes` | Módulos Vacantes y pasantías, Postulaciones y ATS, Administración y reportes; §10.3 | 6, 7, 8 |
 | Adicional | E1 Ferias y eventos; afinidad con IA responsable (C5) | `/candidato/eventos`, `/candidato/vacantes/:id` | Etapas 2–4; §10.5 IA responsable | 4, 7 |
 
@@ -150,6 +151,17 @@ _Cada integrante completa o ajusta su fila al terminar su parte._
 5. Pulsa **Crear cuenta y verificar correo**. Escribe `123456` en A4 para activar la cuenta y llegar a C1. Si cierras la pestaña antes de verificar, inicia sesión con el mismo correo y contraseña para continuar.
 
 Para ejecutar las pruebas de esta parte con Node 24, usa `npm test -- src/features/registro`.
+
+### Probar el perfil y la hoja de vida (F3)
+
+1. Ingresa con `estudiante@demo.ec` (perfil vacío). C1 muestra el perfil al 20 % y qué falta. Con `candidato@demo.ec` verás el perfil completo.
+2. Pulsa **Completar perfil**. En C2 llena los datos personales y la formación, y agrega competencias con su nivel y evidencia.
+3. En **Experiencia**, prueba una fecha de fin anterior a la de inicio: el error aparece junto al campo.
+4. En **Certificados**, sube un PDF de hasta 5 MB. Otro formato o un archivo más pesado se rechaza con una explicación.
+5. Pulsa **Guardar cambios**. Si intentas salir sin guardar, la pantalla pide confirmación.
+6. En C3 elige las secciones y el idioma, y pulsa **Descargar PDF**. El documento no incluye cédula ni fecha de nacimiento.
+
+El componente `HojaDeVida` (`@/features/perfil/HojaDeVida`) es reutilizable en B4 y C6: `<HojaDeVida candidato={candidato} correo={correo} />`.
 
 ## Accesibilidad (WCAG 2.2) incluida en la base
 
@@ -176,6 +188,8 @@ Estas medidas ya vienen en la base del proyecto:
 Durante el desarrollo se usó **Claude (Anthropic) mediante Claude Code** como asistente. Generó la estructura base del proyecto (configuración, sistema de diseño, layouts, router, despliegue y pruebas) y apoyó el prototipo en Figma. El equipo revisó el código generado, lo adaptó y es responsable de él, y puede explicar cada parte en la sustentación. _Cada integrante debe agregar aquí cómo usó IA en su parte, si la usó._
 
 En la Parte 3 se utilizó **Codex (OpenAI)** para comparar A2 y A3 con Figma, implementar el registro y los documentos simulados, escribir pruebas y revisar la navegación por teclado y la vista móvil.
+
+En la Parte 5 se utilizó **Claude Code (Anthropic)** para llevar C1, C2 y C3 de Figma a código, generar el PDF, escribir pruebas y revisar las pantallas en escritorio y móvil.
 
 ## Datos y privacidad
 
