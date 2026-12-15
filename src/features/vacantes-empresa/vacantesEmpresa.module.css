@@ -583,8 +583,8 @@ td .celda {
 
 .menuItem:hover,
 .menuItem:focus-visible {
-  background: var(--color-surface-brand-subtle);
-  color: var(--brand-red-800);
+  background: var(--color-action-subtle);
+  color: var(--color-action-text);
 }
 
 @media (min-width: 768px) {

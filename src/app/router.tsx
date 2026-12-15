@@ -8,6 +8,7 @@ import {
 import { RequireRole } from '@/auth/RequireRole'
 import type { Role } from '@/auth/types'
 import { AppShell } from '@/layouts/AppShell/AppShell'
+import { AuthLayout } from '@/layouts/AuthLayout/AuthLayout'
 import { PublicLayout } from '@/layouts/PublicLayout/PublicLayout'
 import type { RouteHandle } from '@/layouts/shared/routeMeta'
 import NotFoundPage from './pages/NotFoundPage'
@@ -50,19 +51,13 @@ export const routes: RouteObject[] = [
     errorElement: <RouteErrorPage />,
     HydrateFallback: InitialFallback,
     children: [
-      // ---------------- Público ----------------
+      // ---------------- Acceso y registro (pantalla completa, sin barra pública) ----------------
       {
-        element: <PublicLayout />,
+        element: <AuthLayout />,
         children: [
           {
             errorElement: <RouteErrorPage />,
             children: [
-              page(PATHS.home, 'Inicio', () => import('@/features/publico/HomePage')),
-              page(
-                PATHS.guiaEstados,
-                'Estados de interfaz',
-                () => import('@/features/publico/EstadosPage'),
-              ),
               // Parte 2 – Lilibeth
               page(PATHS.ingresar, 'Iniciar sesión', () => import('@/features/auth/LoginPage')),
               page(
@@ -81,6 +76,25 @@ export const routes: RouteObject[] = [
                 'Registro de candidato',
                 () => import('@/features/registro/RegistroCandidatoPage'),
               ),
+            ],
+          },
+        ],
+      },
+
+      // ---------------- Público ----------------
+      {
+        element: <PublicLayout />,
+        children: [
+          {
+            errorElement: <RouteErrorPage />,
+            children: [
+              page(PATHS.home, 'Inicio', () => import('@/features/publico/HomePage')),
+              page(
+                PATHS.guiaEstados,
+                'Estados de interfaz',
+                () => import('@/features/publico/EstadosPage'),
+              ),
+              // Parte 3 – Jair
               page(
                 PATHS.terminos,
                 'Términos y condiciones',

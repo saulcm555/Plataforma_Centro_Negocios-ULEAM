@@ -68,7 +68,7 @@ a {
 }
 
 a:hover {
-  color: var(--brand-red-900);
+  color: var(--color-text-link-hover);
 }
 
 /* ---------- Foco visible y consistente (WCAG 2.4.7 / 2.4.11) ---------- */
@@ -84,7 +84,7 @@ a:hover {
 }
 
 ::selection {
-  background: var(--brand-red-100);
+  background: var(--color-action-subtle-strong);
   color: var(--neutral-900);
 }
 

@@ -2,7 +2,13 @@
  * Tokens de diseño – fuente: Figma "01 · Sistema de diseño" (colección "ULEAM · Tokens").
  * Regla del equipo: los componentes NUNCA usan colores ni medidas sueltas; siempre estas variables.
  * Contrastes verificados sobre blanco: red-700 6.2:1 · red-800 8.6:1 · gray-700 7.0:1 ·
- * neutral-900 16:1 · neutral-600 6.4:1. lime-500 (2.4:1) es solo decorativo, nunca para texto.
+ * neutral-900 16:1 · neutral-600 6.4:1 · blue-700 8.4:1 · blue-800 10.9:1.
+ * lime-500 (2.4:1) es solo decorativo, nunca para texto.
+ *
+ * Roles del color: el AZUL institucional es el color de acción (botones, enlaces, selección,
+ * navegación activa). El ROJO queda para identidad de marca (paneles, ilustraciones, fechas,
+ * etiquetas) y el rojo de error (danger) solo para errores y acciones destructivas: así un botón
+ * nunca se confunde con un mensaje de error.
  */
 :root {
   /* ---------- Primitivos de marca ---------- */
@@ -11,6 +17,11 @@
   --brand-red-700: #c1121f;
   --brand-red-100: #fbe3e5;
   --brand-red-50: #fdf2f3;
+  --brand-blue-900: #0f2c4f;
+  --brand-blue-800: #163d6c;
+  --brand-blue-700: #1d4e89;
+  --brand-blue-100: #dbe7f5;
+  --brand-blue-50: #eef4fb;
   --brand-gray-700: #58595b;
   --brand-lime-500: #8db63c;
   --brand-lime-100: #eef5e0;
@@ -45,7 +56,8 @@
   --color-text-disabled: var(--neutral-400);
   --color-text-inverse: var(--neutral-0);
   --color-text-brand: var(--brand-red-700);
-  --color-text-link: var(--brand-red-800);
+  --color-text-link: var(--brand-blue-800);
+  --color-text-link-hover: var(--brand-blue-900);
 
   --color-surface-page: var(--neutral-50);
   --color-surface-card: var(--neutral-0);
@@ -56,11 +68,14 @@
 
   --color-border-default: var(--neutral-200);
   --color-border-strong: var(--neutral-500); /* 3:1 para bordes de controles (WCAG 1.4.11) */
-  --color-border-focus: var(--info-700);
+  --color-border-focus: var(--brand-blue-700);
 
-  --color-action-primary: var(--brand-red-700);
-  --color-action-primary-hover: var(--brand-red-800);
-  --color-action-primary-active: var(--brand-red-900);
+  --color-action-primary: var(--brand-blue-700);
+  --color-action-primary-hover: var(--brand-blue-800);
+  --color-action-primary-active: var(--brand-blue-900);
+  --color-action-subtle: var(--brand-blue-50); /* fondo de hover y de elemento seleccionado */
+  --color-action-subtle-strong: var(--brand-blue-100);
+  --color-action-text: var(--brand-blue-800); /* texto de botones secundarios y seleccionados */
 
   /* ---------- Tipografía ---------- */
   --font-heading: 'Montserrat Variable', 'Montserrat', system-ui, sans-serif;
@@ -109,7 +124,7 @@
   --focus-ring: 0 0 0 3px var(--neutral-0), 0 0 0 5px var(--color-border-focus);
 
   /* ---------- Layout ---------- */
-  --container-max: 1200px;
+  --container-max: 1280px; /* Figma: márgenes de 80 px en 1440 */
   --sidebar-width: 264px;
   --topbar-height: 64px;
   --navbar-height: 72px;

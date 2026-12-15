@@ -17,34 +17,35 @@ const BENEFICIOS = [
 ] as const
 
 /**
- * Estructura de A4 y A5 (Figma «02 · Prototipo Desktop»): panel institucional a la izquierda y
- * formulario a la derecha. En móvil el panel se reduce a una franja con el logo.
+ * Estructura de A2–A5 (Figma «02 · Prototipo Desktop»): pantalla completa con el panel institucional
+ * rojo a la izquierda y el formulario a la derecha. En móvil el panel se reduce a una franja con el
+ * logo. Se usa dentro de `AuthLayout` (sin barra ni pie públicos).
  */
 export function AuthSplit({ panelTitle, panelText, children }: AuthSplitProps) {
   return (
-    <div className={`container ${styles.wrapper}`}>
-      <div className={styles.split}>
-        <aside className={styles.panel} aria-label="Plataforma de Empleo ULEAM">
-          <Logo variant="white" height={80} className={styles.panelLogo} />
-          <div className={styles.panelBody}>
-            <p className={styles.panelTitle}>{panelTitle}</p>
-            <p className={styles.panelText}>{panelText}</p>
-            <ul className={styles.benefits}>
-              {BENEFICIOS.map(({ icon: Icon, text }) => (
-                <li key={text}>
-                  <span className={styles.benefitIcon} aria-hidden="true">
-                    <Icon size={16} />
-                  </span>
-                  {text}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <p className={styles.panelFooter}>
-            Centro de Negocios · Universidad Laica Eloy Alfaro de Manabí
-          </p>
-        </aside>
-        <div className={styles.content}>{children}</div>
+    <div className={styles.split}>
+      <aside className={styles.panel} aria-label="Plataforma de Empleo ULEAM">
+        <Logo variant="white" height={80} className={styles.panelLogo} />
+        <div className={styles.panelBody}>
+          <p className={styles.panelTitle}>{panelTitle}</p>
+          <p className={styles.panelText}>{panelText}</p>
+          <ul className={styles.benefits}>
+            {BENEFICIOS.map(({ icon: Icon, text }) => (
+              <li key={text}>
+                <span className={styles.benefitIcon} aria-hidden="true">
+                  <Icon size={16} />
+                </span>
+                {text}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <p className={styles.panelFooter}>
+          Centro de Negocios · Universidad Laica Eloy Alfaro de Manabí
+        </p>
+      </aside>
+      <div className={styles.content}>
+        <div className={styles.contentInner}>{children}</div>
       </div>
     </div>
   )

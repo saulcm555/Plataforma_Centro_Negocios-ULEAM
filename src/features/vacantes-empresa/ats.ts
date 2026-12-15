@@ -79,7 +79,7 @@ export function perfilCorto(candidato: Candidato): string {
 export const TONO_POSTULACION: Record<EstadoPostulacion, BadgeTone> = {
   Recibida: 'neutral',
   EnRevision: 'info',
-  Entrevista: 'brand',
+  Entrevista: 'warning',
   Seleccionada: 'success',
   Descartada: 'danger',
   Retirada: 'neutral',

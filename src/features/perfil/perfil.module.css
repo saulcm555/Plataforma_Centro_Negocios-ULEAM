@@ -574,11 +574,19 @@
   }
 
   .conLateral {
-    grid-template-columns: minmax(0, 1fr) 300px;
+    grid-template-columns: minmax(0, 1fr) 340px; /* ancho del panel lateral en Figma C2 y C3 */
     align-items: start;
   }
+}
 
-  /* Tabla de competencias: cabecera visible y todo en una fila. */
+.competenciasTabla {
+  container-type: inline-size;
+}
+
+@container (min-width: 680px) {
+  /* Tabla de competencias: cabecera visible y todo en una fila.
+   * Depende del ancho de la tarjeta, no de la ventana: con el panel lateral de 340 px
+   * la columna principal es angosta entre 1200 y ~1400 px. */
   .competenciasCabecera,
   .competencia {
     display: grid;

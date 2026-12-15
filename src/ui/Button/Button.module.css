@@ -41,15 +41,15 @@
 
 .secondary {
   --_bg: var(--neutral-0);
-  --_bg-hover: var(--brand-red-50);
-  --_fg: var(--brand-red-800);
-  --_border: var(--brand-red-700);
+  --_bg-hover: var(--color-action-subtle);
+  --_fg: var(--color-action-text);
+  --_border: var(--color-action-primary);
 }
 
 .tertiary {
   --_bg: transparent;
-  --_bg-hover: var(--neutral-100);
-  --_fg: var(--brand-red-800);
+  --_bg-hover: var(--color-action-subtle);
+  --_fg: var(--color-action-text);
 }
 
 .danger {
@@ -59,8 +59,8 @@
 
 .inverse {
   --_bg: var(--neutral-0);
-  --_bg-hover: var(--brand-red-50);
-  --_fg: var(--brand-red-800);
+  --_bg-hover: var(--color-action-subtle);
+  --_fg: var(--color-action-text);
 }
 
 .sm {

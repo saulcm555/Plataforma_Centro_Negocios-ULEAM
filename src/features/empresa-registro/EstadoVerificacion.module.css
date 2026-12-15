@@ -1,0 +1,289 @@
+/* B2 · Empresa – Inicio y estado de verificación (Figma «02 · Prototipo Desktop»). */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.cardTitle {
+  margin-bottom: var(--space-4);
+  font: var(--text-h4);
+}
+
+/* ---------- Franja de estado ---------- */
+.banner {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: center;
+  padding: var(--space-5);
+  border: 1px solid;
+  border-radius: var(--radius-lg);
+}
+
+.bannerPendiente {
+  border-color: var(--warning-700);
+  background: var(--warning-100);
+}
+
+.bannerAprobada {
+  border-color: var(--success-700);
+  background: var(--success-100);
+}
+
+.bannerRechazada {
+  border-color: var(--danger-700);
+  background: var(--danger-100);
+}
+
+.bannerIcon {
+  display: inline-grid;
+  align-self: start;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--neutral-0);
+}
+
+.bannerPendiente .bannerIcon {
+  color: var(--warning-700);
+}
+
+.bannerAprobada .bannerIcon {
+  color: var(--success-700);
+}
+
+.bannerRechazada .bannerIcon {
+  color: var(--danger-700);
+}
+
+.bannerBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  color: var(--neutral-800);
+}
+
+.bannerTitleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.bannerTitle {
+  font: var(--text-h4);
+  color: var(--color-text-primary);
+}
+
+/* El botón pasa debajo del texto en pantallas pequeñas. */
+.banner > button {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+/* ---------- Seguimiento y estados posibles ---------- */
+.columns {
+  display: grid;
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  list-style: none;
+  padding: 0;
+}
+
+.timeline li {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.pasoIcon {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.paso_hecho .pasoIcon {
+  color: var(--success-700);
+}
+
+.paso_actual .pasoIcon {
+  color: var(--warning-700);
+}
+
+.paso_pendiente .pasoIcon {
+  color: var(--neutral-500);
+}
+
+.paso_error .pasoIcon {
+  color: var(--danger-700);
+}
+
+.pasoTitulo {
+  font: var(--text-body-strong);
+}
+
+.paso_pendiente .pasoTitulo {
+  color: var(--color-text-secondary);
+}
+
+.pasoDetalle {
+  font: var(--text-caption-strong);
+  color: var(--neutral-700);
+}
+
+.pasoTexto {
+  display: block;
+  font: var(--text-small);
+  color: var(--color-text-secondary);
+}
+
+.estados {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.estados > div {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.estados dd {
+  margin: 0;
+  font: var(--text-small);
+  color: var(--color-text-secondary);
+}
+
+/* ---------- Bloque de vacantes ---------- */
+.vacantes {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-6);
+  text-align: center;
+}
+
+.vacantesIcon {
+  display: inline-grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--neutral-100);
+  color: var(--neutral-600);
+}
+
+.vacantesTitulo {
+  font: var(--text-h4);
+}
+
+.vacantesTexto {
+  max-width: 52ch;
+  color: var(--color-text-secondary);
+}
+
+.vacantesAcciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.vacantesNota {
+  font: var(--text-caption);
+  color: var(--color-text-secondary);
+}
+
+/* ---------- Datos enviados (modal) ---------- */
+.datos {
+  display: grid;
+  gap: var(--space-3) var(--space-6);
+}
+
+.datos dt {
+  font: var(--text-caption-strong);
+  color: var(--color-text-secondary);
+}
+
+.datos dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.datosSubtitulo {
+  margin-block: var(--space-6) var(--space-3);
+  font: var(--text-h4);
+  font-size: 1rem;
+}
+
+.documentos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  list-style: none;
+  padding: 0;
+}
+
+.documentos li {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+}
+
+.documentos svg {
+  flex-shrink: 0;
+  color: var(--success-700);
+}
+
+/* ---------- Formulario de corrección ---------- */
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.formGrid {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.formActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+@media (min-width: 600px) {
+  .datos,
+  .formGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 768px) {
+  .banner {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .banner > button {
+    grid-column: auto;
+    justify-self: end;
+  }
+}
+
+@media (min-width: 1200px) {
+  .columns {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  }
+}

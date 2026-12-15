@@ -1,35 +1,40 @@
+/* A1 · Inicio público — Figma «02 · Prototipo Desktop» (1440 px) y «03 · Responsive 360 px». */
+
 /* ---------- Hero ---------- */
-.hero {
-  position: relative;
-  overflow: hidden;
-  background: linear-gradient(
-    135deg,
-    var(--brand-red-800) 0%,
-    var(--brand-red-700) 60%,
-    #d6303c 100%
-  );
-  color: var(--neutral-0);
+/* Todo el inicio usa el gris de página (body); solo las tarjetas son blancas. */
+/* Código de color por público (ver Audience en HomePage.tsx): azul = candidatos, rojo = empresas. */
+.audienceCandidate {
+  --_tone-subtle: var(--brand-blue-50);
+  --_tone-border: var(--brand-blue-100);
+  --_tone-strong: var(--brand-blue-700);
 }
 
-.hero::after {
-  content: '';
-  position: absolute;
-  inset-inline-end: -120px;
-  inset-block-start: -120px;
-  width: 360px;
-  height: 360px;
-  border-radius: 50%;
-  border: 48px solid rgb(255 255 255 / 0.06);
-  pointer-events: none;
+.audienceCompany {
+  --_tone-subtle: var(--brand-red-50);
+  --_tone-border: var(--brand-red-100);
+  --_tone-strong: var(--brand-red-700);
+}
+
+/*
+ * Azul muy claro que se funde con el gris de la página en el último 40 %: da identidad al
+ * inicio sin competir con la búsqueda y evita un corte recto entre dos tonos casi iguales.
+ */
+.hero {
+  background: linear-gradient(to bottom, var(--brand-blue-50) 60%, var(--color-surface-page) 100%);
 }
 
 .heroInner {
-  position: relative;
-  z-index: 1;
+  display: grid;
+  gap: var(--space-12);
+  align-items: center;
+  padding-block: var(--space-12) var(--space-16);
+}
+
+.heroCopy {
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
-  padding-block: var(--space-12) var(--space-16);
+  min-width: 0;
 }
 
 .overline {
@@ -39,49 +44,326 @@
   gap: var(--space-2);
   padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-full);
-  background: rgb(255 255 255 / 0.14);
-  font: var(--text-caption-strong);
-  letter-spacing: 0.04em;
-}
-
-.limeDot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--brand-lime-500);
+  background: var(--brand-red-50);
+  color: var(--brand-red-800);
+  font: var(--text-overline);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .heroTitle {
   font: var(--text-h1);
-  max-width: 20ch;
+  color: var(--color-text-primary);
+  max-width: 18ch;
 }
 
 .heroText {
   font: var(--text-body-lg);
-  max-width: 60ch;
-  color: rgb(255 255 255 / 0.92);
+  color: var(--color-text-secondary);
+  max-width: 58ch;
 }
 
+/* Buscador: una sola barra con dos campos y el botón (en móvil se apila). */
 .search {
   display: grid;
-  gap: var(--space-3);
-  padding: var(--space-4);
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--color-border-default);
   border-radius: var(--radius-lg);
   background: var(--neutral-0);
+  box-shadow: var(--elevation-2);
+}
+
+.searchField {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 56px;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-md);
+}
+
+.searchField:focus-within {
+  box-shadow: inset 0 0 0 2px var(--color-border-focus);
+}
+
+.searchIcon {
+  flex-shrink: 0;
+  color: var(--neutral-600);
+}
+
+.searchControl {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.searchControl label {
+  font: var(--text-caption-strong);
+  color: var(--neutral-700);
+}
+
+.searchControl input,
+.searchControl select {
+  width: 100%;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: var(--color-text-primary);
-  box-shadow: var(--elevation-3);
-  max-width: 880px;
+  font: var(--text-body);
+}
+
+.searchControl input::placeholder {
+  color: var(--neutral-600);
+}
+
+/* El foco se muestra en todo el campo (.searchField:focus-within). */
+.searchControl input:focus-visible,
+.searchControl select:focus-visible {
+  outline: none;
 }
 
 .searchSubmit {
-  align-self: end;
+  min-height: 48px;
+}
+
+.frequent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.frequentLabel {
+  font: var(--text-small-strong);
+  color: var(--neutral-700);
+}
+
+.frequentList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  list-style: none;
+  padding: 0;
+}
+
+.frequentChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--target-min);
+  padding: var(--space-1) var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  color: var(--neutral-800);
+  font: var(--text-small-strong);
+  text-decoration: none;
+}
+
+.frequentChip:hover {
+  border-color: var(--color-action-primary);
+  background: var(--color-action-subtle);
+  color: var(--color-action-text);
+}
+
+.trust {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  list-style: none;
+  padding: 0;
+  font: var(--text-small-strong);
+  color: var(--neutral-800);
+}
+
+.trust li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.trust svg {
+  color: var(--success-700);
+}
+
+/* ---------- Visual del hero: conexión ULEAM (Figma A1) ---------- */
+.connection {
+  display: none;
+  flex-direction: column;
+  gap: var(--space-6);
+  margin: 0;
+  padding: var(--space-8);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface-card);
+  box-shadow: var(--elevation-2);
+}
+
+.connectionHeader {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.connectionTitle {
+  font: var(--text-h4);
+  color: var(--color-text-primary);
+}
+
+.connectionDiagram {
+  --_link: 28px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr) minmax(0, 1fr);
+  column-gap: var(--_link);
+  align-items: center;
+  list-style: none;
+  padding: 0;
+}
+
+.connectionNode,
+.connectionHub {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: center;
+}
+
+.connectionNode strong,
+.connectionHub strong {
+  font: var(--text-small-strong);
+  color: var(--color-text-primary);
+}
+
+.connectionNode small,
+.connectionHub small {
+  font: var(--text-caption);
+  color: var(--color-text-secondary);
+}
+
+.connectionNode {
+  padding: var(--space-4) var(--space-3);
+  border-radius: var(--radius-lg);
+}
+
+.nodeIcon {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: var(--space-1);
+  border-radius: var(--radius-lg);
+  color: var(--neutral-0);
+}
+
+/* Azul = la persona candidata (lado de la acción); rojo = marca ULEAM y empresas. */
+.nodeCandidate {
+  background: var(--color-action-subtle);
+}
+
+.nodeCandidate .nodeIcon {
+  background: var(--color-action-primary);
+}
+
+.nodeCompany {
+  background: var(--brand-red-50);
+}
+
+.nodeCompany .nodeIcon {
+  background: var(--brand-red-700);
+}
+
+.connectionHub {
+  position: relative;
+}
+
+/* Conectores con un punto en cada extremo, a la altura del centro del sello. */
+.connectionHub::before,
+.connectionHub::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 45px;
+  width: var(--_link);
+  height: 6px;
+  background:
+    radial-gradient(circle, var(--_c) 2.5px, transparent 3px) left center / 6px 6px no-repeat,
+    radial-gradient(circle, var(--_c) 2.5px, transparent 3px) right center / 6px 6px no-repeat,
+    linear-gradient(var(--_c), var(--_c)) center / 100% 2px no-repeat;
+}
+
+.connectionHub::before {
+  --_c: var(--color-action-primary);
+  inset-inline-end: 100%;
+}
+
+.connectionHub::after {
+  --_c: var(--brand-red-700);
+  inset-inline-start: 100%;
+}
+
+.hubSeal {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  margin-bottom: var(--space-1);
+  border: 3px solid var(--brand-red-700);
+  border-radius: 50%;
+  background: var(--neutral-0);
+  box-shadow: var(--elevation-2);
+}
+
+.hubSeal img {
+  max-width: 76px;
+  height: auto;
+}
+
+.connectionResult {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-page);
+}
+
+.connectionResult strong {
+  display: block;
+  font: var(--text-small-strong);
+  color: var(--color-text-primary);
+}
+
+.connectionResult small {
+  font: var(--text-caption);
+  color: var(--color-text-secondary);
+}
+
+.resultIcon {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--success-100);
+  color: var(--success-700);
+}
+
+/* ---------- Banda de cifras (Figma A1 · «Stat Card») ---------- */
+.statsBand {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-block: var(--space-6) var(--space-8);
 }
 
 .stats {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-4);
-  max-width: 880px;
   list-style: none;
   padding: 0;
 }
@@ -89,41 +371,61 @@
 .stat {
   display: flex;
   flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-5);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-card);
+  box-shadow: var(--elevation-1);
+}
+
+/* En móvil el icono va arriba y la cifra debajo, para que no compitan por el ancho. */
+.statHead {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  gap: var(--space-3);
 }
 
 .statValue {
   font: var(--text-h2);
+  font-weight: 800;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+}
+
+.statIcon {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-lg);
+  background: var(--_tone-subtle);
+  color: var(--_tone-strong);
 }
 
 .statLabel {
   font: var(--text-small);
-  color: rgb(255 255 255 / 0.88);
+  color: var(--color-text-secondary);
 }
 
-@media (min-width: 768px) {
-  .heroTitle {
-    font: var(--text-display);
-  }
-  .search {
-    grid-template-columns: 2fr 1fr auto;
-    align-items: start;
-  }
-  .searchSubmit {
-    margin-top: calc(1.25rem + var(--space-1));
-  }
-  .stats {
-    grid-template-columns: repeat(4, 1fr);
-  }
+.statsSource {
+  font: var(--text-caption);
+  color: var(--color-text-secondary);
 }
 
 /* ---------- Secciones ---------- */
-.section {
+/* Franja blanca de ancho completo: separa las vacantes del gris de arriba y de abajo. */
+.sectionJobs {
   padding-block: var(--space-16);
+  background: var(--color-surface-card);
 }
 
-.sectionMuted {
-  background: var(--neutral-0);
-  border-block: 1px solid var(--color-border-default);
+.rolesSection,
+.sectionAgenda {
+  padding-block: var(--space-16);
 }
 
 .sectionHeader {
@@ -132,159 +434,133 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--space-4);
-  margin-bottom: var(--space-8);
+  margin-bottom: var(--space-6);
 }
 
 .sectionOverline {
   font: var(--text-overline);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-text-brand);
-}
-
-.sectionTitle {
-  font: var(--text-h2);
-}
-
-.sectionText {
-  margin-top: var(--space-2);
-  color: var(--color-text-secondary);
-  max-width: 60ch;
-}
-
-/* ---------- Roles ---------- */
-.roles {
-  display: grid;
-  gap: var(--space-6);
-}
-
-.roleCard {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  padding: var(--space-8);
-  border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-xl);
-  background: var(--neutral-0);
-  box-shadow: var(--elevation-1);
-}
-
-.roleIcon {
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  border-radius: var(--radius-lg);
-  background: var(--brand-red-50);
   color: var(--brand-red-700);
 }
 
-.roleTitle {
-  font: var(--text-h3);
+.sectionTitle {
+  margin-top: var(--space-1);
+  font: var(--text-h2);
+  color: var(--color-text-primary);
 }
 
-.benefits {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: 0;
-  list-style: none;
+.sectionText {
+  margin-top: var(--space-1);
+  color: var(--color-text-secondary);
 }
 
-.benefits li {
-  display: flex;
-  gap: var(--space-2);
-  color: var(--neutral-800);
-}
-
-.benefits svg {
-  flex-shrink: 0;
-  margin-top: 3px;
-  color: var(--success-700);
-}
-
-.roleCta {
-  margin-top: auto;
-  align-self: flex-start;
-}
-
-@media (min-width: 768px) {
-  .roles {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-/* ---------- Vacantes ---------- */
-.jobs {
+.cardGrid {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-5);
   list-style: none;
   padding: 0;
 }
 
-.jobCard {
-  position: relative;
+.cardGrid > li {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  height: 100%;
+}
+
+.skeletonCard {
+  flex: 1;
   padding: var(--space-5);
   border: 1px solid var(--color-border-default);
   border-radius: var(--radius-lg);
   background: var(--neutral-0);
-  transition:
-    border-color var(--duration-fast) var(--ease-out),
-    box-shadow var(--duration-fast) var(--ease-out);
 }
 
-.jobCard:hover {
-  border-color: var(--brand-red-700);
-  box-shadow: var(--elevation-2);
-}
-
-.jobCard:focus-within {
-  outline: 3px solid var(--color-border-focus);
-  outline-offset: 2px;
-}
-
-.jobHead {
-  display: flex;
-  gap: var(--space-3);
-  align-items: flex-start;
-}
-
-.jobTitle {
-  font: var(--text-h4);
-}
-
-/* El enlace cubre toda la tarjeta (área de clic amplia) sin anidar elementos interactivos. */
-.jobLink {
+/* Toda la tarjeta es clicable, pero el enlace real es el título (un solo punto de tabulación). */
+.cardLink {
   color: inherit;
   text-decoration: none;
 }
 
-.jobLink::after {
+.cardLink::after {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
 }
 
-.jobLink:focus-visible {
+.cardLink:focus-visible {
   outline: none;
 }
 
+.cardLink:focus-visible::after {
+  box-shadow: var(--focus-ring);
+}
+
+/* ---------- Tarjeta de vacante ---------- */
+.jobCard {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  background: var(--neutral-0);
+  box-shadow: var(--elevation-1);
+  transition: box-shadow var(--duration-base) var(--ease-out);
+}
+
+.jobCard:hover {
+  box-shadow: var(--elevation-2);
+}
+
+.jobCard:hover .jobTitle {
+  color: var(--color-action-text);
+}
+
+.jobHead {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.companyMark {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background: var(--neutral-100);
+  color: var(--neutral-700);
+  font: var(--text-small-strong);
+}
+
+.jobTitle {
+  font: var(--text-h4);
+  font-size: 1rem;
+  color: var(--color-text-primary);
+}
+
 .jobCompany {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
   font: var(--text-small);
   color: var(--color-text-secondary);
+}
+
+.verified {
+  flex-shrink: 0;
+  color: var(--success-700);
 }
 
 .jobMeta {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
-  padding: 0;
+  gap: var(--space-1) var(--space-4);
   list-style: none;
+  padding: 0;
   font: var(--text-small);
   color: var(--neutral-700);
 }
@@ -295,106 +571,236 @@
   gap: var(--space-1);
 }
 
+.jobMeta svg {
+  color: var(--neutral-600);
+}
+
+.jobMetaFull {
+  flex-basis: 100%;
+}
+
+.jobTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
 .jobFooter {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: var(--space-2);
   margin-top: auto;
   padding-top: var(--space-3);
   border-top: 1px solid var(--color-border-default);
-  font: var(--text-caption);
-  color: var(--color-text-secondary);
-}
-
-@media (min-width: 768px) {
-  .jobs {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-/* ---------- Pasos ---------- */
-.steps {
-  display: grid;
-  gap: var(--space-6);
-  list-style: none;
-  padding: 0;
-  counter-reset: paso;
-}
-
-.step {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.stepNumber {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--brand-red-700);
-  color: var(--neutral-0);
-  font: var(--text-h4);
-}
-
-.stepTitle {
-  font: var(--text-h4);
-}
-
-.stepText {
-  color: var(--color-text-secondary);
-}
-
-@media (min-width: 768px) {
-  .steps {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-/* ---------- Banner ferias ---------- */
-.banner {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  margin-top: var(--space-16);
-  padding: var(--space-8);
-  border-radius: var(--radius-xl);
-  background: var(--neutral-900);
-  color: var(--neutral-0);
-}
-
-.bannerAccent {
-  width: 64px;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--brand-lime-500);
-}
-
-.bannerTitle {
-  font: var(--text-h3);
-}
-
-.bannerText {
-  color: var(--neutral-200);
-  max-width: 60ch;
-}
-
-.banner :focus-visible {
-  outline-color: var(--neutral-0);
-}
-
-@media (min-width: 768px) {
-  .banner {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
 }
 
 .jobDate {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
+  font: var(--text-caption);
+  color: var(--color-text-secondary);
+}
+
+/* ---------- Para estudiantes / para empresas ---------- */
+.roles {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.roleCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-6);
+  padding: var(--space-8);
+  border: 1px solid var(--_tone-border);
+  border-radius: var(--radius-xl);
+  background: var(--_tone-subtle);
+}
+
+.roleHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.roleIcon {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background: var(--neutral-0);
+  color: var(--_tone-strong);
+}
+
+.roleTitle {
+  font: var(--text-h3);
+}
+
+.roleSteps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  list-style: none;
+  padding: 0;
+}
+
+.roleSteps li {
+  display: flex;
+  gap: var(--space-4);
+}
+
+.roleSteps strong {
+  display: block;
+  font: var(--text-body-strong);
+  color: var(--color-text-primary);
+}
+
+.stepNumber {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--_tone-strong);
+  font: var(--text-caption-strong);
+  color: var(--neutral-0);
+}
+
+.stepText {
+  display: block;
+  font: var(--text-small);
+  color: var(--color-text-secondary);
+}
+
+/* ---------- Eventos ---------- */
+.eventCard {
+  position: relative;
+  display: flex;
+  flex: 1;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  background: var(--neutral-0);
+  box-shadow: var(--elevation-1);
+}
+
+.eventCard:hover {
+  box-shadow: var(--elevation-2);
+}
+
+.eventDate {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 60px;
+  border-radius: var(--radius-md);
+  background: var(--brand-red-700);
+  color: var(--neutral-0);
+}
+
+.eventDay {
+  font: var(--text-h3);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.eventMonth {
+  font: var(--text-overline);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.eventBody {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.eventTitle {
+  font: var(--text-h4);
+  font-size: 1rem;
+  color: var(--color-text-primary);
+}
+
+.eventMeta {
+  font: var(--text-small);
+  color: var(--color-text-secondary);
+}
+
+/* ---------- Responsive ---------- */
+@media (min-width: 600px) {
+  .stat {
+    padding: var(--space-6);
+  }
+  .statHead {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .statIcon {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-6);
+  }
+  .statValue {
+    font: var(--text-h1);
+    font-weight: 800;
+  }
+}
+
+@media (min-width: 768px) {
+  .search {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .searchField + .searchField {
+    border-inline-start: 1px solid var(--color-border-default);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  }
+  .cardGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .roles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .heroInner {
+    padding-block: var(--space-16) var(--space-24);
+  }
+  .heroTitle {
+    font: var(--text-display);
+  }
+  .cardGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* El diagrama necesita ~520 px para que cada nodo respire: el hero pasa a dos columnas en xl. */
+@media (min-width: 1280px) {
+  .heroInner {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+  .connection {
+    display: flex;
+  }
 }

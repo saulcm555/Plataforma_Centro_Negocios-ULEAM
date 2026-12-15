@@ -42,7 +42,7 @@
 .opcion:hover,
 .opcion:has(:checked) {
   border-color: var(--color-action-primary);
-  background: var(--color-surface-brand-subtle);
+  background: var(--color-action-subtle);
 }
 .opcion:has(:checked) {
   box-shadow: inset 0 0 0 1px var(--color-action-primary);
@@ -64,7 +64,7 @@
 }
 .opcion:has(:checked) .icono {
   color: var(--color-text-inverse);
-  background: var(--color-surface-brand);
+  background: var(--color-action-primary);
 }
 .detalle {
   display: block;

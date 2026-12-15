@@ -86,7 +86,7 @@ export function Competencias({ lista, sugerencias, onChange }: CompetenciasProps
             description="Agrega las que dominas: sirven para sugerirte vacantes afines."
           />
         ) : (
-          <div>
+          <div className={styles.competenciasTabla}>
             <div className={styles.competenciasCabecera} aria-hidden="true">
               <span>Competencia</span>
               <span>Nivel</span>

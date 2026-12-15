@@ -14,8 +14,8 @@
 
 .dropzone:hover,
 .dragging {
-  border-color: var(--brand-red-700);
-  background: var(--brand-red-50);
+  border-color: var(--color-action-primary);
+  background: var(--color-action-subtle);
 }
 
 .dropzone:focus-within {
@@ -28,12 +28,12 @@
 }
 
 .icon {
-  color: var(--brand-red-700);
+  color: var(--color-action-primary);
 }
 
 .primary {
   font: var(--text-body-strong);
-  color: var(--brand-red-800);
+  color: var(--color-action-text);
 }
 
 .secondary {

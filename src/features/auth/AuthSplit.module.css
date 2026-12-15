@@ -1,14 +1,8 @@
-.wrapper {
-  padding-block: var(--space-6) var(--space-12);
-}
-
+/* Pantalla completa (Figma A2–A5): panel rojo fijo a la izquierda y formulario sobre gris claro. */
 .split {
   display: grid;
-  overflow: hidden;
-  border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-xl);
-  background: var(--color-surface-card);
-  box-shadow: var(--elevation-1);
+  min-height: 100dvh;
+  background: var(--color-surface-page);
 }
 
 /* ---------- Panel institucional ---------- */
@@ -22,7 +16,7 @@
 }
 
 .panelLogo {
-  align-self: center;
+  align-self: flex-start;
   height: 56px;
   width: auto;
   max-width: 100%;
@@ -69,19 +63,32 @@
 .panelFooter {
   display: none;
   font: var(--text-caption);
-  padding-top: var(--space-4);
-  border-top: 3px solid var(--brand-lime-500);
-  width: fit-content;
+}
+
+/* Filete lima corto sobre el pie del panel (Figma). */
+.panelFooter::before {
+  content: '';
+  display: block;
+  width: 40px;
+  height: 3px;
+  margin-bottom: var(--space-4);
+  border-radius: var(--radius-full);
+  background: var(--brand-lime-500);
 }
 
 /* ---------- Área del formulario ---------- */
 .content {
+  min-width: 0;
+  padding: var(--space-6) var(--space-4) var(--space-10);
+}
+
+.contentInner {
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
-  min-width: 0;
-  padding: var(--space-6) var(--space-4) var(--space-8);
-  background: var(--color-surface-page);
+  width: 100%;
+  max-width: 640px;
+  margin-inline: auto;
 }
 
 @media (min-width: 600px) {
@@ -91,28 +98,32 @@
 }
 
 @media (min-width: 1024px) {
-  .wrapper {
-    padding-block: var(--space-10) var(--space-16);
-  }
-
   .split {
-    grid-template-columns: minmax(300px, 5fr) 9fr;
-    min-height: 640px;
+    grid-template-columns: minmax(360px, 36%) minmax(0, 1fr);
   }
 
+  /* El panel acompaña al formulario mientras se desplaza (formularios largos como A3). */
   .panel {
-    padding: var(--space-10) var(--space-8);
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    padding: var(--space-12) var(--space-12) var(--space-10);
   }
 
   .panelLogo {
     height: 80px;
   }
 
+  .panelTitle {
+    font-size: 1.875rem;
+    line-height: 2.375rem;
+  }
+
   .panelBody {
     display: flex;
     flex-direction: column;
     gap: var(--space-6);
-    margin-top: var(--space-10);
+    margin-top: var(--space-6);
   }
 
   .panelFooter {
@@ -121,6 +132,6 @@
   }
 
   .content {
-    padding: var(--space-10) var(--space-12) var(--space-12);
+    padding: var(--space-10) var(--space-16) var(--space-16);
   }
 }

@@ -160,7 +160,7 @@ export default function EstadosPage() {
             <Badge tone="success">Aprobada</Badge>
             <Badge tone="danger">Rechazada</Badge>
             <Badge tone="info">En revisión</Badge>
-            <Badge tone="brand">Entrevista</Badge>
+            <Badge tone="warning">Entrevista</Badge>
             <Badge>Cerrada</Badge>
           </div>
         </section>

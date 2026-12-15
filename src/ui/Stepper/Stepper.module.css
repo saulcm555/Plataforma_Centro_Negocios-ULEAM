@@ -40,8 +40,8 @@
 }
 
 .current .marker {
-  border-color: var(--brand-red-700);
-  background: var(--brand-red-700);
+  border-color: var(--color-action-primary);
+  background: var(--color-action-primary);
   color: var(--neutral-0);
 }
 

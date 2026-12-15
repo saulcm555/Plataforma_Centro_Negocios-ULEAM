@@ -1,66 +1,156 @@
 import {
   ArrowRight,
   Briefcase,
-  Building2,
-  CalendarDays,
-  Check,
+  Building,
+  CircleCheck,
   Clock,
+  DollarSign,
   GraduationCap,
   MapPin,
+  Plus,
   Search,
-  Wallet,
+  ShieldCheck,
+  Users,
+  type LucideIcon,
 } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { useId, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { PATHS } from '@/app/paths'
-import { formatMoney } from '@/lib/format'
-import { Avatar, Badge, Button, ButtonLink, Select, TextField } from '@/ui'
-import { FEATURED_JOBS, type FeaturedJob } from './featuredJobs'
+import { useDatos, type Evento, type Vacante } from '@/data'
+import {
+  formatDayMonth,
+  formatIsoDate,
+  formatLongDate,
+  formatMoney,
+  formatTime,
+  initialsOf,
+} from '@/lib/format'
+import { Badge, Button, ButtonLink, EmptyState, ErrorState, Logo, Skeleton } from '@/ui'
+import { cargarDatosInicio, DESTACADAS_MAX, EVENTOS_MAX, type VacanteDestacada } from './homeData'
 import styles from './HomePage.module.css'
 
 const LOCATION_OPTIONS = [
-  { value: 'manta', label: 'Manta' },
-  { value: 'portoviejo', label: 'Portoviejo' },
-  { value: 'chone', label: 'Chone' },
+  { value: '', label: 'Todas' },
+  { value: 'manta', label: 'Manta, Manabí' },
+  { value: 'portoviejo', label: 'Portoviejo, Manabí' },
+  { value: 'chone', label: 'Chone, Manabí' },
   { value: 'remoto', label: 'Remoto' },
 ] as const
 
-// Cifras de vitrina (ficticias) para el prototipo.
-const STATS = [
-  { value: '120+', label: 'vacantes y pasantías activas' },
-  { value: '85', label: 'empresas verificadas' },
-  { value: '48 h', label: 'para verificar una empresa' },
-  { value: 'Gratis', label: 'servicios básicos para graduados' },
+const FREQUENT_SEARCHES = [
+  'Pasantías',
+  'Ing. de Software',
+  'Contabilidad',
+  'Turismo y hotelería',
+  'Remoto',
 ] as const
 
-const STEPS = [
-  {
-    title: 'Crea tu cuenta',
-    text: 'Regístrate como estudiante, graduado o empresa y verifica tu correo.',
-  },
-  {
-    title: 'Completa tu perfil',
-    text: 'Agrega tus competencias y certificados; genera tu hoja de vida en PDF.',
-  },
-  {
-    title: 'Postula y da seguimiento',
-    text: 'Busca vacantes de empresas verificadas y revisa el estado de cada proceso.',
-  },
+const TRUST_POINTS = [
+  'Empresas verificadas por la ULEAM',
+  'Servicios básicos gratuitos',
+  'Datos protegidos (LOPDP)',
 ] as const
+
+/**
+ * Código de color de la página: azul para estudiantes y graduados, rojo para empresas
+ * (el mismo que usa el diagrama del hero). Es un refuerzo visual: el texto siempre lo dice.
+ */
+type Audience = 'candidate' | 'company'
+
+const AUDIENCE_CLASS: Record<Audience, string> = {
+  candidate: styles.audienceCandidate ?? '',
+  company: styles.audienceCompany ?? '',
+}
+
+// Cifras de vitrina (ficticias) para el prototipo. El icono es decorativo: el texto ya lo explica.
+const STATS: readonly { value: string; label: string; icon: LucideIcon; audience: Audience }[] = [
+  {
+    value: '1 250',
+    label: 'vacantes y pasantías publicadas en 2026',
+    icon: Briefcase,
+    audience: 'candidate',
+  },
+  {
+    value: '380',
+    label: 'empresas verificadas por el Centro de Negocios',
+    icon: ShieldCheck,
+    audience: 'company',
+  },
+  {
+    value: '4 800',
+    label: 'estudiantes y graduados con perfil activo',
+    icon: Users,
+    audience: 'candidate',
+  },
+  {
+    value: '92 %',
+    label: 'de empresas verificadas en 48 h laborables o menos',
+    icon: Clock,
+    audience: 'company',
+  },
+]
+
+const STATS_SOURCE =
+  'Cifras del Centro de Negocios ULEAM, corte a diciembre de 2026 (datos ficticios del prototipo).'
+
+const ROLE_STEPS = {
+  candidato: [
+    { title: 'Crea tu cuenta', text: 'Con tu correo y verificación en un paso.' },
+    {
+      title: 'Completa tu perfil por competencias',
+      text: 'Formación, experiencia, habilidades y certificados.',
+    },
+    {
+      title: 'Postúlate y da seguimiento',
+      text: 'Conoce el estado de cada proceso en tiempo real.',
+    },
+  ],
+  empresa: [
+    { title: 'Registra tu empresa', text: 'RUC, datos de contacto y documentos de respaldo.' },
+    {
+      title: 'Verificación en ≤ 48 h laborables',
+      text: 'El Centro de Negocios revisa y aprueba tu registro.',
+    },
+    {
+      title: 'Publica vacantes y gestiona postulantes',
+      text: 'Tablero ATS con estados del proceso.',
+    },
+  ],
+} as const
+
+function searchUrl(params: Record<string, string>): string {
+  const query = new URLSearchParams(Object.entries(params).filter(([, value]) => value)).toString()
+  return query ? `${PATHS.candidato.vacantes}?${query}` : PATHS.candidato.vacantes
+}
+
+/** "TecnoPacífico" → "TP"; "Brisa Creativa" → "BC". Marca de la empresa cuando no hay logotipo. */
+function companyMark(name: string): string {
+  const initials = initialsOf(name)
+  if (initials.length > 1) return initials
+  const capitals = name.match(/\p{Lu}/gu) ?? []
+  return capitals.length > 1 ? capitals.slice(0, 2).join('') : initials
+}
+
+function salaryLabel(vacante: Vacante): string {
+  if (vacante.salario === null) return 'Pasantía sin remuneración fija'
+  const minimo = formatMoney(vacante.salario)
+  return vacante.salarioMaximo ? `${minimo} – ${formatMoney(vacante.salarioMaximo)}` : minimo
+}
+
+// ---------------------------------------------------------------------------
+// Hero
+// ---------------------------------------------------------------------------
 
 function HeroSearch() {
   const navigate = useNavigate()
+  const queryId = useId()
+  const locationId = useId()
   const [query, setQuery] = useState('')
   const [location, setLocation] = useState('')
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const params = new URLSearchParams()
-    const trimmed = query.trim()
-    if (trimmed) params.set('q', trimmed)
-    if (location) params.set('ubicacion', location)
-    const search = params.toString()
-    navigate(search ? `${PATHS.candidato.vacantes}?${search}` : PATHS.candidato.vacantes)
+    navigate(searchUrl({ q: query.trim(), ubicacion: location }))
   }
 
   return (
@@ -70,22 +160,38 @@ function HeroSearch() {
       aria-label="Buscar vacantes"
       onSubmit={handleSubmit}
     >
-      <TextField
-        label="¿Qué buscas?"
-        placeholder="Cargo, carrera o palabra clave"
-        icon={<Search size={20} />}
-        value={query}
-        onChange={(event) => setQuery(event.target.value)}
-        maxLength={80}
-        autoComplete="off"
-      />
-      <Select
-        label="Ubicación"
-        placeholder="Todas"
-        options={LOCATION_OPTIONS}
-        value={location}
-        onChange={(event) => setLocation(event.target.value)}
-      />
+      <div className={styles.searchField}>
+        <Search size={20} className={styles.searchIcon} aria-hidden="true" />
+        <div className={styles.searchControl}>
+          <label htmlFor={queryId}>Puesto o palabra clave</label>
+          <input
+            id={queryId}
+            type="search"
+            placeholder="Ej.: Desarrollador, contador…"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            maxLength={80}
+            autoComplete="off"
+          />
+        </div>
+      </div>
+      <div className={styles.searchField}>
+        <MapPin size={20} className={styles.searchIcon} aria-hidden="true" />
+        <div className={styles.searchControl}>
+          <label htmlFor={locationId}>Ubicación</label>
+          <select
+            id={locationId}
+            value={location}
+            onChange={(event) => setLocation(event.target.value)}
+          >
+            {LOCATION_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
       <Button type="submit" className={styles.searchSubmit} icon={<Search size={18} />}>
         Buscar vacantes
       </Button>
@@ -93,217 +199,446 @@ function HeroSearch() {
   )
 }
 
-function JobCard({ job }: { job: FeaturedJob }) {
+/**
+ * Visual del hero (Figma A1 · «Visual · Conexión ULEAM»): explica el titular mostrando quién
+ * está a cada lado y qué hace el Centro de Negocios en medio. Es contenido real (no decorativo),
+ * por eso se lee como figura con su título; los conectores y los iconos sí son decorativos.
+ */
+function HeroConnection() {
+  const titleId = useId()
   return (
-    <article className={styles.jobCard}>
-      <div className={styles.jobHead}>
-        <Avatar name={job.empresa} decorative />
-        <div>
-          <h3 className={styles.jobTitle}>
-            <Link to={PATHS.candidato.vacante(job.id)} className={styles.jobLink}>
-              {job.titulo}
-            </Link>
-          </h3>
-          <p className={styles.jobCompany}>{job.empresa}</p>
-        </div>
+    <figure className={styles.connection} aria-labelledby={titleId}>
+      <div className={styles.connectionHeader}>
+        <p className={styles.sectionOverline}>Cómo te conectamos</p>
+        <p id={titleId} className={styles.connectionTitle}>
+          Tu talento y las empresas, con la ULEAM como garantía
+        </p>
       </div>
-      <ul className={styles.jobMeta}>
-        <li>
-          <MapPin size={16} aria-hidden="true" />
-          {job.ubicacion}
+
+      <ol className={styles.connectionDiagram}>
+        <li className={`${styles.connectionNode} ${styles.nodeCandidate}`}>
+          <span className={styles.nodeIcon} aria-hidden="true">
+            <GraduationCap size={22} />
+          </span>
+          <strong>Estudiantes y graduados</strong>
+          <small>Perfil por competencias y hoja de vida</small>
         </li>
-        <li>
-          <Building2 size={16} aria-hidden="true" />
-          {job.modalidad}
+        <li className={styles.connectionHub}>
+          <span className={styles.hubSeal} aria-hidden="true">
+            <Logo height={28} />
+          </span>
+          <strong>Centro de Negocios ULEAM</strong>
+          <small>Verifica cada empresa en 48 h laborables o menos</small>
         </li>
-        <li>
-          <Wallet size={16} aria-hidden="true" />
-          {job.salarioMensual === null
-            ? 'Pasantía (sin remuneración fija)'
-            : `${formatMoney(job.salarioMensual)} / mes`}
+        <li className={`${styles.connectionNode} ${styles.nodeCompany}`}>
+          <span className={styles.nodeIcon} aria-hidden="true">
+            <Building size={22} />
+          </span>
+          <strong>Empresas de Manabí</strong>
+          <small>Publican vacantes y pasantías</small>
         </li>
-      </ul>
-      <div className={styles.jobFooter}>
-        <Badge tone={job.tipo === 'Pasantía' ? 'info' : 'success'}>{job.tipo}</Badge>
-        <span className={styles.jobDate}>
-          <Clock size={14} aria-hidden="true" />
-          Hace {job.publicadaHaceDias} {job.publicadaHaceDias === 1 ? 'día' : 'días'}
+      </ol>
+
+      <p className={styles.connectionResult}>
+        <span className={styles.resultIcon} aria-hidden="true">
+          <CircleCheck size={18} />
         </span>
-      </div>
-    </article>
+        <span>
+          <strong>Resultado: postulas solo a empresas verificadas</strong>
+          <small>y sigues cada proceso desde tu panel.</small>
+        </span>
+      </p>
+    </figure>
   )
 }
 
-/** A1 · Inicio público (Parte 1). */
-export default function HomePage() {
+function Hero() {
   return (
-    <>
-      <section className={styles.hero} aria-labelledby="hero-title">
-        <div className={`container ${styles.heroInner}`}>
+    <section className={styles.hero} aria-labelledby="hero-title">
+      <div className={`container ${styles.heroInner}`}>
+        <div className={styles.heroCopy}>
           <p className={styles.overline}>
-            <span className={styles.limeDot} aria-hidden="true" />
+            <GraduationCap size={16} aria-hidden="true" />
             Bolsa de Empleo y Centro de Negocios ULEAM
           </p>
           <h1 id="hero-title" className={styles.heroTitle}>
             Tu talento ULEAM, conectado con las empresas de Manabí
           </h1>
           <p className={styles.heroText}>
-            Encuentra empleos y pasantías de empresas verificadas, arma tu perfil por competencias y
-            genera tu hoja de vida estandarizada en minutos.
+            Encuentra empleos y pasantías verificadas, crea tu hoja de vida por competencias y sigue
+            cada postulación en un solo lugar. Gratis para estudiantes y graduados.
           </p>
           <HeroSearch />
-          <ul className={styles.stats} aria-label="La plataforma en cifras (datos de demostración)">
-            {STATS.map((stat) => (
-              <li key={stat.label} className={styles.stat}>
-                <span className={styles.statValue}>{stat.value}</span>
-                <span className={styles.statLabel}>{stat.label}</span>
+          <div className={styles.frequent}>
+            <span id="busquedas-frecuentes" className={styles.frequentLabel}>
+              Búsquedas frecuentes:
+            </span>
+            <ul className={styles.frequentList} aria-labelledby="busquedas-frecuentes">
+              {FREQUENT_SEARCHES.map((term) => (
+                <li key={term}>
+                  <Link to={searchUrl({ q: term })} className={styles.frequentChip}>
+                    <Plus size={16} aria-hidden="true" />
+                    {term}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <ul className={styles.trust}>
+            {TRUST_POINTS.map((point) => (
+              <li key={point}>
+                <CircleCheck size={18} aria-hidden="true" />
+                {point}
               </li>
             ))}
           </ul>
         </div>
-      </section>
+        <HeroConnection />
+      </div>
+    </section>
+  )
+}
 
-      <section className={styles.section} aria-labelledby="roles-title">
-        <div className="container">
-          <div className={styles.sectionHeader}>
-            <div>
-              <p className={styles.sectionOverline}>Para quién es</p>
-              <h2 id="roles-title" className={styles.sectionTitle}>
-                Un punto de encuentro entre talento y empresas
-              </h2>
-            </div>
-          </div>
-          <div className={styles.roles}>
-            <article className={styles.roleCard}>
-              <span className={styles.roleIcon} aria-hidden="true">
-                <GraduationCap size={28} />
+function StatsBand() {
+  const sourceId = useId()
+  return (
+    <section
+      className={`container ${styles.statsBand}`}
+      aria-label="La plataforma en cifras"
+      aria-describedby={sourceId}
+    >
+      <ul className={styles.stats}>
+        {STATS.map(({ value, label, icon: Icon, audience }) => (
+          <li key={label} className={`${styles.stat} ${AUDIENCE_CLASS[audience]}`}>
+            <span className={styles.statHead}>
+              <span className={styles.statValue}>{value}</span>
+              <span className={styles.statIcon} aria-hidden="true">
+                <Icon size={22} />
               </span>
-              <h3 className={styles.roleTitle}>Soy estudiante o graduado</h3>
-              <ul className={styles.benefits}>
-                <li>
-                  <Check size={18} aria-hidden="true" />
-                  Perfil por competencias y certificados verificables.
-                </li>
-                <li>
-                  <Check size={18} aria-hidden="true" />
-                  Hoja de vida estandarizada en PDF.
-                </li>
-                <li>
-                  <Check size={18} aria-hidden="true" />
-                  Servicios básicos gratuitos para graduados.
-                </li>
-              </ul>
+            </span>
+            <span className={styles.statLabel}>{label}</span>
+          </li>
+        ))}
+      </ul>
+      <p id={sourceId} className={styles.statsSource}>
+        {STATS_SOURCE}
+      </p>
+    </section>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Vacantes destacadas
+// ---------------------------------------------------------------------------
+
+function JobCard({ vacante, empresa }: VacanteDestacada) {
+  const empresaNombre = empresa?.razonSocial ?? 'Empresa verificada'
+  return (
+    <article className={styles.jobCard}>
+      <div className={styles.jobHead}>
+        <span className={styles.companyMark} aria-hidden="true">
+          {companyMark(empresa?.nombreComercial ?? empresaNombre)}
+        </span>
+        <div>
+          <h3 className={styles.jobTitle}>
+            <Link to={PATHS.candidato.vacante(vacante.id)} className={styles.cardLink}>
+              {vacante.titulo}
+            </Link>
+          </h3>
+          <p className={styles.jobCompany}>
+            {empresaNombre}
+            <ShieldCheck size={14} className={styles.verified} aria-hidden="true" />
+            <span className="visually-hidden">(empresa verificada)</span>
+          </p>
+        </div>
+      </div>
+      <ul className={styles.jobMeta}>
+        <li>
+          <MapPin size={16} aria-hidden="true" />
+          {vacante.ubicacion}
+        </li>
+        <li>
+          <Building size={16} aria-hidden="true" />
+          {vacante.modalidad}
+        </li>
+        <li className={styles.jobMetaFull}>
+          <DollarSign size={16} aria-hidden="true" />
+          <span className="visually-hidden">Salario: </span>
+          {salaryLabel(vacante)}
+        </li>
+      </ul>
+      <div className={styles.jobTags}>
+        <Badge tone="brand">{vacante.tipo}</Badge>
+        <Badge>{vacante.area}</Badge>
+      </div>
+      <p className={styles.jobFooter}>
+        <span className={styles.jobDate}>
+          <Clock size={14} aria-hidden="true" />
+          Publicada el {formatIsoDate(vacante.fechaPublicacion)}
+        </span>
+      </p>
+    </article>
+  )
+}
+
+function CardSkeletons({ count, height }: { count: number; height: number }) {
+  return Array.from({ length: count }, (_, index) => (
+    <li key={index}>
+      <div className={styles.skeletonCard}>
+        <Skeleton height={height} radius="var(--radius-md)" />
+      </div>
+    </li>
+  ))
+}
+
+function SectionHeader({
+  id,
+  overline,
+  title,
+  text,
+  action,
+}: {
+  id: string
+  overline: string
+  title: string
+  text?: string
+  action: ReactNode
+}) {
+  return (
+    <div className={styles.sectionHeader}>
+      <div>
+        <p className={styles.sectionOverline}>{overline}</p>
+        <h2 id={id} className={styles.sectionTitle}>
+          {title}
+        </h2>
+        {text && <p className={styles.sectionText}>{text}</p>}
+      </div>
+      {action}
+    </div>
+  )
+}
+
+function EventCard({ evento }: { evento: Evento }) {
+  const inicio = new Date(evento.inicio)
+  const fin = new Date(evento.fin)
+  const { day, month } = formatDayMonth(inicio)
+  const enLinea = evento.modalidad === 'Remota'
+  return (
+    <article className={styles.eventCard}>
+      <span className={styles.eventDate} aria-hidden="true">
+        <span className={styles.eventDay}>{day}</span>
+        <span className={styles.eventMonth}>{month}</span>
+      </span>
+      <div className={styles.eventBody}>
+        <Badge tone={enLinea ? 'success' : 'info'}>{enLinea ? 'En línea' : evento.modalidad}</Badge>
+        <h3 className={styles.eventTitle}>
+          <Link to={PATHS.candidato.eventos} className={styles.cardLink}>
+            {evento.titulo}
+          </Link>
+        </h3>
+        <p className={styles.eventMeta}>
+          <span className="visually-hidden">{formatLongDate(inicio)}, </span>
+          {evento.lugar} · {formatTime(inicio)}–{formatTime(fin)}
+        </p>
+      </div>
+    </article>
+  )
+}
+
+function Highlights() {
+  const { estado, datos, error, recargar } = useDatos(() => cargarDatosInicio(), [])
+  const cargando = estado === 'cargando' && !datos
+  const errorState =
+    estado === 'error' ? (
+      <ErrorState
+        title="No pudimos cargar las vacantes y eventos"
+        description={error ?? undefined}
+        titleAs="h3"
+        actions={
+          <Button variant="secondary" onClick={recargar}>
+            Reintentar
+          </Button>
+        }
+      />
+    ) : null
+
+  return (
+    <>
+      <section className={styles.sectionJobs} aria-labelledby="jobs-title">
+        <div className="container">
+          <SectionHeader
+            id="jobs-title"
+            overline="Oportunidades"
+            title="Vacantes destacadas de la semana"
+            text="Publicadas por empresas verificadas por el Centro de Negocios."
+            action={
               <ButtonLink
-                to={PATHS.registroCandidato}
-                className={styles.roleCta}
+                to={PATHS.candidato.vacantes}
+                variant="secondary"
                 icon={<ArrowRight size={18} />}
               >
-                Crear cuenta de candidato
+                Ver todas las vacantes
               </ButtonLink>
-            </article>
-            <article className={styles.roleCard}>
-              <span className={styles.roleIcon} aria-hidden="true">
-                <Briefcase size={28} />
-              </span>
-              <h3 className={styles.roleTitle}>Soy empresa</h3>
-              <ul className={styles.benefits}>
-                <li>
-                  <Check size={18} aria-hidden="true" />
-                  Verificación de tu empresa en máximo 48 horas laborables.
-                </li>
-                <li>
-                  <Check size={18} aria-hidden="true" />
-                  Publica vacantes y pasantías una vez aprobada.
-                </li>
-                <li>
-                  <Check size={18} aria-hidden="true" />
-                  Gestiona postulantes con un tablero de seguimiento (ATS).
-                </li>
+            }
+          />
+          {errorState ??
+            (!cargando && datos?.vacantes.length === 0 ? (
+              <EmptyState
+                title="Aún no hay vacantes publicadas"
+                description="Vuelve pronto: las empresas verificadas publican nuevas oportunidades cada semana."
+                titleAs="h3"
+              />
+            ) : (
+              <ul className={styles.cardGrid} aria-busy={cargando}>
+                {cargando ? (
+                  <CardSkeletons count={DESTACADAS_MAX} height={168} />
+                ) : (
+                  datos?.vacantes.map((item) => (
+                    <li key={item.vacante.id}>
+                      <JobCard {...item} />
+                    </li>
+                  ))
+                )}
               </ul>
+            ))}
+        </div>
+      </section>
+
+      <div className={`container ${styles.rolesSection}`}>
+        <RoleCards />
+      </div>
+
+      <section className={styles.sectionAgenda} aria-labelledby="events-title">
+        <div className="container">
+          <SectionHeader
+            id="events-title"
+            overline="Agenda"
+            title="Próximas ferias y eventos"
+            action={
               <ButtonLink
-                to={PATHS.registroEmpresa}
-                variant="secondary"
-                className={styles.roleCta}
-                icon={<Building2 size={18} />}
+                to={PATHS.candidato.eventos}
+                variant="tertiary"
+                icon={<ArrowRight size={18} />}
               >
-                Registrar mi empresa
+                Ver calendario completo
               </ButtonLink>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section className={`${styles.section} ${styles.sectionMuted}`} aria-labelledby="jobs-title">
-        <div className="container">
-          <div className={styles.sectionHeader}>
-            <div>
-              <p className={styles.sectionOverline}>Oportunidades</p>
-              <h2 id="jobs-title" className={styles.sectionTitle}>
-                Vacantes destacadas
-              </h2>
-              <p className={styles.sectionText}>
-                Publicadas por empresas verificadas por el Centro de Negocios.
-              </p>
-            </div>
-            <ButtonLink
-              to={PATHS.candidato.vacantes}
-              variant="tertiary"
-              icon={<ArrowRight size={18} />}
-            >
-              Ver todas las vacantes
-            </ButtonLink>
-          </div>
-          <ul className={styles.jobs}>
-            {FEATURED_JOBS.map((job) => (
-              <li key={job.id}>
-                <JobCard job={job} />
-              </li>
+            }
+          />
+          {errorState ??
+            (!cargando && datos?.eventos.length === 0 ? (
+              <EmptyState
+                title="No hay eventos programados"
+                description="Publicaremos aquí las próximas ferias, talleres y charlas."
+                titleAs="h3"
+              />
+            ) : (
+              <ul className={styles.cardGrid} aria-busy={cargando}>
+                {cargando ? (
+                  <CardSkeletons count={EVENTOS_MAX} height={96} />
+                ) : (
+                  datos?.eventos.map((evento) => (
+                    <li key={evento.id}>
+                      <EventCard evento={evento} />
+                    </li>
+                  ))
+                )}
+              </ul>
             ))}
-          </ul>
         </div>
       </section>
+    </>
+  )
+}
 
-      <section className={styles.section} aria-labelledby="steps-title">
-        <div className="container">
-          <div className={styles.sectionHeader}>
-            <div>
-              <p className={styles.sectionOverline}>Cómo funciona</p>
-              <h2 id="steps-title" className={styles.sectionTitle}>
-                Tres pasos para empezar
-              </h2>
-            </div>
-          </div>
-          <ol className={styles.steps}>
-            {STEPS.map((step, index) => (
-              <li key={step.title} className={styles.step}>
-                <span className={styles.stepNumber} aria-hidden="true">
-                  {index + 1}
-                </span>
-                <h3 className={styles.stepTitle}>{step.title}</h3>
-                <p className={styles.stepText}>{step.text}</p>
-              </li>
-            ))}
-          </ol>
+// ---------------------------------------------------------------------------
+// Para estudiantes / para empresas
+// ---------------------------------------------------------------------------
 
-          <div className={styles.banner}>
-            <div>
-              <span className={styles.bannerAccent} aria-hidden="true" />
-              <h2 className={styles.bannerTitle}>Ferias de empleo y eventos</h2>
-              <p className={styles.bannerText}>
-                Inscríbete en ferias, charlas y talleres con empresas aliadas y agrégalos a tu
-                calendario.
-              </p>
-            </div>
-            <ButtonLink
-              to={PATHS.candidato.eventos}
-              variant="inverse"
-              icon={<CalendarDays size={18} />}
-            >
-              Ver ferias y eventos
-            </ButtonLink>
-          </div>
-        </div>
-      </section>
+function RoleCard({
+  id,
+  title,
+  icon,
+  audience,
+  steps,
+  cta,
+}: {
+  id: string
+  title: string
+  icon: ReactNode
+  audience: Audience
+  steps: readonly { title: string; text: string }[]
+  cta: ReactNode
+}) {
+  return (
+    <article className={`${styles.roleCard} ${AUDIENCE_CLASS[audience]}`} aria-labelledby={id}>
+      <div className={styles.roleHead}>
+        <span className={styles.roleIcon} aria-hidden="true">
+          {icon}
+        </span>
+        <h2 id={id} className={styles.roleTitle}>
+          {title}
+        </h2>
+      </div>
+      <ol className={styles.roleSteps}>
+        {steps.map((step, index) => (
+          <li key={step.title}>
+            <span className={styles.stepNumber} aria-hidden="true">
+              {index + 1}
+            </span>
+            <span>
+              <strong>{step.title}</strong>
+              <span className={styles.stepText}>{step.text}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+      {cta}
+    </article>
+  )
+}
+
+function RoleCards() {
+  return (
+    <div className={styles.roles}>
+      <RoleCard
+        id="rol-candidatos"
+        title="Para estudiantes y graduados"
+        icon={<GraduationCap size={24} />}
+        audience="candidate"
+        steps={ROLE_STEPS.candidato}
+        cta={
+          <ButtonLink to={PATHS.registro} icon={<ArrowRight size={18} />}>
+            Crear cuenta de candidato
+          </ButtonLink>
+        }
+      />
+      <RoleCard
+        id="rol-empresas"
+        title="Para empresas"
+        icon={<Building size={24} />}
+        audience="company"
+        steps={ROLE_STEPS.empresa}
+        cta={
+          <ButtonLink
+            to={PATHS.registroEmpresa}
+            variant="secondary"
+            icon={<ArrowRight size={18} />}
+          >
+            Registrar mi empresa
+          </ButtonLink>
+        }
+      />
+    </div>
+  )
+}
+
+/** A1 · Inicio público (Parte 1). Estructura y contenido según Figma «02 · Prototipo Desktop». */
+export default function HomePage() {
+  return (
+    <>
+      <Hero />
+      <StatsBand />
+      <Highlights />
     </>
   )
 }

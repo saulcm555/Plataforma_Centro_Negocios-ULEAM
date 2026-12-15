@@ -253,6 +253,10 @@ const TEXTOS = {
     graduado: 'Graduado/a ULEAM',
     semestre: 'semestre',
     evidencias: 'Evidencias',
+    tecnicas: 'Técnicas',
+    transversales: 'Transversales',
+    certificadosEtiqueta: 'Certificados',
+    idiomas: 'Idiomas',
     actualidad: 'Actualidad',
     generado: 'Generado el',
     aviso: 'Datos ficticios · Prototipo IS-701',
@@ -270,6 +274,10 @@ const TEXTOS = {
     graduado: 'ULEAM graduate',
     semestre: 'semester',
     evidencias: 'Evidence',
+    tecnicas: 'Technical',
+    transversales: 'Soft skills',
+    certificadosEtiqueta: 'Certificates',
+    idiomas: 'Languages',
     actualidad: 'Present',
     generado: 'Generated on',
     aviso: 'Fictitious data · IS-701 prototype',
@@ -277,10 +285,17 @@ const TEXTOS = {
   },
 } as const
 
+/**
+ * Una entrada de la hoja de vida. Diseño (C3): «titulo» en negrita con «fecha» a la derecha,
+ * «detalle» en gris, «texto» como párrafo, «puntos» como viñetas y «etiqueta: texto» para listas.
+ */
 export interface BloqueCv {
   titulo?: string
+  fecha?: string
   detalle?: string
+  etiqueta?: string
   texto?: string
+  puntos?: string[]
 }
 
 export interface ContenidoCv {
@@ -288,6 +303,8 @@ export interface ContenidoCv {
   origen: string
   nombre: string
   profesion: string
+  ubicacion: string
+  /** Teléfono, correo y portafolio: van en una sola línea separados por «|». */
   contacto: string[]
   /** Solo si la persona eligió incluirla. */
   foto?: string
@@ -316,40 +333,51 @@ export function contenidoCv(c: Candidato, correo: string, opciones: OpcionesCv =
   const evidencias = c.competencias
     .filter((x) => x.evidencia)
     .map((x) => `${x.nombre}: ${x.evidencia}`)
-  const competencias = c.competencias.map((x) =>
-    esTransversal(x.nombre) ? x.nombre : `${x.nombre} (${t.niveles[x.nivel]})`,
-  )
+  const tecnicas = c.competencias
+    .filter((x) => !esTransversal(x.nombre))
+    .map((x) => `${x.nombre} (${t.niveles[x.nivel]})`)
+  const transversales = c.competencias.filter((x) => esTransversal(x.nombre)).map((x) => x.nombre)
+  const lista = (etiqueta: string, valores: readonly string[]): BloqueCv => ({
+    etiqueta,
+    texto: valores.join(', '),
+  })
 
   const bloques: Record<SeccionCvId, BloqueCv[]> = {
     perfil: [{ texto: c.resumen }],
     formacion: [
       {
-        titulo: c.carrera && `${c.carrera} · ULEAM`,
+        titulo: c.carrera && `${c.carrera} | ULEAM`,
         detalle: [c.facultad, situacion].filter(Boolean).join(' · '),
       },
       {
-        titulo: c.bachillerato && `${c.bachillerato.titulo} · ${c.bachillerato.institucion}`,
-        detalle: c.bachillerato?.periodo,
+        titulo: c.bachillerato && `${c.bachillerato.titulo} | ${c.bachillerato.institucion}`,
+        fecha: c.bachillerato?.periodo,
       },
     ],
     experiencia: c.experiencia
       .toSorted((a, b) => b.inicio.localeCompare(a.inicio))
       .map((e) => ({
-        titulo: `${e.cargo} · ${e.organizacion}`,
-        detalle: `${mostrarFecha(e.inicio)} – ${e.fin ? mostrarFecha(e.fin) : t.actualidad}`,
-        texto: e.descripcion,
+        titulo: `${e.cargo} | ${e.organizacion}`,
+        fecha: `${mostrarFecha(e.inicio)} – ${e.fin ? mostrarFecha(e.fin) : t.actualidad}`,
+        puntos: (e.descripcion ?? '')
+          .split('\n')
+          .map((linea) => linea.trim())
+          .filter(Boolean),
       })),
     competencias: [
-      { texto: competencias.join(' · ') },
-      { detalle: evidencias.length > 0 ? `${t.evidencias}: ${evidencias.join('; ')}` : '' },
+      lista(t.tecnicas, tecnicas),
+      lista(t.transversales, transversales),
+      { etiqueta: t.evidencias, texto: evidencias.join('; ') },
     ],
     certificados: [
-      {
-        texto: [
-          ...c.certificados.map((x) => x.nombre),
-          ...(c.idiomas ?? []).map((x) => `${x.nombre} (${x.nivel})`),
-        ].join(' · '),
-      },
+      lista(
+        t.certificadosEtiqueta,
+        c.certificados.map((x) => x.nombre),
+      ),
+      lista(
+        t.idiomas,
+        (c.idiomas ?? []).map((x) => `${x.nombre} (${x.nivel})`),
+      ),
     ],
   }
 
@@ -357,17 +385,18 @@ export function contenidoCv(c: Candidato, correo: string, opciones: OpcionesCv =
     encabezado: t.encabezado,
     origen: t.origen,
     nombre: `${c.nombres} ${c.apellidos}`,
-    profesion: `${c.carrera} · ${situacion}`,
-    contacto: [correo, c.celular, c.ciudad, c.portafolio ?? ''].filter(Boolean),
+    profesion: [c.carrera, situacion].filter(Boolean).join(' · '),
+    ubicacion: c.ciudad,
+    contacto: [c.celular, correo, c.portafolio ?? ''].filter(Boolean),
     foto: opciones.conFoto ? c.foto : undefined,
     secciones: SECCIONES_CV.filter(({ id }) => incluidas.includes(id))
       .map(({ id }) => ({
         id,
         titulo: t[id],
-        bloques: bloques[id].filter((b) => b.titulo || b.detalle || b.texto),
+        bloques: bloques[id].filter((b) => b.titulo || b.detalle || b.texto || b.puntos?.length),
       }))
       .filter((s) => s.bloques.length > 0),
-    pie: `${t.generado} ${formatDate(new Date())} · ${codigoCv(c.id)}`,
+    pie: `${t.encabezado} ULEAM · ${t.generado} ${formatDate(new Date())} · ${codigoCv(c.id)}`,
     aviso: t.aviso,
   }
 }

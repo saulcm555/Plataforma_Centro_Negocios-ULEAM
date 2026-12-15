@@ -38,11 +38,15 @@
 }
 
 .roleTag {
-  margin: 0 var(--space-5) var(--space-4);
+  align-self: flex-start;
+  margin: var(--space-1) var(--space-5) var(--space-5);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--brand-red-50);
   font: var(--text-overline);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-text-brand);
+  color: var(--brand-red-800);
 }
 
 .navList {
@@ -62,8 +66,12 @@
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-md);
   color: var(--neutral-700);
-  font: var(--text-small-strong);
+  font: var(--text-body);
   text-decoration: none;
+}
+
+.navLink svg {
+  flex-shrink: 0;
 }
 
 .navLink:hover {
@@ -72,18 +80,48 @@
 }
 
 .navLink[aria-current='page'] {
-  background: var(--brand-red-50);
-  color: var(--brand-red-800);
-  box-shadow: inset 3px 0 0 var(--brand-red-700);
+  background: var(--color-action-subtle);
+  color: var(--color-action-text);
+  font-weight: 600;
 }
 
 .sidebarFooter {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-4);
   margin-top: auto;
-  padding: var(--space-4) var(--space-5) var(--space-5);
-  border-top: 1px solid var(--color-border-default);
+  padding: var(--space-4) var(--space-3) var(--space-5);
+}
+
+.sidebarFooter > .userRow {
+  padding-inline: var(--space-2);
+}
+
+.helpCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--neutral-100);
+  font: var(--text-caption);
+  color: var(--color-text-secondary);
+}
+
+.helpTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: var(--text-small-strong);
+  color: var(--color-text-primary);
+}
+
+.helpList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-block: var(--space-3);
+  padding-inline-start: var(--space-5);
 }
 
 .userRow {
@@ -130,6 +168,12 @@
   background: var(--neutral-100);
 }
 
+.ghostButton {
+  border-color: transparent;
+  border-radius: var(--radius-full);
+  color: var(--neutral-700);
+}
+
 .backdrop {
   position: fixed;
   inset: 0;
@@ -167,8 +211,62 @@
   white-space: nowrap;
 }
 
+.topbarActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-inline-start: auto;
+}
+
+.topbarDivider {
+  display: none;
+  width: 1px;
+  height: 28px;
+  background: var(--color-border-default);
+}
+
 .topbarUser {
   display: none;
+}
+
+/* Buscador de la barra superior (solo candidato). */
+.search {
+  display: none;
+  position: relative;
+  flex: 1;
+  max-width: 440px;
+}
+
+.searchIcon {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: var(--space-3);
+  transform: translateY(-50%);
+  color: var(--neutral-600);
+  pointer-events: none;
+}
+
+.searchInput {
+  width: 100%;
+  min-height: 40px;
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-10);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  background: var(--neutral-100);
+  color: var(--color-text-primary);
+  font: var(--text-small);
+}
+
+.searchInput::placeholder {
+  color: var(--neutral-600);
+}
+
+.searchInput:hover {
+  border-color: var(--color-border-strong);
+}
+
+.searchInput:focus-visible {
+  background: var(--neutral-0);
 }
 
 .main {
@@ -183,7 +281,8 @@
   .main {
     padding: var(--space-8);
   }
-  .topbarUser {
+  .topbarUser,
+  .topbarDivider {
     display: flex;
   }
 }
@@ -205,6 +304,13 @@
   }
   .topbar {
     padding-inline: var(--space-8);
+  }
+  /* En escritorio la página ya muestra su <h1>; la barra lleva buscador y acciones (Figma). */
+  .topbarTitle {
+    display: none;
+  }
+  .search {
+    display: block;
   }
 }
 

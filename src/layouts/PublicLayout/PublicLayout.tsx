@@ -12,8 +12,10 @@ export function PublicLayout() {
       <SkipLink targetId={MAIN_ID} />
       <div className={styles.topbar}>
         <div className={`container ${styles.topbarInner}`}>
-          <span>Universidad Laica Eloy Alfaro de Manabí · Centro de Negocios</span>
-          <span>Servicios básicos gratuitos para graduados ULEAM</span>
+          <span>
+            Universidad Laica Eloy Alfaro de Manabí · Centro de Negocios y Bolsa de Empleo
+          </span>
+          <span className={styles.topbarStrong}>Servicios básicos gratuitos para graduados</span>
         </div>
       </div>
       <Navbar />
