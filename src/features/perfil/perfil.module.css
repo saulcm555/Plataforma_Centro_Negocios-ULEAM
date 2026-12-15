@@ -1,0 +1,440 @@
+.columna,
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.secundario {
+  font: var(--text-small);
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.tituloSeccion {
+  font: var(--text-h4);
+}
+
+/* ---------- Distribución ---------- */
+.resumen,
+.dosColumnas,
+.conLateral,
+.campos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+}
+
+.campos {
+  align-items: start;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.lista {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  list-style: none;
+}
+
+.fila {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+}
+
+.fila + .fila,
+.competencia + .competencia {
+  border-top: 1px solid var(--color-border-default);
+}
+
+.filaTexto {
+  display: flex;
+  flex: 1 1 160px;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.filaTitulo {
+  font: var(--text-body-strong);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Progreso (C1 y C2) ---------- */
+.progreso {
+  display: block;
+  width: 100%;
+  height: 8px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--neutral-200);
+  overflow: hidden;
+  appearance: none;
+}
+
+.progreso::-webkit-progress-bar {
+  background: var(--neutral-200);
+}
+
+.progreso::-webkit-progress-value {
+  background: var(--brand-red-700);
+}
+
+.progreso::-moz-progress-bar {
+  background: var(--brand-red-700);
+}
+
+/* ---------- C1 ---------- */
+.pasos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+  font: var(--text-small);
+}
+
+.pasos li {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.pasos svg {
+  flex-shrink: 0;
+  color: var(--success-700);
+}
+
+.pasos .pendiente,
+.pasos .pendiente svg {
+  color: var(--warning-700);
+}
+
+.indicadorTitulo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: var(--text-small);
+  color: var(--color-text-secondary);
+}
+
+.indicadorValor {
+  font: var(--text-h2);
+}
+
+.icono,
+.iconoNeutro,
+.iconoExito {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  background: var(--brand-red-50);
+  color: var(--brand-red-700);
+}
+
+.iconoNeutro {
+  background: var(--neutral-100);
+  color: var(--neutral-700);
+}
+
+.iconoExito {
+  background: var(--success-100);
+  color: var(--success-700);
+}
+
+.recomendada {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+}
+
+.recomendada + .recomendada {
+  margin-top: var(--space-3);
+}
+
+.ubicacion {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font: var(--text-small);
+  color: var(--color-text-secondary);
+}
+
+.ferias {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.feria {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-inverse);
+  color: var(--color-text-inverse);
+}
+
+.feriaFecha {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-md);
+  background: var(--brand-red-700);
+  font: var(--text-caption-strong);
+  text-transform: uppercase;
+}
+
+.feriaDia {
+  font: var(--text-h4);
+}
+
+.feriaDetalle {
+  font: var(--text-small);
+  color: var(--neutral-200);
+}
+
+/* ---------- C2 ---------- */
+/* Evita la barra vertical que aparece junto a las pestañas al permitir el desplazamiento lateral. */
+.conLateral [role='tablist'] {
+  overflow-y: hidden;
+}
+
+.tarjetaPersona {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: center;
+}
+
+.progresoTexto {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: var(--space-2);
+  font: var(--text-small-strong);
+}
+
+.datosFijos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-8);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.datosFijos dt {
+  font: var(--text-caption);
+  color: var(--color-text-secondary);
+}
+
+.datosFijos dd {
+  margin: 0;
+  font: var(--text-body-strong);
+}
+
+.agregar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.agregarCampo {
+  flex: 1;
+  min-width: 0;
+}
+
+.competencia {
+  display: grid;
+  grid-template:
+    'nombre accion' auto
+    'nivel nivel' auto
+    'evidencia evidencia' auto / minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding-block: var(--space-4);
+}
+
+.competencia .accion {
+  grid-area: accion;
+}
+
+.evidencia {
+  grid-area: evidencia;
+}
+
+.niveles {
+  grid-area: nivel;
+  display: flex;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+}
+
+.nivel {
+  position: relative;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: var(--target-min);
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-sm);
+  font: var(--text-small-strong);
+  cursor: pointer;
+}
+
+.nivel:hover {
+  background: var(--brand-red-50);
+}
+
+.nivel:has(:checked) {
+  background: var(--brand-red-700);
+  color: var(--color-text-inverse);
+}
+
+.nivel:has(:focus-visible) {
+  z-index: 1;
+  box-shadow: var(--focus-ring);
+}
+
+.accion {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: var(--target-min);
+  height: var(--target-min);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-secondary);
+}
+
+.accion:hover {
+  background: var(--neutral-100);
+  color: var(--color-text-brand);
+}
+
+/* ---------- C3 ---------- */
+.visor {
+  min-width: 0;
+  border-radius: var(--radius-lg);
+  background: var(--neutral-700);
+  overflow: hidden;
+}
+
+.visorBarra {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  font: var(--text-small-strong);
+  color: var(--color-text-inverse);
+  overflow-wrap: anywhere;
+}
+
+.visorHoja {
+  max-width: 720px;
+  margin-inline: auto;
+  padding: 0 var(--space-3) var(--space-3);
+}
+
+.visorHoja > * {
+  background: var(--neutral-0);
+}
+
+.grupo {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.leyenda {
+  padding: 0;
+  font: var(--text-label);
+}
+
+.faltantes {
+  margin: var(--space-1) 0 0;
+  padding-inline-start: var(--space-5);
+}
+
+@media (min-width: 600px) {
+  .resumen {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .resumen > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .campos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .agregar {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+
+  /* Alinea el botón con el control, debajo de la etiqueta. */
+  .agregar > button {
+    margin-top: var(--space-6);
+  }
+
+  .competencia {
+    grid-template:
+      'nombre nivel accion' auto
+      'evidencia evidencia evidencia' auto / minmax(0, 1fr) auto auto;
+  }
+
+  .visorHoja {
+    padding: 0 var(--space-8) var(--space-8);
+  }
+}
+
+@media (min-width: 1024px) {
+  .dosColumnas {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+  }
+}
+
+@media (min-width: 1200px) {
+  .resumen {
+    grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
+  }
+
+  .resumen > :first-child {
+    grid-column: auto;
+  }
+
+  .conLateral {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    align-items: start;
+  }
+}

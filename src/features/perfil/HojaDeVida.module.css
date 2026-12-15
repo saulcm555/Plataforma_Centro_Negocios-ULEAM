@@ -1,0 +1,103 @@
+.hoja {
+  background: var(--neutral-0);
+  color: var(--color-text-primary);
+  overflow-wrap: anywhere;
+}
+
+.membrete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border-bottom: 3px solid var(--brand-red-700);
+}
+
+.tipo {
+  font: var(--text-overline);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-text-brand);
+}
+
+.cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-5);
+}
+
+.persona {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.nombre {
+  font: var(--text-h3);
+}
+
+.profesion {
+  font: var(--text-small-strong);
+  color: var(--color-text-brand);
+}
+
+.contacto {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-5);
+  padding: 0;
+  list-style: none;
+  font: var(--text-small);
+  color: var(--color-text-secondary);
+}
+
+.seccion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.tituloSeccion {
+  padding-inline-start: var(--space-2);
+  border-inline-start: 3px solid var(--brand-lime-500);
+  font: var(--text-overline);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.tituloBloque {
+  font: var(--text-small-strong);
+}
+
+.texto {
+  font: var(--text-small);
+  white-space: pre-line;
+}
+
+.secundario {
+  font: var(--text-small);
+  color: var(--color-text-secondary);
+}
+
+.pie {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  padding-top: var(--space-4);
+  font: var(--text-caption);
+  color: var(--color-text-secondary);
+}
+
+@media (min-width: 768px) {
+  .membreteTexto {
+    text-align: end;
+  }
+
+  .membrete,
+  .cuerpo {
+    padding-inline: var(--space-8);
+  }
+}
