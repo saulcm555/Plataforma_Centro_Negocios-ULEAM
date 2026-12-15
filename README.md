@@ -154,12 +154,19 @@ Para ejecutar las pruebas de esta parte con Node 24, usa `npm test -- src/featur
 
 ### Probar el perfil y la hoja de vida (F3)
 
-1. Ingresa con `estudiante@demo.ec` (perfil vacío). C1 muestra el perfil al 20 % y qué falta. Con `candidato@demo.ec` verás el perfil completo.
-2. Pulsa **Completar perfil**. En C2 llena los datos personales y la formación, y agrega competencias con su nivel y evidencia.
+1. Ingresa con `estudiante@demo.ec` (perfil vacío). C1 muestra el perfil al 20 % y qué falta. Con `candidato@demo.ec` verás el perfil completo y la próxima entrevista. Usa el corazón para guardar una vacante.
+2. Pulsa **Completar perfil**. En C2 llena los datos personales y la formación, y agrega competencias con su nivel y evidencia. La fotografía, el portafolio, el bachillerato, los idiomas y las preferencias son opcionales.
 3. En **Experiencia**, prueba una fecha de fin anterior a la de inicio: el error aparece junto al campo.
 4. En **Certificados**, sube un PDF de hasta 5 MB. Otro formato o un archivo más pesado se rechaza con una explicación.
 5. Pulsa **Guardar cambios**. Si intentas salir sin guardar, la pantalla pide confirmación.
-6. En C3 elige las secciones y el idioma, y pulsa **Descargar PDF**. El documento no incluye cédula ni fecha de nacimiento.
+6. En C3 elige las secciones y el idioma, y pulsa **Descargar PDF**. El documento no incluye cédula ni fecha de nacimiento; la fotografía solo aparece si la marcas.
+
+Elementos de Figma simulados por no tener servidor:
+
+- El **código de verificación** es estable por persona, pero nadie lo comprueba.
+- **Copiar enlace para compartir** copia la dirección, que solo abre en el mismo navegador y con la misma sesión.
+- **Visible para empresas verificadas** guarda la elección (`visibleEmpresas`), pero las pantallas de empresa aún no la consultan.
+- La fecha de la **próxima entrevista** se lee de la nota de la empresa, porque la postulación no tiene un campo de fecha.
 
 El componente `HojaDeVida` (`@/features/perfil/HojaDeVida`) es reutilizable en B4 y C6: `<HojaDeVida candidato={candidato} correo={correo} />`.
 

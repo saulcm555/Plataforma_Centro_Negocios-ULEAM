@@ -68,12 +68,16 @@ export async function generarPdf(cv: ContenidoCv, idioma: IdiomaCv = 'es') {
   doc.text(textoPdf(cv.encabezado.toUpperCase()), 210 - MARGEN, 16, { align: 'right' })
   doc.setFont('helvetica', 'normal').setFontSize(9).setTextColor(gris)
   doc.text(textoPdf(cv.origen), 210 - MARGEN, 21, { align: 'right' })
-  doc.setDrawColor(rojo).setLineWidth(0.7).line(0, 29, 210, 29)
+  doc.setDrawColor(color('--color-action-primary')).setLineWidth(0.7).line(0, 29, 210, 29)
 
   // Identificación
-  doc.setFillColor(color('--brand-red-100')).circle(MARGEN + 9, 45, 9, 'F')
-  doc.setFont('helvetica', 'bold').setFontSize(13).setTextColor(rojo)
-  doc.text(textoPdf(initialsOf(cv.nombre)), MARGEN + 9, 46.7, { align: 'center' })
+  if (cv.foto) {
+    doc.addImage(cv.foto, 'JPEG', MARGEN, 36, 18, 18)
+  } else {
+    doc.setFillColor(color('--brand-red-100')).circle(MARGEN + 9, 45, 9, 'F')
+    doc.setFont('helvetica', 'bold').setFontSize(13).setTextColor(rojo)
+    doc.text(textoPdf(initialsOf(cv.nombre)), MARGEN + 9, 46.7, { align: 'center' })
+  }
   y = 43
   const derecha = { x: MARGEN + 24, ancho: ANCHO - 24, negrita: true }
   parrafo(cv.nombre, { ...derecha, tam: 17 })

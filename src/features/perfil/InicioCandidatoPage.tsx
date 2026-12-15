@@ -2,25 +2,40 @@ import {
   ArrowRight,
   Briefcase,
   Building2,
-  CalendarCheck,
   CalendarDays,
   CircleAlert,
   CircleCheck,
+  Clock,
   FileText,
+  Heart,
   MapPin,
   Search,
-  Ticket,
+  ShieldCheck,
   type LucideIcon,
 } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { PATHS } from '@/app/paths'
 import { useSession } from '@/auth'
-import { ESTADO_POSTULACION_LABELS, useDatos } from '@/data'
+import { candidatosRepo, ESTADO_POSTULACION_LABELS, useDatos } from '@/data'
 import { fechaCorta, TONO_POSTULACION, tonoAfinidad } from '@/features/vacantes-empresa/ats'
 import { Encabezado } from '@/features/vacantes-empresa/Encabezado'
 import { mostrarSalario } from '@/features/vacantes-empresa/vacantesEmpresa'
-import { Alert, Badge, Button, ButtonLink, Card, EmptyState, ErrorState, LoadingState } from '@/ui'
-import { cargarInicio, progresoPerfil } from './perfil'
+import { formatDate } from '@/lib/format'
+import {
+  Alert,
+  Avatar,
+  Badge,
+  Button,
+  ButtonLink,
+  Card,
+  EmptyState,
+  ErrorState,
+  LoadingState,
+  Modal,
+  useToast,
+} from '@/ui'
+import { cargarInicio, haceDias, progresoPerfil, type VacanteInicio } from './perfil'
 import styles from './perfil.module.css'
 import { Progreso } from './Progreso'
 
@@ -31,11 +46,12 @@ const hora = new Intl.DateTimeFormat('es-EC', { hour: '2-digit', minute: '2-digi
 interface IndicadorProps {
   icon: LucideIcon
   titulo: string
-  valor: number
+  valor: ReactNode
   detalle: string
+  children?: ReactNode
 }
 
-function Indicador({ icon: Icon, titulo, valor, detalle }: IndicadorProps) {
+function Indicador({ icon: Icon, titulo, valor, detalle, children }: IndicadorProps) {
   return (
     <Card compact>
       <h2 className={styles.indicadorTitulo}>
@@ -46,13 +62,78 @@ function Indicador({ icon: Icon, titulo, valor, detalle }: IndicadorProps) {
       </h2>
       <p className={styles.indicadorValor}>{valor}</p>
       <p className={styles.secundario}>{detalle}</p>
+      {children}
     </Card>
+  )
+}
+
+interface TarjetaVacanteProps {
+  item: VacanteInicio
+  guardada: boolean
+  onGuardar: () => void
+}
+
+function TarjetaVacante({ item, guardada, onGuardar }: TarjetaVacanteProps) {
+  const { vacante, empresa, estadoEmpresa, afinidad } = item
+  return (
+    <li className={styles.recomendada}>
+      <div className={styles.recomendadaCabecera}>
+        <Avatar name={empresa} decorative />
+        <div className={styles.filaTexto}>
+          <h3 className={styles.filaTitulo}>
+            <Link to={PATHS.candidato.vacante(vacante.id)}>{vacante.titulo}</Link>
+          </h3>
+          <p className={styles.ubicacion}>
+            {empresa}
+            {estadoEmpresa === 'Aprobada' && (
+              <>
+                <ShieldCheck className={styles.verificada} size={16} aria-hidden="true" />
+                <span className="visually-hidden">(empresa verificada)</span>
+              </>
+            )}
+          </p>
+        </div>
+        <button
+          type="button"
+          className={`${styles.accion} ${styles.corazon}`}
+          aria-pressed={guardada}
+          aria-label={`Guardar ${vacante.titulo}`}
+          onClick={onGuardar}
+        >
+          <Heart size={20} aria-hidden="true" />
+        </button>
+      </div>
+      <p className={styles.ubicacion}>
+        <MapPin size={16} aria-hidden="true" />
+        {vacante.ubicacion} · {vacante.modalidad}
+      </p>
+      <p className={styles.secundario}>{mostrarSalario(vacante)}</p>
+      <div className={styles.chips}>
+        <Badge tone="brand">{vacante.tipo}</Badge>
+        <Badge>{vacante.area}</Badge>
+      </div>
+      <div className={styles.recomendadaPie}>
+        <p className={styles.ubicacion}>
+          <Clock size={16} aria-hidden="true" />
+          Publicada {haceDias(vacante.fechaPublicacion)}
+        </p>
+        {afinidad > 0 ? (
+          <Badge tone={tonoAfinidad(afinidad)}>{afinidad} % afín a tu perfil</Badge>
+        ) : (
+          <Badge>Reciente</Badge>
+        )}
+      </div>
+    </li>
   )
 }
 
 /** C1 – Inicio del candidato. */
 export default function InicioCandidatoPage() {
   const { user } = useSession()
+  const { showToast } = useToast()
+  /** Cambios de esta visita; `null` mientras valen los del perfil guardado. */
+  const [cambios, setCambios] = useState<string[] | null>(null)
+  const [verGuardadas, setVerGuardadas] = useState(false)
   const usuarioId = user?.id ?? ''
   const { estado, datos, error, recargar } = useDatos(() => cargarInicio(usuarioId), [usuarioId])
 
@@ -73,13 +154,42 @@ export default function InicioCandidatoPage() {
     )
   }
 
-  const { candidato, postulaciones, activas, entrevistas, recomendadas, ferias } = datos
+  const {
+    candidato,
+    postulaciones,
+    activas,
+    entrevistas,
+    proxima,
+    vigentes,
+    recomendadas,
+    ferias,
+    enUnaSemana,
+  } = datos
   const { porcentaje, pasos } = progresoPerfil(candidato)
   const completo = porcentaje === 100
-  const inscritas = ferias.filter((f) => f.inscrito).length
-  const [entrevista] = entrevistas
+  const idsGuardadas = cambios ?? candidato.vacantesGuardadas ?? []
+  const guardadas = vigentes.filter((v) => idsGuardadas.includes(v.vacante.id))
+  const porCerrar = guardadas.filter((v) => v.vacante.fechaCierre <= enUnaSemana).length
+
+  async function alternarGuardada(id: string) {
+    const siguientes = idsGuardadas.includes(id)
+      ? idsGuardadas.filter((x) => x !== id)
+      : [...idsGuardadas, id]
+    setCambios(siguientes)
+    try {
+      await candidatosRepo.update(candidato.id, { vacantesGuardadas: siguientes })
+    } catch {
+      setCambios(idsGuardadas)
+      showToast({
+        tone: 'danger',
+        title: 'No pudimos guardar el cambio',
+        message: 'Inténtalo de nuevo.',
+      })
+    }
+  }
+
   let resumen = 'Completa tu perfil y postula a tu primera vacante. El servicio es gratuito.'
-  if (entrevista) {
+  if (entrevistas.length > 0) {
     resumen = `Tienes ${entrevistas.length} ${entrevistas.length === 1 ? 'postulación' : 'postulaciones'} en etapa de entrevista.`
   } else if (postulaciones.length > 0) {
     resumen = 'Revisa el avance de tus postulaciones y las vacantes afines a tu perfil.'
@@ -127,6 +237,9 @@ export default function InicioCandidatoPage() {
                   )}
                   <span>
                     {paso.titulo}
+                    {paso.id === 'competencias' &&
+                      paso.completo &&
+                      ` (${candidato.competencias.length})`}
                     {paso.completo ? (
                       <span className="visually-hidden"> (completo)</span>
                     ) : (
@@ -151,24 +264,49 @@ export default function InicioCandidatoPage() {
             icon={Briefcase}
             titulo="Postulaciones activas"
             valor={activas}
-            detalle={`${postulaciones.length} en total`}
+            detalle={`${entrevistas.length} en etapa de entrevista`}
           />
           <Indicador
-            icon={CalendarCheck}
-            titulo="En entrevista"
-            valor={entrevistas.length}
+            icon={CalendarDays}
+            titulo="Próxima entrevista"
+            valor={
+              proxima?.cita
+                ? formatDate(proxima.cita.fecha).slice(0, 5)
+                : entrevistas.length > 0
+                  ? 'Por definir'
+                  : '—'
+            }
             detalle={
-              entrevista
-                ? [entrevista.empresa, entrevista.nota].filter(Boolean).join(': ')
-                : 'Aún no tienes entrevistas'
+              proxima?.cita
+                ? [
+                    proxima.empresa,
+                    [proxima.cita.hora, proxima.cita.modalidad && `(${proxima.cita.modalidad})`]
+                      .filter(Boolean)
+                      .join(' '),
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')
+                : entrevistas.length > 0
+                  ? 'La empresa te confirmará la fecha'
+                  : 'Aún no tienes entrevistas'
             }
           />
           <Indicador
-            icon={Ticket}
-            titulo="Ferias y eventos"
-            valor={inscritas}
-            detalle={inscritas === 1 ? 'Inscripción activa' : 'Inscripciones activas'}
-          />
+            icon={Heart}
+            titulo="Vacantes guardadas"
+            valor={guardadas.length}
+            detalle={
+              guardadas.length === 0
+                ? 'Usa el corazón para guardar'
+                : `${porCerrar} ${porCerrar === 1 ? 'cierra' : 'cierran'} esta semana`
+            }
+          >
+            {guardadas.length > 0 && (
+              <Button variant="tertiary" size="sm" onClick={() => setVerGuardadas(true)}>
+                Ver guardadas
+              </Button>
+            )}
+          </Indicador>
         </div>
 
         <div className={styles.dosColumnas}>
@@ -227,32 +365,28 @@ export default function InicioCandidatoPage() {
           >
             {recomendadas.length === 0 ? (
               <p className={styles.secundario}>
-                No hay vacantes afines por ahora. Agrega competencias en{' '}
-                <Link to={PATHS.candidato.perfil}>tu perfil</Link> para recibir sugerencias.
+                No hay vacantes nuevas que cumplan tus preferencias. Puedes cambiarlas en{' '}
+                <Link to={PATHS.candidato.perfil}>tu perfil</Link>.
               </p>
             ) : (
               <>
                 <Alert>
-                  Sugerencias orientativas: solo comparan tus competencias con las que pide la
-                  vacante. No reemplazan tu criterio ni la decisión de la empresa.
+                  Sugerencias orientativas según tus competencias. No reemplazan tu criterio ni la
+                  decisión de la empresa.
+                  <details className={styles.porQue}>
+                    <summary>¿Por qué veo esto?</summary>
+                    Comparamos solo tus competencias con las que pide cada vacante, y aplicamos tus
+                    preferencias. Nunca usamos tu edad, sexo ni otros datos personales.
+                  </details>
                 </Alert>
                 <ul className={styles.lista}>
-                  {recomendadas.map(({ vacante, empresa, afinidad }) => (
-                    <li key={vacante.id} className={styles.recomendada}>
-                      <h3 className={styles.filaTitulo}>
-                        <Link to={PATHS.candidato.vacante(vacante.id)}>{vacante.titulo}</Link>
-                      </h3>
-                      <p className={styles.secundario}>{empresa}</p>
-                      <p className={styles.ubicacion}>
-                        <MapPin size={16} aria-hidden="true" />
-                        {vacante.ubicacion} · {vacante.modalidad}
-                      </p>
-                      <p className={styles.secundario}>{mostrarSalario(vacante)}</p>
-                      <div className={styles.chips}>
-                        <Badge>{vacante.tipo}</Badge>
-                        <Badge tone={tonoAfinidad(afinidad)}>{afinidad} % afín a tu perfil</Badge>
-                      </div>
-                    </li>
+                  {recomendadas.map((item) => (
+                    <TarjetaVacante
+                      key={item.vacante.id}
+                      item={item}
+                      guardada={idsGuardadas.includes(item.vacante.id)}
+                      onGuardar={() => alternarGuardada(item.vacante.id)}
+                    />
                   ))}
                 </ul>
               </>
@@ -294,6 +428,27 @@ export default function InicioCandidatoPage() {
           })}
         </section>
       </div>
+      <Modal
+        open={verGuardadas}
+        onClose={() => setVerGuardadas(false)}
+        title="Vacantes guardadas"
+        description="Solo se muestran las que siguen abiertas."
+      >
+        {guardadas.length === 0 ? (
+          <p>Ya no tienes vacantes guardadas.</p>
+        ) : (
+          <ul className={styles.lista}>
+            {guardadas.map((item) => (
+              <TarjetaVacante
+                key={item.vacante.id}
+                item={item}
+                guardada
+                onGuardar={() => alternarGuardada(item.vacante.id)}
+              />
+            ))}
+          </ul>
+        )}
+      </Modal>
     </>
   )
 }

@@ -4,7 +4,14 @@ import { flushSync } from 'react-dom'
 import { useBlocker } from 'react-router'
 import { PATHS } from '@/app/paths'
 import { useSession } from '@/auth'
-import { candidatosRepo, RepositoryError, useDatos, type Candidato, type Experiencia } from '@/data'
+import {
+  candidatosRepo,
+  RepositoryError,
+  useDatos,
+  type Candidato,
+  type Experiencia,
+  type Idioma,
+} from '@/data'
 import { Encabezado } from '@/features/vacantes-empresa/Encabezado'
 import {
   mostrarFecha,
@@ -21,6 +28,7 @@ import {
   LoadingState,
   Modal,
   RadioGroup,
+  Select,
   Tabs,
   TextArea,
   TextField,
@@ -29,6 +37,8 @@ import {
 import { useForm } from '@/validation'
 import { Certificados } from './Certificados'
 import { Competencias } from './Competencias'
+import { FotoPerfil } from './FotoPerfil'
+import { Idiomas } from './Idiomas'
 import { ModalExperiencia } from './ModalExperiencia'
 import {
   aplicarDatos,
@@ -68,6 +78,9 @@ function EditorPerfil({ inicial, correo, sugerencias }: EditorProps) {
     experiencia: inicial.experiencia,
     certificados: inicial.certificados,
   })
+  const [idiomas, setIdiomas] = useState<Idioma[]>(inicial.idiomas ?? [])
+  const [foto, setFoto] = useState(inicial.foto)
+  const [visible, setVisible] = useState(inicial.visibleEmpresas ?? true)
   const [enEdicion, setEnEdicion] = useState<Experiencia | 'nueva' | null>(null)
   const [guardando, setGuardando] = useState(false)
   const [errorGuardar, setErrorGuardar] = useState<string | null>(null)
@@ -76,7 +89,13 @@ function EditorPerfil({ inicial, correo, sugerencias }: EditorProps) {
     reglas: reglasPerfil,
   })
 
-  const borrador: Candidato = { ...aplicarDatos(guardado, form.valores), ...listas }
+  const borrador: Candidato = {
+    ...aplicarDatos(guardado, form.valores),
+    ...listas,
+    idiomas: idiomas.length > 0 ? idiomas : undefined,
+    foto,
+    visibleEmpresas: visible ? undefined : false,
+  }
   const { porcentaje } = progresoPerfil(borrador)
   const sinGuardar = JSON.stringify(borrador) !== JSON.stringify(guardado)
   const nombre = `${inicial.nombres} ${inicial.apellidos}`
@@ -133,6 +152,7 @@ function EditorPerfil({ inicial, correo, sugerencias }: EditorProps) {
       title="Datos personales"
       subtitle="Tu nombre, cédula y correo vienen del registro y no se editan aquí."
     >
+      <FotoPerfil nombre={nombre} foto={foto} onChange={setFoto} />
       <dl className={styles.datosFijos}>
         <div>
           <dt>Nombre</dt>
@@ -153,6 +173,14 @@ function EditorPerfil({ inicial, correo, sugerencias }: EditorProps) {
           {...form.campo('celular')}
         />
         <TextField label="Ciudad" required maxLength={60} {...form.campo('ciudad')} />
+        <TextField
+          label="Portafolio web"
+          hint="Empieza con https://"
+          type="url"
+          showOptional
+          maxLength={200}
+          {...form.campo('portafolio')}
+        />
       </div>
       <TextArea
         label="Resumen profesional"
@@ -164,39 +192,99 @@ function EditorPerfil({ inicial, correo, sugerencias }: EditorProps) {
   )
 
   const formacion = (
-    <Card as="section" title="Formación académica">
-      <RadioGroup
-        legend="Situación académica"
-        name="tipo"
-        orientation="horizontal"
-        required
-        options={[
-          { value: 'estudiante', label: 'Estudiante' },
-          { value: 'graduado', label: 'Graduado/a' },
-        ]}
-        value={form.valores.tipo}
-        onChange={(tipo) => form.setValor('tipo', tipo)}
-      />
+    <div className={styles.columna}>
+      <Card as="section" title="Formación académica">
+        <RadioGroup
+          legend="Situación académica"
+          name="tipo"
+          orientation="horizontal"
+          required
+          options={[
+            { value: 'estudiante', label: 'Estudiante' },
+            { value: 'graduado', label: 'Graduado/a' },
+          ]}
+          value={form.valores.tipo}
+          onChange={(tipo) => form.setValor('tipo', tipo)}
+        />
+        <div className={styles.campos}>
+          <TextField label="Carrera" required maxLength={100} {...form.campo('carrera')} />
+          <TextField label="Facultad" required maxLength={120} {...form.campo('facultad')} />
+          {form.valores.tipo === 'estudiante' ? (
+            <TextField
+              label="Semestre actual"
+              hint="Del 1 al 10"
+              inputMode="numeric"
+              required
+              {...form.campo('semestre')}
+            />
+          ) : (
+            <TextField
+              label="Año de graduación"
+              hint="4 dígitos, por ejemplo 2025"
+              inputMode="numeric"
+              required
+              {...form.campo('anioGraduacion')}
+            />
+          )}
+        </div>
+      </Card>
+      <Card
+        as="section"
+        title="Bachillerato"
+        subtitle="Opcional. Si lo agregas, completa los tres datos."
+      >
+        <div className={styles.campos}>
+          <TextField
+            label="Título de bachillerato"
+            placeholder="Bachillerato en Ciencias"
+            maxLength={80}
+            {...form.campo('bachTitulo')}
+          />
+          <TextField label="Colegio" maxLength={100} {...form.campo('bachInstitucion')} />
+          <TextField
+            label="Años de estudio"
+            placeholder="2014 - 2020"
+            {...form.campo('bachPeriodo')}
+          />
+        </div>
+      </Card>
+      <Idiomas lista={idiomas} onChange={setIdiomas} />
+    </div>
+  )
+
+  const certificados = (
+    <Certificados
+      lista={listas.certificados}
+      onChange={(nuevos) => setListas({ ...listas, certificados: nuevos })}
+    />
+  )
+
+  const preferencias = (
+    <Card
+      as="section"
+      title="Preferencias de empleo"
+      subtitle="Filtran las vacantes recomendadas de tu inicio. Puedes dejarlas sin marcar."
+    >
       <div className={styles.campos}>
-        <TextField label="Carrera" required maxLength={100} {...form.campo('carrera')} />
-        <TextField label="Facultad" required maxLength={120} {...form.campo('facultad')} />
-        {form.valores.tipo === 'estudiante' ? (
-          <TextField
-            label="Semestre actual"
-            hint="Del 1 al 10"
-            inputMode="numeric"
-            required
-            {...form.campo('semestre')}
-          />
-        ) : (
-          <TextField
-            label="Año de graduación"
-            hint="4 dígitos, por ejemplo 2025"
-            inputMode="numeric"
-            required
-            {...form.campo('anioGraduacion')}
-          />
-        )}
+        <Select
+          label="Tipo de oportunidad"
+          placeholder="Cualquiera"
+          options={['Empleo', 'Pasantía'].map((x) => ({ value: x, label: x }))}
+          {...form.campo('prefTipo')}
+        />
+        <Select
+          label="Modalidad"
+          placeholder="Cualquiera"
+          options={['Presencial', 'Híbrida', 'Remota'].map((x) => ({ value: x, label: x }))}
+          {...form.campo('prefModalidad')}
+        />
+        <TextField
+          label="Salario mínimo mensual (USD)"
+          hint="Hasta 2 decimales, por ejemplo 850.00"
+          inputMode="decimal"
+          showOptional
+          {...form.campo('prefSalario')}
+        />
       </div>
     </Card>
   )
@@ -306,31 +394,30 @@ function EditorPerfil({ inicial, correo, sugerencias }: EditorProps) {
                 label: 'Competencias',
                 count: listas.competencias.length,
                 content: (
-                  <Competencias
-                    lista={listas.competencias}
-                    sugerencias={sugerencias}
-                    onChange={(competencias) => setListas({ ...listas, competencias })}
-                  />
+                  <div className={styles.columna}>
+                    <Competencias
+                      lista={listas.competencias}
+                      sugerencias={sugerencias}
+                      onChange={(competencias) => setListas({ ...listas, competencias })}
+                    />
+                    {certificados}
+                  </div>
                 ),
               },
               {
                 id: 'certificados',
                 label: 'Certificados',
                 count: listas.certificados.length,
-                content: (
-                  <Certificados
-                    lista={listas.certificados}
-                    onChange={(certificados) => setListas({ ...listas, certificados })}
-                  />
-                ),
+                content: certificados,
               },
+              { id: 'preferencias', label: 'Preferencias', content: preferencias },
             ]}
           />
         </div>
         <div className={styles.columna}>
           <Card>
             <div className={styles.tarjetaPersona}>
-              <Avatar name={nombre} size={64} decorative />
+              <Avatar name={nombre} size={64} imageUrl={foto} decorative />
               <h2 className={styles.tituloSeccion}>{nombre}</h2>
               <p className={styles.secundario}>
                 {borrador.tipo === 'graduado' ? 'Graduado/a' : 'Estudiante'} · {borrador.carrera}
@@ -351,9 +438,30 @@ function EditorPerfil({ inicial, correo, sugerencias }: EditorProps) {
             </ButtonLink>
           </Card>
           <Card title="Privacidad del perfil" compact>
+            <label className={styles.interruptor}>
+              <span>
+                Visible para empresas verificadas
+                <span className={styles.secundario} id="ayuda-visible">
+                  Puedes desactivarlo cuando quieras.
+                </span>
+              </span>
+              <input
+                type="checkbox"
+                role="switch"
+                aria-label="Visible para empresas verificadas"
+                aria-describedby="ayuda-visible"
+                checked={visible}
+                aria-checked={visible}
+                onChange={(event) => setVisible(event.target.checked)}
+              />
+            </label>
             <p className={styles.secundario}>
-              Las empresas ven tu perfil cuando postulas a una de sus vacantes. No compartimos tu
-              cédula ni tu fecha de nacimiento.
+              Servicio gratuito para estudiantes y graduados ULEAM. No compartimos tu cédula ni
+              fecha de nacimiento con las empresas.
+            </p>
+            <p className={styles.secundario}>
+              En este prototipo tu elección se guarda, pero las empresas a las que ya postulaste
+              siguen viendo tu postulación.
             </p>
           </Card>
         </div>

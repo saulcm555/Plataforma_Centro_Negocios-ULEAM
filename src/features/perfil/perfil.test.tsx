@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -13,8 +13,11 @@ import {
   agregarCompetencia,
   aplicarDatos,
   cargarInicio,
+  codigoCv,
   contenidoCv,
   datosPerfil,
+  haceDias,
+  leerCita,
   nombreArchivoCv,
   progresoPerfil,
   reglasPerfil,
@@ -96,6 +99,60 @@ describe('lógica del perfil', () => {
   })
 })
 
+describe('datos opcionales del perfil', () => {
+  it('lee la cita de la nota de la empresa', () => {
+    const cita = leerCita('Entrevista presencial el 17/12/2026 a las 10:00.')
+    expect(cita).toMatchObject({ hora: '10:00', modalidad: 'presencial' })
+    expect(cita?.fecha.getDate()).toBe(17)
+    expect(leerCita('Te llamaremos')).toBeNull()
+    expect(leerCita(undefined)).toBeNull()
+  })
+
+  it('expresa hace cuánto se publicó una vacante', () => {
+    const hoy = new Date(2026, 11, 15, 9)
+    expect(haceDias('2026-12-15', hoy)).toBe('hoy')
+    expect(haceDias('2026-12-14', hoy)).toBe('ayer')
+    expect(haceDias('2026-12-01', hoy)).toBe('hace 14 días')
+  })
+
+  it('aplica las preferencias a las recomendadas', async () => {
+    await candidatosRepo.update('cand-03', { preferencias: { tipo: 'Pasantía' } })
+    const { recomendadas } = await cargarInicio('usr-cand-03', new Date('2026-12-15T12:00:00Z'))
+    expect(recomendadas.length).toBeGreaterThan(0)
+    expect(recomendadas.every((r) => r.vacante.tipo === 'Pasantía')).toBe(true)
+  })
+
+  it('valida bachillerato, portafolio y salario solo si se llenan', () => {
+    const datos = datosPerfil(semilla('cand-01'))
+    expect(reglasPerfil.bachInstitucion?.('', datos)).toBeNull()
+    const conTitulo = { ...datos, bachTitulo: 'Ciencias' }
+    expect(reglasPerfil.bachInstitucion?.('', conTitulo)).not.toBeNull()
+    expect(reglasPerfil.bachPeriodo?.('2020 - 2014', conTitulo)).not.toBeNull()
+    expect(reglasPerfil.bachPeriodo?.('2014 - 2020', conTitulo)).toBeNull()
+    expect(reglasPerfil.portafolio?.('', datos)).toBeNull()
+    expect(reglasPerfil.portafolio?.('mi portafolio', datos)).not.toBeNull()
+    expect(reglasPerfil.prefSalario?.('abc', datos)).not.toBeNull()
+  })
+
+  it('lleva idiomas, bachillerato, portafolio y foto a la hoja de vida', () => {
+    const candidato: Candidato = {
+      ...semilla('cand-01'),
+      portafolio: 'https://portafolio.demo.ec',
+      foto: 'data:image/jpeg;base64,AA',
+      idiomas: [{ nombre: 'Inglés', nivel: 'B1' }],
+      bachillerato: { titulo: 'Ciencias', institucion: 'U.E. Manta', periodo: '2014 – 2020' },
+    }
+    const cv = contenidoCv(candidato, 'a@demo.ec')
+    const texto = JSON.stringify(cv)
+    expect(texto).toContain('Inglés (B1)')
+    expect(texto).toContain('Ciencias · U.E. Manta')
+    expect(cv.contacto).toContain('https://portafolio.demo.ec')
+    expect(cv.pie).toContain(codigoCv('cand-01'))
+    expect(cv.foto).toBeUndefined()
+    expect(contenidoCv(candidato, '', { conFoto: true }).foto).toBe(candidato.foto)
+  })
+})
+
 describe('hoja de vida', () => {
   it('nunca incluye cédula ni fecha de nacimiento y omite secciones vacías o desmarcadas', () => {
     const candidato = semilla('cand-01')
@@ -143,6 +200,37 @@ describe('pantallas', () => {
     expect(screen.getByRole('link', { name: 'Completar perfil' })).toBeInTheDocument()
   })
 
+  it('C1 guarda una vacante con el corazón y la lista', async () => {
+    abrir(PATHS.candidato.inicio, 'usr-cand-03')
+    const [corazon] = await screen.findAllByRole('button', { name: /^Guardar / })
+    if (!corazon) throw new Error('Falta el corazón')
+    expect(corazon).toHaveAttribute('aria-pressed', 'false')
+    await userEvent.click(corazon)
+    expect(corazon).toHaveAttribute('aria-pressed', 'true')
+    await waitFor(async () =>
+      expect((await candidatosRepo.get('cand-03'))?.vacantesGuardadas).toHaveLength(1),
+    )
+    await pulsar('Ver guardadas')
+    expect(screen.getByRole('dialog', { name: 'Vacantes guardadas' })).toBeInTheDocument()
+  })
+
+  it('C2 guarda idioma, preferencia y visibilidad', async () => {
+    abrir(PATHS.candidato.perfil)
+    await irA(/Formación/)
+    await userEvent.selectOptions(screen.getByLabelText('Idioma'), 'Inglés')
+    await pulsar('Agregar idioma')
+    await irA(/Preferencias/)
+    await userEvent.selectOptions(screen.getByLabelText(/Modalidad/), 'Remota')
+    await userEvent.click(screen.getByRole('switch', { name: /Visible para empresas/ }))
+    await pulsar('Guardar cambios')
+    expect(await screen.findByText('Perfil guardado')).toBeInTheDocument()
+    expect(await candidatosRepo.get('cand-01')).toMatchObject({
+      idiomas: [{ nombre: 'Inglés', nivel: 'B1' }],
+      preferencias: { modalidad: 'Remota' },
+      visibleEmpresas: false,
+    })
+  })
+
   it('C2 guarda competencias y habilidades transversales', async () => {
     abrir(PATHS.candidato.perfil)
     await irA(/Competencias/)
@@ -184,6 +272,8 @@ describe('pantallas', () => {
     const subir = userEvent.setup({ applyAccept: false })
     await subir.upload(campo, new File(['x'], 'Curso.docx', { type: 'application/msword' }))
     expect(screen.getByText(/no es un archivo PDF/)).toBeInTheDocument()
+    await pulsar('Descartar Curso.docx')
+    expect(screen.queryByText('Curso.docx')).not.toBeInTheDocument()
     await subir.upload(campo, new File(['x'], 'Ingles_B1.pdf', { type: 'application/pdf' }))
     expect(screen.getByDisplayValue('Ingles B1')).toBeInTheDocument()
     await pulsar('Eliminar Ingles B1')
@@ -218,10 +308,11 @@ describe('pantallas', () => {
     abrir(PATHS.candidato.hojaDeVida, 'usr-cand-03')
     expect(await screen.findByText('Faltan secciones obligatorias')).toBeInTheDocument()
     expect(screen.getByText('Competencias: agrega al menos 1.')).toBeInTheDocument()
+    expect(await screen.findByText('Hoja de vida generada')).toBeInTheDocument()
     const [descargar] = screen.getAllByRole('button', { name: 'Descargar PDF' })
     if (!descargar) throw new Error('Falta el botón')
     await userEvent.click(descargar)
-    expect(await screen.findByText('Hoja de vida generada')).toBeInTheDocument()
+    expect(screen.getByText('Descarga iniciada')).toBeInTheDocument()
     expect(clic).toHaveBeenCalledOnce()
   })
 })
