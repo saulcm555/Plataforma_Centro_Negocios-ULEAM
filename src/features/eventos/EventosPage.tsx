@@ -1,23 +1,8 @@
-
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useSession } from '@/auth'
-import {
-  eventosRepo,
-  inscripcionesRepo,
-  type Evento,
-  type TipoEvento,
-} from '@/data'
+import { eventosRepo, inscripcionesRepo, type Evento, type TipoEvento } from '@/data'
 import { formatDate } from '@/lib/format'
-import {
-  Alert,
-  Badge,
-  Button,
-  Card,
-  Modal,
-  PageHeader,
-  Select,
-  TextField,
-} from '@/ui'
+import { Alert, Badge, Button, Card, Modal, PageHeader, Select, TextField } from '@/ui'
 
 const TIPOS_EVENTO = [
   { value: 'todos', label: 'Todos los tipos' },
@@ -33,9 +18,7 @@ const MODALIDADES = [
   { value: 'Híbrida', label: 'Híbrida' },
 ]
 
-type Inscripcion = Awaited<
-  ReturnType<typeof inscripcionesRepo.list>
->[number]
+type Inscripcion = Awaited<ReturnType<typeof inscripcionesRepo.list>>[number]
 
 type Notificacion = {
   tone: 'success' | 'danger' | 'info'
@@ -47,10 +30,16 @@ function formatearFechaIcs(iso: string): string {
   const fecha = new Date(iso)
 
   if (Number.isNaN(fecha.getTime())) {
-    return new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z')
+    return new Date()
+      .toISOString()
+      .replace(/[-:]/g, '')
+      .replace(/\.\d{3}Z$/, 'Z')
   }
 
-  return fecha.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z')
+  return fecha
+    .toISOString()
+    .replace(/[-:]/g, '')
+    .replace(/\.\d{3}Z$/, 'Z')
 }
 
 function descargarIcs(evento: Evento) {
@@ -87,10 +76,7 @@ function descargarIcs(evento: Evento) {
   URL.revokeObjectURL(url)
 }
 
-const TONE_TIPO: Record<
-  TipoEvento,
-  'info' | 'neutral'
-> = {
+const TONE_TIPO: Record<TipoEvento, 'info' | 'neutral'> = {
   Feria: 'info',
   Taller: 'info',
   Charla: 'neutral',
@@ -105,12 +91,9 @@ export default function EventosPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  const [notificacion, setNotificacion] =
-    useState<Notificacion | null>(null)
+  const [notificacion, setNotificacion] = useState<Notificacion | null>(null)
 
-  const [tab, setTab] = useState<'explorar' | 'mis-inscripciones'>(
-    'explorar',
-  )
+  const [tab, setTab] = useState<'explorar' | 'mis-inscripciones'>('explorar')
 
   const [busqueda, setBusqueda] = useState('')
   const [filtroTipo, setFiltroTipo] = useState('todos')
@@ -133,27 +116,40 @@ export default function EventosPage() {
       setEventos(listaEventos)
       setInscripciones(listaInscripciones)
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : 'No se pudieron cargar los eventos.',
-      )
+      setError(err instanceof Error ? err.message : 'No se pudieron cargar los eventos.')
     } finally {
       setLoading(false)
     }
   }, [])
 
+  // Carga inicial: el estado se actualiza en .then/.catch (no de forma síncrona en el efecto),
+  // igual que useDatos. `cargarDatos` queda para "Reintentar" y para recargar tras una acción.
   useEffect(() => {
-    void cargarDatos()
-  }, [cargarDatos])
+    let vigente = true
+    Promise.all([eventosRepo.list(), inscripcionesRepo.list()])
+      .then(([listaEventos, listaInscripciones]) => {
+        if (!vigente) return
+        setEventos(listaEventos)
+        setInscripciones(listaInscripciones)
+      })
+      .catch((err: unknown) => {
+        if (vigente) {
+          setError(err instanceof Error ? err.message : 'No se pudieron cargar los eventos.')
+        }
+      })
+      .finally(() => {
+        if (vigente) setLoading(false)
+      })
+    return () => {
+      vigente = false
+    }
+  }, [])
 
   // Obtener inscripciones activas del usuario actual
   const misInscripcionesActivas = useMemo(
     () =>
       inscripciones.filter(
-        (inscripcion) =>
-          inscripcion.usuarioId === user?.id &&
-          inscripcion.estado === 'Activa',
+        (inscripcion) => inscripcion.usuarioId === user?.id && inscripcion.estado === 'Activa',
       ),
     [inscripciones, user?.id],
   )
@@ -164,10 +160,7 @@ export default function EventosPage() {
 
     for (const inscripcion of inscripciones) {
       if (inscripcion.estado === 'Activa') {
-        mapa.set(
-          inscripcion.eventoId,
-          (mapa.get(inscripcion.eventoId) ?? 0) + 1,
-        )
+        mapa.set(inscripcion.eventoId, (mapa.get(inscripcion.eventoId) ?? 0) + 1)
       }
     }
 
@@ -179,17 +172,11 @@ export default function EventosPage() {
     const consulta = busqueda.trim().toLowerCase()
 
     return eventos.filter((evento) => {
-      if (
-        filtroTipo !== 'todos' &&
-        evento.tipo !== filtroTipo
-      ) {
+      if (filtroTipo !== 'todos' && evento.tipo !== filtroTipo) {
         return false
       }
 
-      if (
-        filtroModalidad !== 'todas' &&
-        evento.modalidad !== filtroModalidad
-      ) {
+      if (filtroModalidad !== 'todas' && evento.modalidad !== filtroModalidad) {
         return false
       }
 
@@ -208,9 +195,7 @@ export default function EventosPage() {
 
   // Comprobar si el usuario ya está inscrito
   const yaInscrito = (eventoId: string): boolean =>
-    misInscripcionesActivas.some(
-      (inscripcion) => inscripcion.eventoId === eventoId,
-    )
+    misInscripcionesActivas.some((inscripcion) => inscripcion.eventoId === eventoId)
 
   // Inscribirse en un evento
   const inscribirse = async (evento: Evento) => {
@@ -267,10 +252,7 @@ export default function EventosPage() {
       setNotificacion({
         tone: 'danger',
         title: 'No se pudo inscribir',
-        description:
-          err instanceof Error
-            ? err.message
-            : 'Intenta nuevamente.',
+        description: err instanceof Error ? err.message : 'Intenta nuevamente.',
       })
     } finally {
       setProcesando(false)
@@ -278,10 +260,7 @@ export default function EventosPage() {
   }
 
   // Cancelar inscripción
-  const cancelarInscripcion = async (
-    inscripcionId: string,
-    titulo: string,
-  ) => {
+  const cancelarInscripcion = async (inscripcionId: string, titulo: string) => {
     setProcesando(true)
     setNotificacion(null)
 
@@ -301,10 +280,7 @@ export default function EventosPage() {
       setNotificacion({
         tone: 'danger',
         title: 'Error al cancelar',
-        description:
-          err instanceof Error
-            ? err.message
-            : 'Intenta nuevamente.',
+        description: err instanceof Error ? err.message : 'Intenta nuevamente.',
       })
     } finally {
       setProcesando(false)
@@ -325,17 +301,13 @@ export default function EventosPage() {
           marginBottom: '1.25rem',
         }}
       >
-        Participa en ferias de empleo, talleres de competencias y charlas
-        con empresas aliadas.
+        Participa en ferias de empleo, talleres de competencias y charlas con empresas aliadas.
       </p>
 
       {/* Notificaciones */}
       {notificacion && (
         <div style={{ marginBottom: '1rem' }}>
-          <Alert
-            tone={notificacion.tone}
-            title={notificacion.title}
-          >
+          <Alert tone={notificacion.tone} title={notificacion.title}>
             {notificacion.description}
           </Alert>
         </div>
@@ -358,9 +330,7 @@ export default function EventosPage() {
         </Button>
 
         <Button
-          variant={
-            tab === 'mis-inscripciones' ? 'primary' : 'secondary'
-          }
+          variant={tab === 'mis-inscripciones' ? 'primary' : 'secondary'}
           onClick={() => setTab('mis-inscripciones')}
         >
           Mis inscripciones ({misInscripcionesActivas.length})
@@ -382,9 +352,7 @@ export default function EventosPage() {
           </Alert>
 
           <div style={{ marginTop: '1rem' }}>
-            <Button onClick={() => void cargarDatos()}>
-              Reintentar
-            </Button>
+            <Button onClick={() => void cargarDatos()}>Reintentar</Button>
           </div>
         </Card>
       )}
@@ -396,8 +364,7 @@ export default function EventosPage() {
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns:
-                  'repeat(auto-fit, minmax(200px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
                 gap: '1rem',
               }}
             >
@@ -419,9 +386,7 @@ export default function EventosPage() {
                 label="Modalidad"
                 options={MODALIDADES}
                 value={filtroModalidad}
-                onChange={(e) =>
-                  setFiltroModalidad(e.target.value)
-                }
+                onChange={(e) => setFiltroModalidad(e.target.value)}
               />
             </div>
           </Card>
@@ -430,8 +395,8 @@ export default function EventosPage() {
             <Card>
               <h3>No hay eventos disponibles</h3>
               <p>
-                No se encontraron eventos con esos filtros. Prueba
-                cambiando la búsqueda o la modalidad.
+                No se encontraron eventos con esos filtros. Prueba cambiando la búsqueda o la
+                modalidad.
               </p>
 
               <Button
@@ -449,19 +414,14 @@ export default function EventosPage() {
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns:
-                  'repeat(auto-fill, minmax(300px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
                 gap: '1rem',
               }}
             >
               {eventosFiltrados.map((evento) => {
-                const ocupados =
-                  cuposOcupadosPorEvento.get(evento.id) ?? 0
+                const ocupados = cuposOcupadosPorEvento.get(evento.id) ?? 0
 
-                const disponibles = Math.max(
-                  0,
-                  evento.cupos - ocupados,
-                )
+                const disponibles = Math.max(0, evento.cupos - ocupados)
 
                 const inscrito = yaInscrito(evento.id)
 
@@ -475,22 +435,14 @@ export default function EventosPage() {
                         flexWrap: 'wrap',
                       }}
                     >
-                      <Badge tone={TONE_TIPO[evento.tipo]}>
-                        {evento.tipo}
-                      </Badge>
+                      <Badge tone={TONE_TIPO[evento.tipo]}>{evento.tipo}</Badge>
 
-                      <Badge
-                        tone={
-                          disponibles > 0 ? 'success' : 'danger'
-                        }
-                      >
+                      <Badge tone={disponibles > 0 ? 'success' : 'danger'}>
                         {disponibles} cupos
                       </Badge>
                     </div>
 
-                    <h3 style={{ margin: '0.75rem 0 0.25rem' }}>
-                      {evento.titulo}
-                    </h3>
+                    <h3 style={{ margin: '0.75rem 0 0.25rem' }}>{evento.titulo}</h3>
 
                     <p
                       style={{
@@ -499,8 +451,7 @@ export default function EventosPage() {
                         color: 'var(--color-text-muted, #64748b)',
                       }}
                     >
-                      {formatDate(new Date(evento.inicio))} ·{' '}
-                      {evento.modalidad} · {evento.lugar}
+                      {formatDate(new Date(evento.inicio))} · {evento.modalidad} · {evento.lugar}
                     </p>
 
                     <p
@@ -523,15 +474,10 @@ export default function EventosPage() {
                         variant={inscrito ? 'secondary' : 'primary'}
                         onClick={() => setEventoDetalle(evento)}
                       >
-                        {inscrito
-                          ? 'Ver detalle (Inscrito)'
-                          : 'Ver detalle e inscribirme'}
+                        {inscrito ? 'Ver detalle (Inscrito)' : 'Ver detalle e inscribirme'}
                       </Button>
 
-                      <Button
-                        variant="tertiary"
-                        onClick={() => descargarIcs(evento)}
-                      >
+                      <Button variant="tertiary" onClick={() => descargarIcs(evento)}>
                         Agregar a mi calendario
                       </Button>
                     </div>
@@ -544,94 +490,73 @@ export default function EventosPage() {
       )}
 
       {/* Mis inscripciones */}
-      {!loading &&
-        !error &&
-        tab === 'mis-inscripciones' && (
-          <div style={{ display: 'grid', gap: '1rem' }}>
-            {misInscripcionesActivas.length === 0 ? (
-              <Card>
-                <h3>Aún no tienes inscripciones activas</h3>
+      {!loading && !error && tab === 'mis-inscripciones' && (
+        <div style={{ display: 'grid', gap: '1rem' }}>
+          {misInscripcionesActivas.length === 0 ? (
+            <Card>
+              <h3>Aún no tienes inscripciones activas</h3>
 
-                <p>
-                  Explora las ferias y talleres disponibles para
-                  reservar tu cupo.
-                </p>
+              <p>Explora las ferias y talleres disponibles para reservar tu cupo.</p>
 
-                <Button onClick={() => setTab('explorar')}>
-                  Explorar eventos
-                </Button>
-              </Card>
-            ) : (
-              misInscripcionesActivas.map((inscripcion) => {
-                const evento = eventos.find(
-                  (item) => item.id === inscripcion.eventoId,
-                )
+              <Button onClick={() => setTab('explorar')}>Explorar eventos</Button>
+            </Card>
+          ) : (
+            misInscripcionesActivas.map((inscripcion) => {
+              const evento = eventos.find((item) => item.id === inscripcion.eventoId)
 
-                if (!evento) return null
+              if (!evento) return null
 
-                return (
-                  <Card key={inscripcion.id}>
+              return (
+                <Card key={inscripcion.id}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexWrap: 'wrap',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      gap: '1rem',
+                    }}
+                  >
+                    <div>
+                      <h3 style={{ margin: '0 0 0.25rem' }}>{evento.titulo}</h3>
+
+                      <p
+                        style={{
+                          margin: 0,
+                          fontSize: '0.875rem',
+                          color: 'var(--color-text-muted, #64748b)',
+                        }}
+                      >
+                        {formatDate(new Date(evento.inicio))} · {evento.modalidad} · {evento.lugar}
+                      </p>
+                    </div>
+
                     <div
                       style={{
                         display: 'flex',
+                        gap: '0.5rem',
                         flexWrap: 'wrap',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        gap: '1rem',
                       }}
                     >
-                      <div>
-                        <h3 style={{ margin: '0 0 0.25rem' }}>
-                          {evento.titulo}
-                        </h3>
+                      <Button variant="secondary" onClick={() => descargarIcs(evento)}>
+                        Agregar a mi calendario
+                      </Button>
 
-                        <p
-                          style={{
-                            margin: 0,
-                            fontSize: '0.875rem',
-                            color:
-                              'var(--color-text-muted, #64748b)',
-                          }}
-                        >
-                          {formatDate(new Date(evento.inicio))} ·{' '}
-                          {evento.modalidad} · {evento.lugar}
-                        </p>
-                      </div>
-
-                      <div
-                        style={{
-                          display: 'flex',
-                          gap: '0.5rem',
-                          flexWrap: 'wrap',
-                        }}
+                      <Button
+                        variant="danger"
+                        disabled={procesando}
+                        onClick={() => void cancelarInscripcion(inscripcion.id, evento.titulo)}
                       >
-                        <Button
-                          variant="secondary"
-                          onClick={() => descargarIcs(evento)}
-                        >
-                          Agregar a mi calendario
-                        </Button>
-
-                        <Button
-                          variant="danger"
-                          disabled={procesando}
-                          onClick={() =>
-                            void cancelarInscripcion(
-                              inscripcion.id,
-                              evento.titulo,
-                            )
-                          }
-                        >
-                          Cancelar inscripción
-                        </Button>
-                      </div>
+                        Cancelar inscripción
+                      </Button>
                     </div>
-                  </Card>
-                )
-              })
-            )}
-          </div>
-        )}
+                  </div>
+                </Card>
+              )
+            })
+          )}
+        </div>
+      )}
 
       {/* Modal de detalle */}
       <Modal
@@ -641,31 +566,25 @@ export default function EventosPage() {
       >
         {eventoDetalle && (
           <div style={{ display: 'grid', gap: '0.75rem' }}>
-            <p style={{ margin: 0 }}>
-              {eventoDetalle.descripcion}
+            <p style={{ margin: 0 }}>{eventoDetalle.descripcion}</p>
+
+            <p style={{ margin: 0, fontSize: '0.9rem' }}>
+              <strong>Organizador:</strong> {eventoDetalle.organizador}
             </p>
 
             <p style={{ margin: 0, fontSize: '0.9rem' }}>
-              <strong>Organizador:</strong>{' '}
-              {eventoDetalle.organizador}
+              <strong>Fecha:</strong> {formatDate(new Date(eventoDetalle.inicio))}
             </p>
 
             <p style={{ margin: 0, fontSize: '0.9rem' }}>
-              <strong>Fecha:</strong>{' '}
-              {formatDate(new Date(eventoDetalle.inicio))}
-            </p>
-
-            <p style={{ margin: 0, fontSize: '0.9rem' }}>
-              <strong>Lugar:</strong> {eventoDetalle.lugar} (
-              {eventoDetalle.modalidad})
+              <strong>Lugar:</strong> {eventoDetalle.lugar} ({eventoDetalle.modalidad})
             </p>
 
             <p style={{ margin: 0, fontSize: '0.9rem' }}>
               <strong>Cupos disponibles:</strong>{' '}
               {Math.max(
                 0,
-                eventoDetalle.cupos -
-                (cuposOcupadosPorEvento.get(eventoDetalle.id) ?? 0),
+                eventoDetalle.cupos - (cuposOcupadosPorEvento.get(eventoDetalle.id) ?? 0),
               )}{' '}
               de {eventoDetalle.cupos}
             </p>
@@ -679,10 +598,7 @@ export default function EventosPage() {
                 marginTop: '0.5rem',
               }}
             >
-              <Button
-                variant="secondary"
-                onClick={() => descargarIcs(eventoDetalle)}
-              >
+              <Button variant="secondary" onClick={() => descargarIcs(eventoDetalle)}>
                 Agregar a mi calendario (.ics)
               </Button>
 
@@ -690,16 +606,11 @@ export default function EventosPage() {
                 <Button
                   disabled={
                     procesando ||
-                    eventoDetalle.cupos -
-                    (cuposOcupadosPorEvento.get(eventoDetalle.id) ??
-                      0) <=
-                    0
+                    eventoDetalle.cupos - (cuposOcupadosPorEvento.get(eventoDetalle.id) ?? 0) <= 0
                   }
                   onClick={() => void inscribirse(eventoDetalle)}
                 >
-                  {procesando
-                    ? 'Confirmando...'
-                    : 'Confirmar inscripción'}
+                  {procesando ? 'Confirmando...' : 'Confirmar inscripción'}
                 </Button>
               )}
             </div>
