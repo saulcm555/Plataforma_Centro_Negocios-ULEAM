@@ -4,15 +4,7 @@ import { PATHS } from '@/app/paths'
 import { useSession } from '@/auth'
 import { empresasRepo, type Empresa } from '@/data'
 import { formatDate } from '@/lib/format'
-import {
-  Alert,
-  Badge,
-  Button,
-  Card,
-  LoadingState,
-  PageHeader,
-  TextField,
-} from '@/ui'
+import { Alert, Badge, Button, Card, LoadingState, PageHeader, TextField } from '@/ui'
 import { validar } from '@/validation'
 import { puedePublicar } from './puedePublicar'
 
@@ -91,22 +83,39 @@ export default function EstadoVerificacionPage() {
       setEmpresas(resultado)
     } catch (err) {
       setError(
-        err instanceof Error
-          ? err.message
-          : 'No se pudo cargar la información de la empresa.',
+        err instanceof Error ? err.message : 'No se pudo cargar la información de la empresa.',
       )
     } finally {
       setLoading(false)
     }
   }, [])
 
+  // Carga inicial: el estado se actualiza en .then/.catch (no de forma síncrona en el efecto),
+  // igual que useDatos. `cargarEmpresas` queda para "Reintentar" y para recargar tras una acción.
   useEffect(() => {
-    void cargarEmpresas()
-  }, [cargarEmpresas])
+    let vigente = true
+    empresasRepo
+      .list()
+      .then((resultado) => {
+        if (vigente) setEmpresas(resultado)
+      })
+      .catch((err: unknown) => {
+        if (vigente) {
+          setError(
+            err instanceof Error ? err.message : 'No se pudo cargar la información de la empresa.',
+          )
+        }
+      })
+      .finally(() => {
+        if (vigente) setLoading(false)
+      })
+    return () => {
+      vigente = false
+    }
+  }, [])
 
   // Buscar empresa del usuario actual
-  const empresa: Empresa | null =
-    empresas.find((e: Empresa) => e.usuarioId === user?.id) ?? null
+  const empresa: Empresa | null = empresas.find((e: Empresa) => e.usuarioId === user?.id) ?? null
 
   // Iniciar corrección
   const iniciarCorreccion = (emp: Empresa) => {
@@ -157,8 +166,7 @@ export default function EstadoVerificacionPage() {
       setMensaje({
         tone: 'success',
         title: 'Solicitud reenviada',
-        description:
-          'Tu empresa volvió a estado Pendiente para revisión.',
+        description: 'Tu empresa volvió a estado Pendiente para revisión.',
       })
 
       await cargarEmpresas()
@@ -166,10 +174,7 @@ export default function EstadoVerificacionPage() {
       setMensaje({
         tone: 'danger',
         title: 'Error al reenviar',
-        description:
-          err instanceof Error
-            ? err.message
-            : 'Intenta nuevamente.',
+        description: err instanceof Error ? err.message : 'Intenta nuevamente.',
       })
     } finally {
       setGuardando(false)
@@ -181,8 +186,7 @@ export default function EstadoVerificacionPage() {
       <PageHeader title="Estado de verificación" />
 
       <p style={{ color: 'var(--color-text-muted, #64748b)' }}>
-        Consulta si tu empresa está habilitada para publicar vacantes
-        en la plataforma ULEAM.
+        Consulta si tu empresa está habilitada para publicar vacantes en la plataforma ULEAM.
       </p>
 
       {mensaje && (
@@ -191,9 +195,7 @@ export default function EstadoVerificacionPage() {
         </Alert>
       )}
 
-      {loading && (
-        <LoadingState label="Cargando estado de verificación…" />
-      )}
+      {loading && <LoadingState label="Cargando estado de verificación…" />}
 
       {!loading && error && (
         <Alert tone="danger" title="Error al consultar la empresa">
@@ -209,13 +211,10 @@ export default function EstadoVerificacionPage() {
           <h3>Aún no has registrado una empresa</h3>
 
           <p>
-            Completa el registro de tu organización para solicitar
-            la verificación institucional.
+            Completa el registro de tu organización para solicitar la verificación institucional.
           </p>
 
-          <Button onClick={() => navigate(PATHS.registroEmpresa)}>
-            Registrar mi empresa
-          </Button>
+          <Button onClick={() => navigate(PATHS.registroEmpresa)}>Registrar mi empresa</Button>
         </Card>
       )}
 
@@ -232,9 +231,7 @@ export default function EstadoVerificacionPage() {
               }}
             >
               <div>
-                <h2 style={{ margin: '0 0 0.25rem' }}>
-                  {empresa.razonSocial}
-                </h2>
+                <h2 style={{ margin: '0 0 0.25rem' }}>{empresa.razonSocial}</h2>
 
                 <p
                   style={{
@@ -254,16 +251,10 @@ export default function EstadoVerificacionPage() {
             <div style={{ marginTop: '1.25rem' }}>
               {empresa.estado === 'Pendiente' && (
                 <Alert tone="warning" title="Verificación en curso">
-                  Tu solicitud fue enviada el{' '}
-                  {formatDate(new Date(empresa.fechaEnvio))}. El equipo
-                  del Centro de Negocios revisa los documentos en un
-                  plazo de <strong>máximo 48 horas laborables</strong>{' '}
-                  (fecha estimada:{' '}
-                  <strong>
-                    {calcularFechaEstimada48hLaborables(
-                      empresa.fechaEnvio,
-                    )}
-                  </strong>
+                  Tu solicitud fue enviada el {formatDate(new Date(empresa.fechaEnvio))}. El equipo
+                  del Centro de Negocios revisa los documentos en un plazo de{' '}
+                  <strong>máximo 48 horas laborables</strong> (fecha estimada:{' '}
+                  <strong>{calcularFechaEstimada48hLaborables(empresa.fechaEnvio)}</strong>
                   ).
                 </Alert>
               )}
@@ -272,16 +263,12 @@ export default function EstadoVerificacionPage() {
                 <Alert tone="danger" title="Solicitud rechazada">
                   <p style={{ margin: 0 }}>
                     <strong>Motivo:</strong>{' '}
-                    {empresa.motivoRechazo ||
-                      'Los documentos requieren corrección.'}
+                    {empresa.motivoRechazo || 'Los documentos requieren corrección.'}
                   </p>
 
                   {!editando && (
                     <div style={{ marginTop: '0.75rem' }}>
-                      <Button
-                        variant="secondary"
-                        onClick={() => iniciarCorreccion(empresa)}
-                      >
+                      <Button variant="secondary" onClick={() => iniciarCorreccion(empresa)}>
                         Corregir y reenviar
                       </Button>
                     </div>
@@ -291,8 +278,8 @@ export default function EstadoVerificacionPage() {
 
               {empresa.estado === 'Aprobada' && (
                 <Alert tone="success" title="Empresa verificada">
-                  Tu empresa cumple con los requisitos institucionales.
-                  Ya puedes publicar vacantes y gestionar postulantes.
+                  Tu empresa cumple con los requisitos institucionales. Ya puedes publicar vacantes
+                  y gestionar postulantes.
                 </Alert>
               )}
             </div>
@@ -320,8 +307,7 @@ export default function EstadoVerificacionPage() {
                     color: 'var(--color-text-muted, #64748b)',
                   }}
                 >
-                  El botón se habilitará automáticamente cuando tu
-                  empresa sea aprobada.
+                  El botón se habilitará automáticamente cuando tu empresa sea aprobada.
                 </span>
               )}
             </div>
@@ -329,9 +315,7 @@ export default function EstadoVerificacionPage() {
 
           {editando && empresa.estado === 'Rechazada' && (
             <Card>
-              <h3 style={{ marginTop: 0 }}>
-                Corregir datos y reenviar
-              </h3>
+              <h3 style={{ marginTop: 0 }}>Corregir datos y reenviar</h3>
 
               <form
                 onSubmit={reenviarSolicitud}
@@ -385,18 +369,12 @@ export default function EstadoVerificacionPage() {
                     justifyContent: 'flex-end',
                   }}
                 >
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    onClick={() => setEditando(false)}
-                  >
+                  <Button type="button" variant="secondary" onClick={() => setEditando(false)}>
                     Cancelar
                   </Button>
 
                   <Button type="submit" disabled={guardando}>
-                    {guardando
-                      ? 'Reenviando…'
-                      : 'Reenviar solicitud'}
+                    {guardando ? 'Reenviando…' : 'Reenviar solicitud'}
                   </Button>
                 </div>
               </form>

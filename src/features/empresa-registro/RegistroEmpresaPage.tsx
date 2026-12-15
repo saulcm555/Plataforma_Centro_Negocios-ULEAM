@@ -1,5 +1,4 @@
-
-import { useEffect, useState, type FormEvent, type ChangeEvent } from 'react'
+import { useEffect, useMemo, useState, type FormEvent, type ChangeEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { PATHS } from '@/app/paths'
 import { registrarUsuario, useSession } from '@/auth'
@@ -9,22 +8,10 @@ import {
   registrarConsentimiento,
   type DocumentoEmpresa,
 } from '@/data'
-import {
-  Alert,
-  Button,
-  Card,
-  PageHeader,
-  Select,
-  Stepper,
-  TextField,
-} from '@/ui'
+import { Alert, Button, Card, PageHeader, Select, Stepper, TextField } from '@/ui'
 import { validar, type ArchivoLike } from '@/validation'
 
-const PASOS: string[] = [
-  'Datos de la empresa',
-  'Documentos habilitantes',
-  'Revisión y envío',
-]
+const PASOS: string[] = ['Datos de la empresa', 'Documentos habilitantes', 'Revisión y envío']
 
 const SECTORES = [
   { value: 'Tecnología y Software', label: 'Tecnología y Software' },
@@ -83,31 +70,20 @@ export default function RegistroEmpresaPage() {
   const [docNombramiento, setDocNombramiento] = useState<File | null>(null)
   const [docLogo, setDocLogo] = useState<File | null>(null)
 
-  const [logoPreview, setLogoPreview] = useState<string | null>(null)
-
   const [aceptaConsentimiento, setAceptaConsentimiento] = useState(false)
   const [enviando, setEnviando] = useState(false)
   const [errorGeneral, setErrorGeneral] = useState<string | null>(null)
   const [exito, setExito] = useState<string | null>(null)
 
-  // Vista previa del logotipo
+  // Vista previa del logotipo: la URL se deriva del archivo y se libera al cambiarlo.
+  const logoPreview = useMemo(() => (docLogo ? URL.createObjectURL(docLogo) : null), [docLogo])
   useEffect(() => {
-    if (!docLogo) {
-      setLogoPreview(null)
-      return
-    }
-
-    const url = URL.createObjectURL(docLogo)
-    setLogoPreview(url)
-
-    return () => URL.revokeObjectURL(url)
-  }, [docLogo])
+    if (!logoPreview) return
+    return () => URL.revokeObjectURL(logoPreview)
+  }, [logoPreview])
 
   // Actualizar campos del formulario
-  const actualizarCampo = <K extends keyof FormDatos>(
-    campo: K,
-    valor: FormDatos[K],
-  ) => {
+  const actualizarCampo = <K extends keyof FormDatos>(campo: K, valor: FormDatos[K]) => {
     setDatos((prev) => ({ ...prev, [campo]: valor }))
     setErrores((prev) => ({ ...prev, [campo]: null }))
   }
@@ -116,18 +92,12 @@ export default function RegistroEmpresaPage() {
   const validarPaso1 = async (): Promise<boolean> => {
     const nuevos: Record<string, string | null> = {
       razonSocial: validar.requerido(datos.razonSocial, 'La razón social'),
-      nombreComercial: validar.requerido(
-        datos.nombreComercial,
-        'El nombre comercial',
-      ),
+      nombreComercial: validar.requerido(datos.nombreComercial, 'El nombre comercial'),
       ruc: validar.ruc(datos.ruc),
       sector: validar.requerido(datos.sector, 'El sector'),
       sitioWeb: validar.url(datos.sitioWeb),
       ciudad: validar.requerido(datos.ciudad, 'La ciudad'),
-      contactoNombre: validar.requerido(
-        datos.contactoNombre,
-        'El nombre del contacto',
-      ),
+      contactoNombre: validar.requerido(datos.contactoNombre, 'El nombre del contacto'),
       contactoCorreo: validar.correo(datos.contactoCorreo),
       contactoCelular: validar.celular(datos.contactoCelular),
     }
@@ -165,10 +135,10 @@ export default function RegistroEmpresaPage() {
     const toArchivoLike = (archivo: File | null): ArchivoLike | null =>
       archivo
         ? {
-          name: archivo.name,
-          size: archivo.size,
-          type: archivo.type,
-        }
+            name: archivo.name,
+            size: archivo.size,
+            type: archivo.type,
+          }
         : null
 
     const nuevos: Record<string, string | null> = {
@@ -300,11 +270,7 @@ export default function RegistroEmpresaPage() {
       })
 
       // Registrar consentimiento
-      await registrarConsentimiento(
-        usuarioId,
-        'registroEmpresa',
-        empresa.id,
-      )
+      await registrarConsentimiento(usuarioId, 'registroEmpresa', empresa.id)
 
       setExito(
         'Solicitud enviada correctamente. Tu empresa quedó en revisión (máximo 48 horas laborables).',
@@ -318,9 +284,7 @@ export default function RegistroEmpresaPage() {
       }
     } catch (err) {
       setErrorGeneral(
-        err instanceof Error
-          ? err.message
-          : 'No se pudo completar el registro de la empresa.',
+        err instanceof Error ? err.message : 'No se pudo completar el registro de la empresa.',
       )
     } finally {
       setEnviando(false)
@@ -338,8 +302,7 @@ export default function RegistroEmpresaPage() {
       <PageHeader title="Registro de empresa" />
 
       <p style={{ color: 'var(--color-text-muted, #64748b)' }}>
-        Registra tu organización para publicar vacantes y participar en ferias
-        laborales ULEAM.
+        Registra tu organización para publicar vacantes y participar en ferias laborales ULEAM.
       </p>
 
       <div style={{ marginBottom: '1.5rem' }}>
@@ -371,9 +334,7 @@ export default function RegistroEmpresaPage() {
                 label="Razón social"
                 required
                 value={datos.razonSocial}
-                onChange={(e) =>
-                  actualizarCampo('razonSocial', e.target.value)
-                }
+                onChange={(e) => actualizarCampo('razonSocial', e.target.value)}
                 error={errores.razonSocial ?? undefined}
                 placeholder="Ej. TechManabí S.A."
               />
@@ -389,9 +350,7 @@ export default function RegistroEmpresaPage() {
                   label="Nombre comercial"
                   required
                   value={datos.nombreComercial}
-                  onChange={(e) =>
-                    actualizarCampo('nombreComercial', e.target.value)
-                  }
+                  onChange={(e) => actualizarCampo('nombreComercial', e.target.value)}
                   error={errores.nombreComercial ?? undefined}
                   placeholder="Ej. TechManabí"
                 />
@@ -401,9 +360,7 @@ export default function RegistroEmpresaPage() {
                     label="RUC"
                     required
                     value={datos.ruc}
-                    onChange={(e) =>
-                      actualizarCampo('ruc', e.target.value)
-                    }
+                    onChange={(e) => actualizarCampo('ruc', e.target.value)}
                     error={errores.ruc ?? undefined}
                     placeholder="1390012345001"
                   />
@@ -423,9 +380,7 @@ export default function RegistroEmpresaPage() {
                   required
                   options={SECTORES}
                   value={datos.sector}
-                  onChange={(e) =>
-                    actualizarCampo('sector', e.target.value)
-                  }
+                  onChange={(e) => actualizarCampo('sector', e.target.value)}
                   error={errores.sector ?? undefined}
                 />
 
@@ -433,9 +388,7 @@ export default function RegistroEmpresaPage() {
                   label="Ciudad"
                   required
                   value={datos.ciudad}
-                  onChange={(e) =>
-                    actualizarCampo('ciudad', e.target.value)
-                  }
+                  onChange={(e) => actualizarCampo('ciudad', e.target.value)}
                   error={errores.ciudad ?? undefined}
                 />
               </div>
@@ -445,9 +398,7 @@ export default function RegistroEmpresaPage() {
                   label="Sitio web oficial"
                   required
                   value={datos.sitioWeb}
-                  onChange={(e) =>
-                    actualizarCampo('sitioWeb', e.target.value)
-                  }
+                  onChange={(e) => actualizarCampo('sitioWeb', e.target.value)}
                   error={errores.sitioWeb ?? undefined}
                   placeholder="https://www.miempresa.ec"
                 />
@@ -458,9 +409,7 @@ export default function RegistroEmpresaPage() {
                 label="Nombre de la persona de contacto"
                 required
                 value={datos.contactoNombre}
-                onChange={(e) =>
-                  actualizarCampo('contactoNombre', e.target.value)
-                }
+                onChange={(e) => actualizarCampo('contactoNombre', e.target.value)}
                 error={errores.contactoNombre ?? undefined}
               />
 
@@ -476,9 +425,7 @@ export default function RegistroEmpresaPage() {
                   type="email"
                   required
                   value={datos.contactoCorreo}
-                  onChange={(e) =>
-                    actualizarCampo('contactoCorreo', e.target.value)
-                  }
+                  onChange={(e) => actualizarCampo('contactoCorreo', e.target.value)}
                   error={errores.contactoCorreo ?? undefined}
                   placeholder="talento@empresa.ec"
                 />
@@ -487,9 +434,7 @@ export default function RegistroEmpresaPage() {
                   label="Celular de contacto"
                   required
                   value={datos.contactoCelular}
-                  onChange={(e) =>
-                    actualizarCampo('contactoCelular', e.target.value)
-                  }
+                  onChange={(e) => actualizarCampo('contactoCelular', e.target.value)}
                   error={errores.contactoCelular ?? undefined}
                   placeholder="0991234567"
                 />
@@ -509,15 +454,10 @@ export default function RegistroEmpresaPage() {
                       type="password"
                       required
                       value={datos.contrasena}
-                      onChange={(e) =>
-                        actualizarCampo('contrasena', e.target.value)
-                      }
+                      onChange={(e) => actualizarCampo('contrasena', e.target.value)}
                       error={errores.contrasena ?? undefined}
                     />
-                    <small>
-                      Mín. 10 caracteres, mayúscula, minúscula, número y
-                      símbolo.
-                    </small>
+                    <small>Mín. 10 caracteres, mayúscula, minúscula, número y símbolo.</small>
                   </div>
 
                   <TextField
@@ -525,9 +465,7 @@ export default function RegistroEmpresaPage() {
                     type="password"
                     required
                     value={datos.confirmarContrasena}
-                    onChange={(e) =>
-                      actualizarCampo('confirmarContrasena', e.target.value)
-                    }
+                    onChange={(e) => actualizarCampo('confirmarContrasena', e.target.value)}
                     error={errores.confirmarContrasena ?? undefined}
                   />
                 </div>
@@ -553,20 +491,14 @@ export default function RegistroEmpresaPage() {
           {paso === 1 && (
             <div style={{ display: 'grid', gap: '1.25rem' }}>
               <div>
-                <label htmlFor="docRuc">
-                  Certificado de RUC (PDF, máx. 5 MB)
-                </label>
+                <label htmlFor="docRuc">Certificado de RUC (PDF, máx. 5 MB)</label>
                 <input
                   id="docRuc"
                   type="file"
                   accept=".pdf,application/pdf"
-                  onChange={(e) =>
-                    seleccionarArchivo(e, setDocRuc, 'docRuc')
-                  }
+                  onChange={(e) => seleccionarArchivo(e, setDocRuc, 'docRuc')}
                 />
-                {errores.docRuc && (
-                  <p style={{ color: 'red' }}>{errores.docRuc}</p>
-                )}
+                {errores.docRuc && <p style={{ color: 'red' }}>{errores.docRuc}</p>}
                 {docRuc && <small>{docRuc.name}</small>}
               </div>
 
@@ -578,39 +510,23 @@ export default function RegistroEmpresaPage() {
                   id="docNombramiento"
                   type="file"
                   accept=".pdf,application/pdf"
-                  onChange={(e) =>
-                    seleccionarArchivo(
-                      e,
-                      setDocNombramiento,
-                      'docNombramiento',
-                    )
-                  }
+                  onChange={(e) => seleccionarArchivo(e, setDocNombramiento, 'docNombramiento')}
                 />
                 {errores.docNombramiento && (
-                  <p style={{ color: 'red' }}>
-                    {errores.docNombramiento}
-                  </p>
+                  <p style={{ color: 'red' }}>{errores.docNombramiento}</p>
                 )}
-                {docNombramiento && (
-                  <small>{docNombramiento.name}</small>
-                )}
+                {docNombramiento && <small>{docNombramiento.name}</small>}
               </div>
 
               <div>
-                <label htmlFor="docLogo">
-                  Logotipo de la empresa (JPG o PNG, máx. 2 MB)
-                </label>
+                <label htmlFor="docLogo">Logotipo de la empresa (JPG o PNG, máx. 2 MB)</label>
                 <input
                   id="docLogo"
                   type="file"
                   accept="image/jpeg,image/png,.jpg,.jpeg,.png"
-                  onChange={(e) =>
-                    seleccionarArchivo(e, setDocLogo, 'docLogo')
-                  }
+                  onChange={(e) => seleccionarArchivo(e, setDocLogo, 'docLogo')}
                 />
-                {errores.docLogo && (
-                  <p style={{ color: 'red' }}>{errores.docLogo}</p>
-                )}
+                {errores.docLogo && <p style={{ color: 'red' }}>{errores.docLogo}</p>}
               </div>
 
               {logoPreview && (
@@ -647,11 +563,7 @@ export default function RegistroEmpresaPage() {
                   marginTop: '0.5rem',
                 }}
               >
-                <Button
-                  type="button"
-                  variant="secondary"
-                  onClick={() => setPaso(0)}
-                >
+                <Button type="button" variant="secondary" onClick={() => setPaso(0)}>
                   Anterior
                 </Button>
 
@@ -667,13 +579,13 @@ export default function RegistroEmpresaPage() {
             <div style={{ display: 'grid', gap: '1rem' }}>
               <Alert tone="info" title="Resumen de solicitud">
                 <p style={{ margin: 0 }}>
-                  <strong>{datos.razonSocial}</strong> (RUC: {datos.ruc}) ·{' '}
-                  {datos.sector} · {datos.ciudad}
+                  <strong>{datos.razonSocial}</strong> (RUC: {datos.ruc}) · {datos.sector} ·{' '}
+                  {datos.ciudad}
                 </p>
 
                 <p style={{ margin: '0.25rem 0 0' }}>
-                  Contacto: {datos.contactoNombre} ({datos.contactoCorreo} /{' '}
-                  {datos.contactoCelular})
+                  Contacto: {datos.contactoNombre} ({datos.contactoCorreo} / {datos.contactoCelular}
+                  )
                 </p>
               </Alert>
 
@@ -713,16 +625,10 @@ export default function RegistroEmpresaPage() {
                       }))
                     }}
                   />
-
-                  Acepto la declaración de veracidad y el tratamiento de
-                  datos de la empresa.
+                  Acepto la declaración de veracidad y el tratamiento de datos de la empresa.
                 </label>
 
-                {errores.consentimiento && (
-                  <p style={{ color: 'red' }}>
-                    {errores.consentimiento}
-                  </p>
-                )}
+                {errores.consentimiento && <p style={{ color: 'red' }}>{errores.consentimiento}</p>}
               </div>
 
               <div
@@ -732,18 +638,12 @@ export default function RegistroEmpresaPage() {
                   marginTop: '0.5rem',
                 }}
               >
-                <Button
-                  type="button"
-                  variant="secondary"
-                  onClick={() => setPaso(1)}
-                >
+                <Button type="button" variant="secondary" onClick={() => setPaso(1)}>
                   Anterior
                 </Button>
 
                 <Button type="submit" disabled={enviando}>
-                  {enviando
-                    ? 'Enviando solicitud…'
-                    : 'Enviar solicitud de verificación'}
+                  {enviando ? 'Enviando solicitud…' : 'Enviar solicitud de verificación'}
                 </Button>
               </div>
             </div>
