@@ -25,7 +25,6 @@ import type {
   Postulacion,
   Usuario,
   Vacante,
-  VacanteGuardada,
 } from './types'
 
 /**
@@ -41,7 +40,6 @@ export const SEMILLAS = {
   candidatos: semilla<Candidato>(candidatosSeed),
   empresas: semilla<Empresa>(empresasSeed),
   vacantes: semilla<Vacante>(vacantesSeed),
-  vacantesGuardadas: semilla<VacanteGuardada>([]),
   postulaciones: semilla<Postulacion>(postulacionesSeed),
   eventos: semilla<Evento>(eventosSeed),
   inscripciones: semilla<Inscripcion>(inscripcionesSeed),
@@ -52,11 +50,6 @@ export const usuariosRepo = createRepository<Usuario>('usuarios', SEMILLAS.usuar
 export const candidatosRepo = createRepository<Candidato>('candidatos', SEMILLAS.candidatos, 'cand')
 export const empresasRepo = createRepository<Empresa>('empresas', SEMILLAS.empresas, 'emp')
 export const vacantesRepo = createRepository<Vacante>('vacantes', SEMILLAS.vacantes, 'vac')
-export const vacantesGuardadasRepo = createRepository(
-  'vacantesGuardadas',
-  SEMILLAS.vacantesGuardadas,
-  'guardada',
-)
 export const postulacionesRepo = createRepository<Postulacion>(
   'postulaciones',
   SEMILLAS.postulaciones,
@@ -73,6 +66,15 @@ export const consentimientosRepo = createRepository<Consentimiento>(
   SEMILLAS.consentimientos,
   'con',
 )
+
+export function cambiarVacanteGuardada(candidatoId: string, vacanteId: string, guardar: boolean) {
+  return candidatosRepo.update(candidatoId, (candidato) => {
+    const ids = new Set(candidato.vacantesGuardadas)
+    if (guardar) ids.add(vacanteId)
+    else ids.delete(vacanteId)
+    return { vacantesGuardadas: [...ids] }
+  })
+}
 
 /** Prefijo de las claves de autenticación simulada (intentos fallidos, verificación pendiente…). */
 const AUTH_KEY_PREFIX = 'uleam.auth.'

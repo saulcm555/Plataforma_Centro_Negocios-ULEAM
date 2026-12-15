@@ -17,7 +17,7 @@ import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { PATHS } from '@/app/paths'
 import { useSession } from '@/auth'
-import { candidatosRepo, ESTADO_POSTULACION_LABELS, useDatos } from '@/data'
+import { cambiarVacanteGuardada, ESTADO_POSTULACION_LABELS, useDatos, type Candidato } from '@/data'
 import { fechaCorta, TONO_POSTULACION, tonoAfinidad } from '@/features/vacantes-empresa/ats'
 import { Encabezado } from '@/features/vacantes-empresa/Encabezado'
 import { mostrarSalario } from '@/features/vacantes-empresa/vacantesEmpresa'
@@ -70,10 +70,11 @@ function Indicador({ icon: Icon, titulo, valor, detalle, children }: IndicadorPr
 interface TarjetaVacanteProps {
   item: VacanteInicio
   guardada: boolean
+  guardando: boolean
   onGuardar: () => void
 }
 
-function TarjetaVacante({ item, guardada, onGuardar }: TarjetaVacanteProps) {
+function TarjetaVacante({ item, guardada, guardando, onGuardar }: TarjetaVacanteProps) {
   const { vacante, empresa, estadoEmpresa, afinidad } = item
   return (
     <li className={styles.recomendada}>
@@ -98,6 +99,7 @@ function TarjetaVacante({ item, guardada, onGuardar }: TarjetaVacanteProps) {
           className={`${styles.accion} ${styles.corazon}`}
           aria-pressed={guardada}
           aria-label={`Guardar ${vacante.titulo}`}
+          disabled={guardando}
           onClick={onGuardar}
         >
           <Heart size={20} aria-hidden="true" />
@@ -131,13 +133,18 @@ function TarjetaVacante({ item, guardada, onGuardar }: TarjetaVacanteProps) {
 export default function InicioCandidatoPage() {
   const { user } = useSession()
   const { showToast } = useToast()
-  /** Cambios de esta visita; `null` mientras valen los del perfil guardado. */
-  const [cambios, setCambios] = useState<string[] | null>(null)
+  const [guardando, setGuardando] = useState(false)
+  const [guardadoEnCurso, setGuardadoEnCurso] = useState<{
+    perfil: Candidato
+    vacantes: string[]
+  } | null>(null)
   const [verGuardadas, setVerGuardadas] = useState(false)
   const usuarioId = user?.id ?? ''
-  const { estado, datos, error, recargar } = useDatos(() => cargarInicio(usuarioId), [usuarioId])
+  const { estado, datos, error, recargar } = useDatos(() => cargarInicio(usuarioId), [usuarioId], {
+    escuchar: ['candidatos'],
+  })
 
-  if (estado !== 'listo' || !datos) {
+  if (estado === 'error' || !datos) {
     return (
       <>
         <Encabezado migas={MIGAS} title="Inicio" />
@@ -167,24 +174,29 @@ export default function InicioCandidatoPage() {
   } = datos
   const { porcentaje, pasos } = progresoPerfil(candidato)
   const completo = porcentaje === 100
-  const idsGuardadas = cambios ?? candidato.vacantesGuardadas ?? []
+  const idsGuardadas =
+    guardadoEnCurso?.perfil === candidato
+      ? guardadoEnCurso.vacantes
+      : (candidato.vacantesGuardadas ?? [])
   const guardadas = vigentes.filter((v) => idsGuardadas.includes(v.vacante.id))
   const porCerrar = guardadas.filter((v) => v.vacante.fechaCierre <= enUnaSemana).length
 
   async function alternarGuardada(id: string) {
-    const siguientes = idsGuardadas.includes(id)
-      ? idsGuardadas.filter((x) => x !== id)
-      : [...idsGuardadas, id]
-    setCambios(siguientes)
+    const guardar = !idsGuardadas.includes(id)
+    const vacantes = guardar ? [...idsGuardadas, id] : idsGuardadas.filter((item) => item !== id)
+    setGuardando(true)
+    setGuardadoEnCurso({ perfil: candidato, vacantes })
     try {
-      await candidatosRepo.update(candidato.id, { vacantesGuardadas: siguientes })
+      await cambiarVacanteGuardada(candidato.id, id, guardar)
     } catch {
-      setCambios(idsGuardadas)
+      setGuardadoEnCurso(null)
       showToast({
         tone: 'danger',
         title: 'No pudimos guardar el cambio',
         message: 'Inténtalo de nuevo.',
       })
+    } finally {
+      setGuardando(false)
     }
   }
 
@@ -385,6 +397,7 @@ export default function InicioCandidatoPage() {
                       key={item.vacante.id}
                       item={item}
                       guardada={idsGuardadas.includes(item.vacante.id)}
+                      guardando={guardando}
                       onGuardar={() => alternarGuardada(item.vacante.id)}
                     />
                   ))}
@@ -443,6 +456,7 @@ export default function InicioCandidatoPage() {
                 key={item.vacante.id}
                 item={item}
                 guardada
+                guardando={guardando}
                 onGuardar={() => alternarGuardada(item.vacante.id)}
               />
             ))}

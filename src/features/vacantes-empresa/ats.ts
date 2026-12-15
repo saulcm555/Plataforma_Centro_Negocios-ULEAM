@@ -136,7 +136,7 @@ export async function cargarPostulantes(
       if (!vacante || !candidato) return []
       const nombre = `${candidato.nombres} ${candidato.apellidos}`
       const correo = usuarios.find((u) => u.id === candidato.usuarioId)?.correo ?? ''
-      const afinidad = calcularAfinidad(candidato, vacante)
+      const afinidad = calcularAfinidad(postulacion.hojaDeVida?.perfil ?? candidato, vacante)
       return [{ postulacion, vacante, candidato, nombre, correo, afinidad }]
     })
     .toSorted((a, b) =>

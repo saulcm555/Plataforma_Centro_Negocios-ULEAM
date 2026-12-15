@@ -195,7 +195,8 @@ export default function MisPostulacionesPage() {
   const activas = datos?.postulaciones.filter(({ postulacion }) => puedeRetirar(postulacion)) ?? []
   const finalizadas =
     datos?.postulaciones.filter(({ postulacion }) => !puedeRetirar(postulacion)) ?? []
-  const guardadas = datos?.resultados.filter(({ vacante }) => datos.guardadas.has(vacante.id)) ?? []
+  const idsGuardadas = new Set(datos?.candidato?.vacantesGuardadas)
+  const guardadas = datos?.resultados.filter(({ vacante }) => idsGuardadas.has(vacante.id)) ?? []
   const enviada = datos?.postulaciones.find(
     ({ postulacion }) => postulacion.id === enviadaId && puedeRetirar(postulacion),
   )
@@ -299,7 +300,6 @@ export default function MisPostulacionesPage() {
                         vacante={vacante}
                         empresa={empresa}
                         candidato={datos.candidato}
-                        guardada={datos.guardadas.get(vacante.id)}
                       />
                     ))}
                   </div>

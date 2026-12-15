@@ -11,14 +11,7 @@ import { useId, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router'
 import { PATHS } from '@/app/paths'
 import { useSession } from '@/auth'
-import {
-  candidatosRepo,
-  empresasRepo,
-  postulacionesRepo,
-  useDatos,
-  vacantesGuardadasRepo,
-  vacantesRepo,
-} from '@/data'
+import { candidatosRepo, empresasRepo, postulacionesRepo, useDatos, vacantesRepo } from '@/data'
 import { evaluarAfinidad } from '@/data/afinidad'
 import { Encabezado } from '@/features/vacantes-empresa/Encabezado'
 import {
@@ -56,18 +49,13 @@ async function cargarDetalle(id: string, usuarioId: string) {
   ) {
     return null
   }
-  const [empresa, guardada, postulacion] = await Promise.all([
+  const [empresa, postulacion] = await Promise.all([
     empresasRepo.get(vacante.empresaId),
-    candidato
-      ? vacantesGuardadasRepo.find(
-          (item) => item.candidatoId === candidato.id && item.vacanteId === id,
-        )
-      : null,
     candidato
       ? postulacionesRepo.find((item) => item.candidatoId === candidato.id && item.vacanteId === id)
       : null,
   ])
-  return empresa ? { vacante, candidato, empresa, guardada, postulacion } : null
+  return empresa ? { vacante, candidato, empresa, postulacion } : null
 }
 
 function Afinidad({ afinidad }: { afinidad: ReturnType<typeof evaluarAfinidad> }) {
@@ -180,7 +168,7 @@ export default function DetalleVacantePage() {
       />
     )
 
-  const { vacante, candidato, empresa, guardada, postulacion } = datos
+  const { vacante, candidato, empresa, postulacion } = datos
   const disponible = vacanteDisponible(vacante)
   const afinidad = evaluarAfinidad(candidato?.competencias ?? [], vacante.competenciasRequeridas)
   return (
@@ -241,7 +229,7 @@ export default function DetalleVacantePage() {
               candidatoId={candidato.id}
               vacanteId={vacante.id}
               titulo={vacante.titulo}
-              guardada={guardada ?? undefined}
+              guardada={candidato.vacantesGuardadas?.includes(vacante.id) ?? false}
               conTexto
             />
             {postulacion ? (

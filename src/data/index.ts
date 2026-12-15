@@ -5,6 +5,7 @@
 export * from './types'
 export {
   candidatosRepo,
+  cambiarVacanteGuardada,
   consentimientosRepo,
   empresasRepo,
   eventosRepo,
@@ -14,7 +15,6 @@ export {
   SEMILLAS,
   usuariosRepo,
   vacantesRepo,
-  vacantesGuardadasRepo,
 } from './repositories'
 export {
   configurarSimulacion,

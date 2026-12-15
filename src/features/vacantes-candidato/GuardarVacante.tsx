@@ -1,6 +1,6 @@
 import { Heart } from 'lucide-react'
 import { useState } from 'react'
-import { RepositoryError, vacantesGuardadasRepo, type VacanteGuardada } from '@/data'
+import { cambiarVacanteGuardada, RepositoryError } from '@/data'
 import { Button, useToast } from '@/ui'
 import styles from './vacantesCandidato.module.css'
 
@@ -8,7 +8,7 @@ interface Props {
   candidatoId: string
   vacanteId: string
   titulo: string
-  guardada: VacanteGuardada | undefined
+  guardada: boolean
   conTexto?: boolean
 }
 
@@ -20,15 +20,7 @@ export function GuardarVacante({ candidatoId, vacanteId, titulo, guardada, conTe
   async function alternar() {
     setOcupado(true)
     try {
-      if (guardada) {
-        await vacantesGuardadasRepo.remove(guardada.id)
-      } else {
-        await vacantesGuardadasRepo.create({
-          id: `guardada-${candidatoId}-${vacanteId}`,
-          candidatoId,
-          vacanteId,
-        })
-      }
+      await cambiarVacanteGuardada(candidatoId, vacanteId, !guardada)
     } catch (error) {
       showToast({
         tone: 'danger',
@@ -45,7 +37,7 @@ export function GuardarVacante({ candidatoId, vacanteId, titulo, guardada, conTe
       variant={conTexto ? 'secondary' : 'tertiary'}
       size={conTexto ? 'md' : 'sm'}
       aria-label={`${texto} ${titulo}`}
-      aria-pressed={Boolean(guardada)}
+      aria-pressed={guardada}
       loading={ocupado}
       onClick={() => void alternar()}
       icon={<Heart size={18} fill={guardada ? 'currentColor' : 'none'} />}

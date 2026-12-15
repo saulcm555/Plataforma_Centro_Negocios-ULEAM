@@ -1,7 +1,7 @@
 import { BadgeCheck, Briefcase, CalendarDays, MapPin, Wallet } from 'lucide-react'
 import { Link } from 'react-router'
 import { PATHS } from '@/app/paths'
-import type { Candidato, VacanteGuardada } from '@/data'
+import type { Candidato } from '@/data'
 import { evaluarAfinidad } from '@/data/afinidad'
 import { tonoAfinidad } from '@/features/vacantes-empresa/ats'
 import { mostrarFecha, mostrarSalario } from '@/features/vacantes-empresa/vacantesEmpresa'
@@ -12,11 +12,10 @@ import styles from './vacantesCandidato.module.css'
 
 interface Props extends ResultadoVacante {
   candidato: Candidato | null
-  guardada: VacanteGuardada | undefined
   busqueda?: string
 }
 
-export function TarjetaVacante({ vacante, empresa, candidato, guardada, busqueda }: Props) {
+export function TarjetaVacante({ vacante, empresa, candidato, busqueda }: Props) {
   const afinidad = candidato
     ? evaluarAfinidad(candidato.competencias, vacante.competenciasRequeridas).porcentaje
     : null
@@ -43,7 +42,7 @@ export function TarjetaVacante({ vacante, empresa, candidato, guardada, busqueda
             candidatoId={candidato.id}
             vacanteId={vacante.id}
             titulo={vacante.titulo}
-            guardada={guardada}
+            guardada={candidato.vacantesGuardadas?.includes(vacante.id) ?? false}
           />
         )}
       </div>

@@ -217,7 +217,6 @@ export default function BuscarVacantesPage() {
                       vacante={vacante}
                       empresa={empresa}
                       candidato={datos.candidato}
-                      guardada={datos.guardadas.get(vacante.id)}
                       busqueda={params.toString()}
                     />
                   ))}

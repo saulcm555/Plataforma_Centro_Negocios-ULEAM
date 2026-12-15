@@ -1,14 +1,8 @@
-import {
-  candidatosRepo,
-  empresasRepo,
-  vacantesRepo,
-  vacantesGuardadasRepo,
-  type Vacante,
-} from '@/data'
+import { candidatosRepo, empresasRepo, vacantesRepo, type Vacante } from '@/data'
 import { normalizarTexto } from '@/data/afinidad'
 import { parseMonto } from '@/validation'
 
-export const REPOS_CATALOGO = ['vacantes', 'empresas', 'candidatos', 'vacantesGuardadas']
+export const REPOS_CATALOGO = ['vacantes', 'empresas', 'candidatos']
 
 export function hoyLocal(fecha = new Date()): string {
   const partes = [fecha.getFullYear(), fecha.getMonth() + 1, fecha.getDate()]
@@ -30,13 +24,9 @@ export async function cargarCatalogo(usuarioId: string) {
     empresasRepo.list(),
     candidatosRepo.find((perfil) => perfil.usuarioId === usuarioId),
   ])
-  const guardadas = candidato
-    ? await vacantesGuardadasRepo.list((guardada) => guardada.candidatoId === candidato.id)
-    : []
   const porEmpresa = new Map(empresas.map((empresa) => [empresa.id, empresa]))
   return {
     candidato,
-    guardadas: new Map(guardadas.map((guardada) => [guardada.vacanteId, guardada])),
     resultados: vacantes.flatMap((vacante) => {
       const empresa = porEmpresa.get(vacante.empresaId)
       return empresa ? [{ vacante, empresa }] : []

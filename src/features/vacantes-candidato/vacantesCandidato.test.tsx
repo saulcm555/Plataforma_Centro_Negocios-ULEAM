@@ -134,6 +134,20 @@ describe('F4 del candidato', () => {
     ).toHaveLength(1)
   })
 
+  it('muestra en C7 las vacantes guardadas en el perfil de C1 y permite quitarlas', async () => {
+    await candidatosRepo.update(candidato.id, { vacantesGuardadas: ['vac-001'] })
+    const user = userEvent.setup()
+    abrir(PATHS.candidato.postulaciones)
+    await user.click(await screen.findByRole('tab', { name: /Guardadas/ }))
+    await user.click(
+      screen.getByRole('button', { name: 'Quitar de guardadas Desarrollador/a Frontend Junior' }),
+    )
+    expect(
+      await screen.findByRole('heading', { name: 'Aún no tienes vacantes guardadas' }),
+    ).toBeVisible()
+    expect((await candidatosRepo.get(candidato.id))?.vacantesGuardadas).toEqual([])
+  })
+
   it('explica coincidencias completas y parciales usando solo competencias', () => {
     const afinidad = evaluarAfinidad(
       [
