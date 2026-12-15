@@ -160,7 +160,8 @@ describe('reglas del ATS', () => {
   })
 })
 
-describe('B3 · Publicar vacante', () => {
+// Recorre formularios de varios pasos: en un CI lento puede pasar de los 5 s por defecto.
+describe('B3 · Publicar vacante', { timeout: 15_000 }, () => {
   it.each(['usr-emp-04', 'usr-emp-06'])('bloquea a una empresa no aprobada (%s)', async (id) => {
     abrir('/empresa/vacantes/nueva', id)
     expect(await screen.findByText('Todavía no puedes publicar vacantes')).toBeInTheDocument()
@@ -242,6 +243,8 @@ describe('B3 · Publicar vacante', () => {
     await userEvent.type(screen.getByLabelText(/Ubicación/), 'Manta, Manabí')
     await pulsar('Guardar borrador')
 
+    // El título también está en la vista previa de B3: se espera a Mis vacantes antes de buscarlo.
+    await screen.findByRole('heading', { name: 'Mis vacantes' })
     const fila = (await screen.findByText('Vacante a medias')).closest('tr') as HTMLElement
     expect(within(fila).getByText('Borrador')).toBeInTheDocument()
   })
