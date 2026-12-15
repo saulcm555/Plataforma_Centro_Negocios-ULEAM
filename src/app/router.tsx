@@ -128,7 +128,7 @@ export const routes: RouteObject[] = [
           () => import('@/features/vacantes-candidato/BuscarVacantesPage'),
         ),
         page(
-          PATHS.candidato.vacante(':id'),
+          `${PATHS.candidato.vacantes}/:id`,
           'Detalle de vacante',
           () => import('@/features/vacantes-candidato/DetalleVacantePage'),
         ),
