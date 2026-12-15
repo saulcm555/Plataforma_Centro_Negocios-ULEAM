@@ -136,7 +136,7 @@ const form = useForm({
 | F1 Verificación y acceso | A4 Verificar correo, A5 Iniciar sesión | `/verificar-correo`, `/ingresar` | Anexo A.2 · Usuarios, roles y permisos | 2 |
 | F2 Empresa y verificación | B1, B2, D2 | `/registro/empresa`, `/empresa`, `/admin/empresas` | Anexo A.3; SOP fase 4 (máximo 48 h laborables) | 4, 8 |
 | F3 Perfil y hoja de vida | C1, C2, C3 | `/candidato`, `/candidato/perfil`, `/candidato/hoja-de-vida` | Módulo Perfiles de candidatos; §10.2 | 5 |
-| F4 Vacantes y ATS | B3, B4, C4–C7, D1, D3 | `/empresa/vacantes*`, `/empresa/postulantes`, `/candidato/vacantes*`, `/candidato/postulaciones`, `/admin`, `/admin/vacantes` | Módulos Vacantes y pasantías, Postulaciones y ATS, Administración y reportes; §10.3 | 6, 7, 8 |
+| F4 Vacantes y ATS | B3, Mis vacantes, B4, C4–C7, D1, D3 | `/empresa/vacantes*`, `/empresa/postulantes`, `/candidato/vacantes*`, `/candidato/postulaciones`, `/admin`, `/admin/vacantes` | Módulos Vacantes y pasantías, Postulaciones y ATS, Administración y reportes; §10.3 | 6, 7, 8 |
 | Adicional | E1 Ferias y eventos; afinidad con IA responsable (C5) | `/candidato/eventos`, `/candidato/vacantes/:id` | Etapas 2–4; §10.5 IA responsable | 4, 7 |
 
 _Cada integrante completa o ajusta su fila al terminar su parte._

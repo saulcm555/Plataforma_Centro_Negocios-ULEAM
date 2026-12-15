@@ -178,6 +178,8 @@ export interface Vacante extends Entidad {
   requisitos: string[]
   /** Salario mensual en USD; `null` si no se informa (p. ej. pasantías no remuneradas). */
   salario: number | null
+  /** B3: tope del rango salarial en USD (opcional). Si existe, `salario` es el mínimo. */
+  salarioMaximo?: number | null
   /** Fechas ISO `aaaa-mm-dd`. */
   fechaPublicacion: string
   fechaCierre: string
