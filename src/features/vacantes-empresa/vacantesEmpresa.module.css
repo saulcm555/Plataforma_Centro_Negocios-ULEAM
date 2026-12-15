@@ -1,0 +1,611 @@
+.columna {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.secundario {
+  font: var(--text-small);
+  color: var(--color-text-secondary);
+}
+
+.acciones,
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.chips {
+  padding: 0;
+  list-style: none;
+}
+
+.celda {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.persona {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Encabezado (B3, Mis vacantes, B4) ---------- */
+.encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.encabezadoTexto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.migas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+  font: var(--text-caption);
+  color: var(--color-text-secondary);
+}
+
+.migas a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.migas a:hover {
+  text-decoration: underline;
+}
+
+.migas [aria-current] {
+  color: var(--color-text-primary);
+}
+
+.separador {
+  color: var(--neutral-400);
+}
+
+.tituloFila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.titulo {
+  font: var(--text-h2);
+  overflow-wrap: anywhere;
+}
+
+.descripcion {
+  font: var(--text-body);
+  color: var(--color-text-secondary);
+  max-width: 70ch;
+}
+
+.accionesEncabezado {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+@media (min-width: 768px) {
+  .titulo {
+    font: var(--text-h1);
+  }
+}
+
+/* ---------- Mis vacantes ---------- */
+td .celda {
+  min-width: 220px;
+}
+
+.motivo {
+  margin-top: var(--space-1);
+  font: var(--text-small);
+  color: var(--danger-700);
+}
+
+.enlace {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  white-space: nowrap;
+}
+
+/* ---------- B3 Publicar vacante ---------- */
+.pasos {
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-card);
+}
+
+.dosColumnas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.campos,
+.agregar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+}
+
+.grupo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.leyenda {
+  padding: 0;
+  font: var(--text-label);
+}
+
+.obligatorio {
+  margin-inline-start: var(--space-1);
+  color: var(--danger-700);
+}
+
+.ayudaGrupo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.errorGrupo {
+  font: var(--text-small);
+  color: var(--danger-700);
+}
+
+.navegacion {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.navegacion > * {
+  flex: 1 1 100%;
+}
+
+.navegacion > span:empty {
+  display: none;
+}
+
+.practicas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+  font: var(--text-small);
+}
+
+.practicas li {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.practicas svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--success-700);
+}
+
+/* Vista previa para candidatos */
+.previa {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+}
+
+.logoEmpresa {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+  font: var(--text-caption-strong);
+  color: var(--neutral-700);
+}
+
+.previaTitulo {
+  font: var(--text-body-strong);
+  overflow-wrap: anywhere;
+}
+
+.empresaPrevia {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font: var(--text-small);
+  color: var(--color-text-secondary);
+}
+
+.verificada {
+  flex: none;
+  color: var(--success-700);
+}
+
+.datosPrevia {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: 0;
+  list-style: none;
+  font: var(--text-small);
+  color: var(--color-text-secondary);
+}
+
+.datosPrevia li,
+.pie {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.pie {
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-border-default);
+  font: var(--text-caption);
+  color: var(--color-text-secondary);
+}
+
+/* Resumen (paso 4 y "Ver vacante") */
+.resumen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.resumen > .seccion + .seccion {
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-border-default);
+}
+
+.resumenCabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.resumenTitulo {
+  font: var(--text-h4);
+}
+
+.definiciones {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  font: var(--text-small);
+}
+
+.definiciones dt {
+  color: var(--color-text-secondary);
+}
+
+.definiciones dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-inline-start: var(--space-5);
+  font: var(--text-small);
+}
+
+.etiqueta {
+  font: var(--text-label);
+}
+
+.textoLargo {
+  font: var(--text-small);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 600px) {
+  .campos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ancho {
+    grid-column: 1 / -1;
+  }
+  .navegacion > * {
+    flex: 0 0 auto;
+  }
+  .navegacion > span:empty {
+    display: block;
+  }
+}
+
+@media (min-width: 768px) {
+  .agregar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+  }
+  /* Alinea el botón con el campo, debajo de la altura de la etiqueta. */
+  .agregar > button {
+    margin-top: var(--space-6);
+  }
+}
+
+@media (min-width: 1100px) {
+  .dosColumnas {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+  }
+}
+
+/* ---------- B4 Postulantes (ATS) ---------- */
+.filtros {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3) var(--space-4);
+  align-items: end;
+}
+
+.buscador {
+  position: relative;
+}
+
+.lupa {
+  position: absolute;
+  z-index: 1;
+  bottom: 13px;
+  left: var(--space-3);
+  color: var(--color-text-secondary);
+  pointer-events: none;
+}
+
+.buscador input {
+  padding-inline-start: var(--space-10);
+}
+
+.vistas {
+  display: inline-flex;
+  justify-self: start;
+  padding: var(--space-1);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-card);
+}
+
+.vistaBoton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font: var(--text-small-strong);
+  cursor: pointer;
+}
+
+.vistaBoton[aria-pressed='true'] {
+  background: var(--neutral-900);
+  color: var(--color-text-inverse);
+}
+
+.avisoIa {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font: var(--text-small);
+  color: var(--color-text-secondary);
+}
+
+.avisoIa svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+/*
+ * El tablero se desplaza en horizontal dentro de su caja, nunca la página. `position: relative`
+ * contiene los textos `.visually-hidden` (absolutos) para que no ensanchen el documento.
+ */
+.tablero {
+  position: relative;
+  display: grid;
+  grid-auto-columns: minmax(168px, 1fr);
+  grid-auto-flow: column;
+  gap: var(--space-3);
+  overflow-x: auto;
+  padding-bottom: var(--space-2);
+}
+
+.estado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-muted);
+}
+
+.tituloEstado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: var(--text-small-strong);
+}
+
+.tarjetas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-card);
+  box-shadow: var(--elevation-1);
+  font: var(--text-small);
+}
+
+.tarjetaCabecera,
+.tarjetaPie {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.tarjetaPie svg {
+  margin-inline-end: 2px;
+}
+
+.vacanteTarjeta {
+  font: var(--text-caption-strong);
+  color: var(--color-text-secondary);
+}
+
+.columnaVacia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-3);
+  border: 1.5px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+  font: var(--text-caption);
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+.nota {
+  padding-inline-start: var(--space-3);
+  border-inline-start: 3px solid var(--color-border-default);
+}
+
+/* Menú "⋯" */
+.menu {
+  position: relative;
+}
+
+.botonMenu {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.botonMenu:hover,
+.botonMenu[aria-expanded='true'] {
+  background: var(--neutral-100);
+  color: var(--color-text-primary);
+}
+
+.menuLista {
+  position: absolute;
+  z-index: var(--z-sticky);
+  top: calc(100% + var(--space-1));
+  right: 0;
+  min-width: 200px;
+  padding: var(--space-1);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-card);
+  box-shadow: var(--elevation-2);
+  list-style: none;
+}
+
+.menuGrupo {
+  display: block;
+  padding: var(--space-2) var(--space-3) var(--space-1);
+  border-top: 1px solid var(--color-border-default);
+  font: var(--text-caption-strong);
+  color: var(--color-text-secondary);
+}
+
+.menuItem {
+  display: block;
+  width: 100%;
+  min-height: 36px;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-primary);
+  font: var(--text-small);
+  text-align: start;
+  cursor: pointer;
+}
+
+.menuItem:hover,
+.menuItem:focus-visible {
+  background: var(--color-surface-brand-subtle);
+  color: var(--brand-red-800);
+}
+
+@media (min-width: 768px) {
+  .filtros {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1200px) {
+  .filtros {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)) auto;
+  }
+}
+
+/* ---------- Hoja de vida ---------- */
+.seccion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.seccion h3 {
+  font: var(--text-h4);
+}
