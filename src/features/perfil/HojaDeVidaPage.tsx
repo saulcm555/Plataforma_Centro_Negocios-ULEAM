@@ -1,5 +1,5 @@
-import { Download, Pencil } from 'lucide-react'
-import { useState } from 'react'
+import { Download, Globe, Pencil } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { PATHS } from '@/app/paths'
 import { useSession } from '@/auth'
 import { useDatos, type Candidato } from '@/data'
@@ -15,15 +15,18 @@ import {
   ErrorState,
   LoadingState,
   Select,
+  useToast,
 } from '@/ui'
 import { HojaDeVida } from './HojaDeVida'
 import { descargar, generarPdf } from './pdf'
 import {
   candidatoDeUsuario,
+  codigoCv,
   contenidoCv,
   nombreArchivoCv,
   progresoPerfil,
   SECCIONES_CV,
+  type ContenidoCv,
   type IdiomaCv,
   type SeccionCvId,
 } from './perfil'
@@ -35,41 +38,73 @@ const MIGAS = [
 ]
 const TITULO = 'Hoja de vida estandarizada'
 
-type Resultado = { ok: true; detalle: string } | { ok: false }
+/** PDF generado, asociado al contenido exacto (`clave`) que lo produjo. */
+type Resultado = { clave: string; fecha: string; pdf: { blob: Blob; paginas: number } | null }
 
 function VistaHojaDeVida({ candidato, correo }: { candidato: Candidato; correo: string }) {
   const [secciones, setSecciones] = useState<SeccionCvId[]>(() => SECCIONES_CV.map((s) => s.id))
   const [idioma, setIdioma] = useState<IdiomaCv>('es')
-  const [generando, setGenerando] = useState(false)
+  const [conFoto, setConFoto] = useState(false)
+  const [intento, setIntento] = useState(0)
+  const { showToast } = useToast()
   const [resultado, setResultado] = useState<Resultado | null>(null)
 
   const archivo = nombreArchivoCv(candidato)
   const faltantes = progresoPerfil(candidato).pasos.filter((p) => p.obligatorio && !p.completo)
-  const cv = contenidoCv(candidato, correo, { secciones, idioma })
+  const cv = contenidoCv(candidato, correo, { secciones, idioma, conFoto })
 
-  async function descargarPdf() {
-    setGenerando(true)
-    setResultado(null)
-    try {
-      const { blob, paginas } = await generarPdf(cv, idioma)
-      descargar(blob, archivo)
-      setResultado({
-        ok: true,
-        detalle: `Versión del ${formatDate(new Date())} · ${paginas} ${paginas === 1 ? 'página' : 'páginas'} · ${formatFileSize(blob.size)}. Búscala en tus descargas como ${archivo}.`,
+  // El PDF se regenera cuando cambia el contenido; así la descarga es inmediata.
+  const clave = JSON.stringify(cv)
+  useEffect(() => {
+    let vigente = true
+    const fecha = formatDate(new Date())
+    generarPdf(JSON.parse(clave) as ContenidoCv, idioma)
+      .then((pdf) => vigente && setResultado({ clave, fecha, pdf }))
+      .catch((error: unknown) => {
+        console.error('[hoja de vida] No se pudo generar el PDF.', error)
+        if (vigente) setResultado({ clave, fecha, pdf: null })
       })
-    } catch (error) {
-      console.error('[hoja de vida] No se pudo generar el PDF.', error)
-      setResultado({ ok: false })
-    } finally {
-      setGenerando(false)
+    return () => {
+      vigente = false
+    }
+    // `intento` no se lee: vuelve a generar al pulsar "Reintentar".
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies
+  }, [clave, idioma, intento])
+
+  const actual = resultado?.clave === clave ? resultado : null
+  const pdf = actual?.pdf ?? null
+  const hayContenido = cv.secciones.length > 0
+  const paginas =
+    hayContenido && pdf && `${pdf.paginas} ${pdf.paginas === 1 ? 'página' : 'páginas'}`
+
+  function descargarPdf() {
+    if (!pdf) return
+    descargar(pdf.blob, archivo)
+    showToast({ tone: 'success', title: 'Descarga iniciada', message: archivo })
+  }
+
+  async function copiarEnlace() {
+    try {
+      await navigator.clipboard.writeText(window.location.href)
+      showToast({
+        tone: 'success',
+        title: 'Enlace copiado',
+        message: 'Es simulado: solo abre tu hoja de vida en este navegador y con tu sesión.',
+      })
+    } catch {
+      showToast({
+        tone: 'danger',
+        title: 'No pudimos copiar el enlace',
+        message: 'Cópialo desde la barra de direcciones.',
+      })
     }
   }
 
   const botonDescargar = (fullWidth: boolean) => (
     <Button
       onClick={descargarPdf}
-      loading={generando}
-      disabled={cv.secciones.length === 0}
+      loading={hayContenido && !actual}
+      disabled={!hayContenido || !pdf}
       fullWidth={fullWidth}
       icon={<Download size={18} />}
     >
@@ -93,14 +128,30 @@ function VistaHojaDeVida({ candidato, correo }: { candidato: Candidato; correo: 
         }
       />
       <div className={styles.columna}>
-        {resultado?.ok && (
-          <Alert tone="success" title="Hoja de vida generada" live>
-            {resultado.detalle}
+        {hayContenido && actual && pdf && (
+          <Alert tone="success" title="Hoja de vida generada">
+            {`Versión del ${actual.fecha} · ${paginas} · ${formatFileSize(pdf.blob.size)}. Código de verificación (simulado): ${codigoCv(candidato.id)}.`}
           </Alert>
         )}
-        {resultado && !resultado.ok && (
-          <Alert tone="danger" title="No pudimos generar el PDF" live>
-            Revisa tu conexión y pulsa «Descargar PDF» otra vez.
+        {actual && !pdf && (
+          <Alert
+            tone="danger"
+            title="No pudimos generar el PDF"
+            live
+            actions={
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => {
+                  setResultado(null)
+                  setIntento(intento + 1)
+                }}
+              >
+                Reintentar
+              </Button>
+            }
+          >
+            Revisa tu conexión e inténtalo otra vez.
           </Alert>
         )}
         {faltantes.length > 0 && (
@@ -125,15 +176,18 @@ function VistaHojaDeVida({ candidato, correo }: { candidato: Candidato; correo: 
           <section className={styles.visor} aria-label="Vista previa">
             <p className={styles.visorBarra}>
               <span>{archivo}</span>
-              <span>Vista previa</span>
+              <span>
+                {paginas ? `${paginas} · 100 %` : hayContenido && !actual && 'Generando…'}
+              </span>
             </p>
             <div className={styles.visorHoja}>
-              {cv.secciones.length > 0 ? (
+              {hayContenido ? (
                 <HojaDeVida
                   candidato={candidato}
                   correo={correo}
                   secciones={secciones}
                   idioma={idioma}
+                  conFoto={conFoto}
                 />
               ) : (
                 <EmptyState
@@ -153,7 +207,6 @@ function VistaHojaDeVida({ candidato, correo }: { candidato: Candidato; correo: 
                     label={label}
                     checked={secciones.includes(id)}
                     onChange={(event) => {
-                      setResultado(null)
                       setSecciones(
                         event.target.checked
                           ? [...secciones, id]
@@ -162,6 +215,15 @@ function VistaHojaDeVida({ candidato, correo }: { candidato: Candidato; correo: 
                     }}
                   />
                 ))}
+                <Checkbox
+                  label="Fotografía (opcional)"
+                  hint={
+                    candidato.foto ? undefined : 'Sube una foto en Editar perfil para incluirla.'
+                  }
+                  disabled={!candidato.foto}
+                  checked={conFoto}
+                  onChange={(event) => setConFoto(event.target.checked)}
+                />
               </fieldset>
               <Select
                 label="Idioma del documento"
@@ -172,11 +234,19 @@ function VistaHojaDeVida({ candidato, correo }: { candidato: Candidato; correo: 
                 ]}
                 value={idioma}
                 onChange={(event) => {
-                  setResultado(null)
                   setIdioma(event.target.value === 'en' ? 'en' : 'es')
                 }}
               />
               {botonDescargar(true)}
+              <Button
+                variant="secondary"
+                size="sm"
+                fullWidth
+                icon={<Globe size={18} />}
+                onClick={copiarEnlace}
+              >
+                Copiar enlace para compartir
+              </Button>
             </Card>
             <Alert title="Formato estandarizado">
               Todas las hojas de vida usan la misma estructura para facilitar la lectura de las

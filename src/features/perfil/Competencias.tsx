@@ -86,48 +86,55 @@ export function Competencias({ lista, sugerencias, onChange }: CompetenciasProps
             description="Agrega las que dominas: sirven para sugerirte vacantes afines."
           />
         ) : (
-          <ul className={styles.lista}>
-            {tecnicas.map((c) => (
-              <li key={c.nombre} className={styles.competencia}>
-                <h3 className={styles.filaTitulo}>{c.nombre}</h3>
-                <fieldset className={styles.niveles}>
-                  <legend className="visually-hidden">Nivel de {c.nombre}</legend>
-                  {NIVELES.map((nivel) => (
-                    <label key={nivel} className={styles.nivel}>
-                      <input
-                        type="radio"
-                        name={`${baseId}-${c.nombre}`}
-                        className="visually-hidden"
-                        checked={c.nivel === nivel}
-                        onChange={() => cambiar(c.nombre, { nivel })}
-                      />
-                      {NIVEL_LABELS[nivel]}
-                    </label>
-                  ))}
-                </fieldset>
-                <div className={styles.evidencia}>
-                  <TextField
-                    label={`Evidencia de ${c.nombre}`}
-                    showOptional
-                    placeholder="Proyecto, práctica o asignatura"
-                    maxLength={120}
-                    value={c.evidencia ?? ''}
-                    onChange={(event) =>
-                      cambiar(c.nombre, { evidencia: event.target.value || undefined })
-                    }
-                  />
-                </div>
-                <button
-                  type="button"
-                  className={styles.accion}
-                  aria-label={`Quitar ${c.nombre}`}
-                  onClick={() => quitar(c.nombre)}
-                >
-                  <Trash2 size={18} aria-hidden="true" />
-                </button>
-              </li>
-            ))}
-          </ul>
+          <div>
+            <div className={styles.competenciasCabecera} aria-hidden="true">
+              <span>Competencia</span>
+              <span>Nivel</span>
+              <span>Evidencia</span>
+            </div>
+            <ul className={styles.lista}>
+              {tecnicas.map((c) => (
+                <li key={c.nombre} className={styles.competencia}>
+                  <h3 className={styles.filaTitulo}>{c.nombre}</h3>
+                  <fieldset className={styles.niveles}>
+                    <legend className="visually-hidden">Nivel de {c.nombre}</legend>
+                    {NIVELES.map((nivel) => (
+                      <label key={nivel} className={styles.nivel}>
+                        <input
+                          type="radio"
+                          name={`${baseId}-${c.nombre}`}
+                          className="visually-hidden"
+                          checked={c.nivel === nivel}
+                          onChange={() => cambiar(c.nombre, { nivel })}
+                        />
+                        {NIVEL_LABELS[nivel]}
+                      </label>
+                    ))}
+                  </fieldset>
+                  <div className={styles.evidencia}>
+                    <TextField
+                      label={`Evidencia de ${c.nombre}`}
+                      showOptional
+                      placeholder="Proyecto, práctica o asignatura"
+                      maxLength={120}
+                      value={c.evidencia ?? ''}
+                      onChange={(event) =>
+                        cambiar(c.nombre, { evidencia: event.target.value || undefined })
+                      }
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    className={styles.accion}
+                    aria-label={`Quitar ${c.nombre}`}
+                    onClick={() => quitar(c.nombre)}
+                  >
+                    <Trash2 size={18} aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
       </Card>
       <Card

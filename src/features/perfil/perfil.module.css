@@ -34,6 +34,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
+  padding: 0;
+  list-style: none;
 }
 
 .lista {
@@ -87,11 +89,11 @@
 }
 
 .progreso::-webkit-progress-value {
-  background: var(--brand-red-700);
+  background: var(--color-action-primary);
 }
 
 .progreso::-moz-progress-bar {
-  background: var(--brand-red-700);
+  background: var(--color-action-primary);
 }
 
 /* ---------- C1 ---------- */
@@ -133,7 +135,8 @@
 
 .icono,
 .iconoNeutro,
-.iconoExito {
+.iconoExito,
+.iconoError {
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -147,6 +150,11 @@
 .iconoNeutro {
   background: var(--neutral-100);
   color: var(--neutral-700);
+}
+
+.iconoError {
+  background: var(--danger-100);
+  color: var(--danger-700);
 }
 
 .iconoExito {
@@ -211,6 +219,45 @@
 .feriaDetalle {
   font: var(--text-small);
   color: var(--neutral-200);
+}
+
+.recomendadaCabecera,
+.recomendadaPie {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.recomendadaPie {
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border-default);
+}
+
+.verificada {
+  color: var(--success-700);
+}
+
+.corazon {
+  margin: calc(var(--space-2) * -1) calc(var(--space-2) * -1) 0 0;
+}
+
+.corazon[aria-pressed='true'] {
+  color: var(--brand-red-700);
+}
+
+.corazon[aria-pressed='true'] svg {
+  fill: currentColor;
+}
+
+.porQue summary {
+  width: fit-content;
+  min-height: 24px;
+  font: var(--text-small-strong);
+  cursor: pointer;
 }
 
 /* ---------- C2 ---------- */
@@ -305,11 +352,11 @@
 }
 
 .nivel:hover {
-  background: var(--brand-red-50);
+  background: var(--color-surface-muted);
 }
 
 .nivel:has(:checked) {
-  background: var(--brand-red-700);
+  background: var(--color-action-primary);
   color: var(--color-text-inverse);
 }
 
@@ -333,6 +380,99 @@
 .accion:hover {
   background: var(--neutral-100);
   color: var(--color-text-brand);
+}
+
+.competenciasCabecera {
+  display: none;
+}
+
+.rechazados {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.rechazado {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1.5px solid var(--danger-700);
+  border-radius: var(--radius-md);
+}
+
+.motivo {
+  font: var(--text-small-strong);
+  color: var(--danger-700);
+}
+
+.foto {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+.foto > .agregarCampo {
+  flex-basis: 220px;
+}
+
+.fotoActual {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.interruptor {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font: var(--text-small-strong);
+  cursor: pointer;
+}
+
+.interruptor .secundario {
+  display: block;
+}
+
+.interruptor input {
+  position: relative;
+  flex-shrink: 0;
+  width: 44px;
+  height: 24px;
+  margin: 0;
+  border-radius: var(--radius-full);
+  background: var(--neutral-500);
+  appearance: none;
+  cursor: pointer;
+}
+
+.interruptor input::before {
+  content: '';
+  position: absolute;
+  inset: 3px auto auto 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-full);
+  background: var(--neutral-0);
+  transition: translate var(--duration-base) var(--ease-out);
+}
+
+.interruptor input:checked {
+  background: var(--color-action-primary);
+}
+
+.interruptor input:checked::before {
+  translate: 20px;
+}
+
+/* Con seis pestañas, un margen menor evita el desplazamiento lateral en escritorio. */
+.conLateral [role='tab'] {
+  padding-inline: var(--space-2);
 }
 
 /* ---------- C3 ---------- */
@@ -436,5 +576,37 @@
   .conLateral {
     grid-template-columns: minmax(0, 1fr) 300px;
     align-items: start;
+  }
+
+  /* Tabla de competencias: cabecera visible y todo en una fila. */
+  .competenciasCabecera,
+  .competencia {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 270px minmax(0, 1.2fr) var(--target-min);
+    gap: var(--space-3);
+  }
+
+  .competenciasCabecera {
+    padding: var(--space-2) 0;
+    padding-inline-start: var(--space-2);
+    border-radius: var(--radius-sm);
+    background: var(--neutral-100);
+    font: var(--text-caption-strong);
+  }
+
+  .competencia {
+    grid-template-areas: 'nombre nivel evidencia accion';
+    grid-template-rows: auto;
+    padding-block: var(--space-3);
+    padding-inline-start: var(--space-2);
+  }
+
+  /* La cabecera ya nombra la columna; la etiqueta queda para lectores de pantalla. */
+  .evidencia label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }

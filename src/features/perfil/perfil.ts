@@ -9,12 +9,15 @@ import {
   vacantesRepo,
   type Candidato,
   type Competencia,
+  type EstadoEmpresa,
   type NivelCompetencia,
+  type PreferenciasCandidato,
+  type Vacante,
 } from '@/data'
 import { calcularAfinidad } from '@/features/vacantes-empresa/ats'
 import { mostrarFecha, NIVEL_LABELS } from '@/features/vacantes-empresa/vacantesEmpresa'
 import { formatDate } from '@/lib/format'
-import { aFechaIso, validar, type ReglasFormulario } from '@/validation'
+import { aFechaIso, parseFecha, parseMonto, validar, type ReglasFormulario } from '@/validation'
 
 export const NIVELES: readonly NivelCompetencia[] = ['basico', 'intermedio', 'avanzado']
 
@@ -61,10 +64,11 @@ export function agregarCompetencia(
 // Progreso del perfil
 // ---------------------------------------------------------------------------
 
-export type TabPerfil = 'datos' | 'formacion' | 'experiencia' | 'competencias' | 'certificados'
+export type SeccionPerfil = 'datos' | 'formacion' | 'experiencia' | 'competencias' | 'certificados'
+export type TabPerfil = SeccionPerfil | 'preferencias'
 
 export interface PasoPerfil {
-  id: TabPerfil
+  id: SeccionPerfil
   titulo: string
   /** Qué hacer para completarlo. */
   pendiente: string
@@ -131,6 +135,13 @@ export function datosPerfil(c: Candidato) {
     facultad: c.facultad,
     semestre: c.semestre ? String(c.semestre) : '',
     anioGraduacion: c.anioGraduacion ? String(c.anioGraduacion) : '',
+    portafolio: c.portafolio ?? '',
+    bachTitulo: c.bachillerato?.titulo ?? '',
+    bachInstitucion: c.bachillerato?.institucion ?? '',
+    bachPeriodo: c.bachillerato?.periodo ?? '',
+    prefTipo: c.preferencias?.tipo ?? '',
+    prefModalidad: c.preferencias?.modalidad ?? '',
+    prefSalario: c.preferencias?.salarioMinimo?.toFixed(2) ?? '',
   }
 }
 
@@ -139,6 +150,17 @@ export type DatosPerfil = ReturnType<typeof datosPerfil>
 export const RESUMEN_MAX = 600
 /** Año de creación de la ULEAM: nadie pudo graduarse antes. */
 const ANIO_ULEAM = 1985
+
+/** El bachillerato es opcional, pero si se empieza a llenar se piden sus tres datos. */
+const conBachillerato = (d: DatosPerfil) =>
+  Boolean(d.bachTitulo.trim() || d.bachInstitucion.trim() || d.bachPeriodo.trim())
+
+function validarPeriodo(valor: string): string | null {
+  const [, inicio, fin] = /^(\d{4})\s*[-–]\s*(\d{4})$/.exec(valor.trim()) ?? []
+  if (!inicio || !fin) return 'Escribe los años de inicio y fin, por ejemplo 2014 - 2020.'
+  if (Number(inicio) > Number(fin)) return 'El año de fin debe ser igual o posterior al de inicio.'
+  return Number(fin) > new Date().getFullYear() ? 'El año de fin no puede ser futuro.' : null
+}
 
 export const reglasPerfil: ReglasFormulario<DatosPerfil> = {
   celular: validar.celular,
@@ -159,15 +181,28 @@ export const reglasPerfil: ReglasFormulario<DatosPerfil> = {
     const valido = /^\d{4}$/.test(v.trim()) && Number(v) >= ANIO_ULEAM && Number(v) <= actual
     return valido ? null : `Escribe el año con 4 dígitos, entre ${ANIO_ULEAM} y ${actual}.`
   },
+  portafolio: (v) => (v.trim() ? validar.url(v) : null),
+  bachTitulo: (v, d) =>
+    conBachillerato(d) ? validar.requerido(v, 'el título de bachillerato') : null,
+  bachInstitucion: (v, d) =>
+    conBachillerato(d) ? validar.requerido(v, 'el nombre del colegio') : null,
+  bachPeriodo: (v, d) => (conBachillerato(d) ? validarPeriodo(v) : null),
+  prefSalario: (v) => (v.trim() ? validar.monto(v) : null),
 }
 
 export function tabDelCampo(campo: keyof DatosPerfil): TabPerfil {
-  return campo === 'celular' || campo === 'ciudad' || campo === 'resumen' ? 'datos' : 'formacion'
+  if (campo.startsWith('pref')) return 'preferencias'
+  return ['celular', 'ciudad', 'resumen', 'portafolio'].includes(campo) ? 'datos' : 'formacion'
 }
 
 /** Aplica el formulario sobre el candidato; solo conserva el semestre o el año según su tipo. */
 export function aplicarDatos(candidato: Candidato, d: DatosPerfil): Candidato {
   const graduado = d.tipo === 'graduado'
+  const preferencias: PreferenciasCandidato = {
+    tipo: (d.prefTipo || undefined) as PreferenciasCandidato['tipo'],
+    modalidad: (d.prefModalidad || undefined) as PreferenciasCandidato['modalidad'],
+    salarioMinimo: parseMonto(d.prefSalario) ?? undefined,
+  }
   return {
     ...candidato,
     celular: d.celular.trim(),
@@ -178,6 +213,15 @@ export function aplicarDatos(candidato: Candidato, d: DatosPerfil): Candidato {
     facultad: d.facultad.trim(),
     semestre: !graduado && d.semestre ? Number(d.semestre) : undefined,
     anioGraduacion: graduado && d.anioGraduacion ? Number(d.anioGraduacion) : undefined,
+    portafolio: d.portafolio.trim() || undefined,
+    bachillerato: conBachillerato(d)
+      ? {
+          titulo: d.bachTitulo.trim(),
+          institucion: d.bachInstitucion.trim(),
+          periodo: d.bachPeriodo.trim().replace(/\s*[-–]\s*/, ' – '),
+        }
+      : undefined,
+    preferencias: Object.values(preferencias).some(Boolean) ? preferencias : undefined,
   }
 }
 
@@ -193,7 +237,7 @@ export const SECCIONES_CV: readonly { id: SeccionCvId; label: string }[] = [
   { id: 'formacion', label: 'Formación académica' },
   { id: 'experiencia', label: 'Experiencia y prácticas' },
   { id: 'competencias', label: 'Competencias' },
-  { id: 'certificados', label: 'Certificados' },
+  { id: 'certificados', label: 'Certificados e idiomas' },
 ]
 
 const TEXTOS = {
@@ -204,7 +248,7 @@ const TEXTOS = {
     formacion: 'Formación académica',
     experiencia: 'Experiencia y prácticas',
     competencias: 'Competencias',
-    certificados: 'Certificados',
+    certificados: 'Certificados e idiomas',
     estudiante: 'Estudiante ULEAM',
     graduado: 'Graduado/a ULEAM',
     semestre: 'semestre',
@@ -221,7 +265,7 @@ const TEXTOS = {
     formacion: 'Education',
     experiencia: 'Work experience',
     competencias: 'Skills',
-    certificados: 'Certificates',
+    certificados: 'Certificates and languages',
     estudiante: 'ULEAM student',
     graduado: 'ULEAM graduate',
     semestre: 'semester',
@@ -245,6 +289,8 @@ export interface ContenidoCv {
   nombre: string
   profesion: string
   contacto: string[]
+  /** Solo si la persona eligió incluirla. */
+  foto?: string
   secciones: { id: SeccionCvId; titulo: string; bloques: BloqueCv[] }[]
   pie: string
   aviso: string
@@ -253,6 +299,7 @@ export interface ContenidoCv {
 export interface OpcionesCv {
   secciones?: readonly SeccionCvId[]
   idioma?: IdiomaCv
+  conFoto?: boolean
 }
 
 /**
@@ -280,6 +327,10 @@ export function contenidoCv(c: Candidato, correo: string, opciones: OpcionesCv =
         titulo: c.carrera && `${c.carrera} · ULEAM`,
         detalle: [c.facultad, situacion].filter(Boolean).join(' · '),
       },
+      {
+        titulo: c.bachillerato && `${c.bachillerato.titulo} · ${c.bachillerato.institucion}`,
+        detalle: c.bachillerato?.periodo,
+      },
     ],
     experiencia: c.experiencia
       .toSorted((a, b) => b.inicio.localeCompare(a.inicio))
@@ -292,7 +343,14 @@ export function contenidoCv(c: Candidato, correo: string, opciones: OpcionesCv =
       { texto: competencias.join(' · ') },
       { detalle: evidencias.length > 0 ? `${t.evidencias}: ${evidencias.join('; ')}` : '' },
     ],
-    certificados: [{ texto: c.certificados.map((x) => x.nombre).join(' · ') }],
+    certificados: [
+      {
+        texto: [
+          ...c.certificados.map((x) => x.nombre),
+          ...(c.idiomas ?? []).map((x) => `${x.nombre} (${x.nivel})`),
+        ].join(' · '),
+      },
+    ],
   }
 
   return {
@@ -300,7 +358,8 @@ export function contenidoCv(c: Candidato, correo: string, opciones: OpcionesCv =
     origen: t.origen,
     nombre: `${c.nombres} ${c.apellidos}`,
     profesion: `${c.carrera} · ${situacion}`,
-    contacto: [correo, c.celular, c.ciudad].filter(Boolean),
+    contacto: [correo, c.celular, c.ciudad, c.portafolio ?? ''].filter(Boolean),
+    foto: opciones.conFoto ? c.foto : undefined,
     secciones: SECCIONES_CV.filter(({ id }) => incluidas.includes(id))
       .map(({ id }) => ({
         id,
@@ -308,9 +367,18 @@ export function contenidoCv(c: Candidato, correo: string, opciones: OpcionesCv =
         bloques: bloques[id].filter((b) => b.titulo || b.detalle || b.texto),
       }))
       .filter((s) => s.bloques.length > 0),
-    pie: `${t.generado} ${formatDate(new Date())}`,
+    pie: `${t.generado} ${formatDate(new Date())} · ${codigoCv(c.id)}`,
     aviso: t.aviso,
   }
+}
+
+/**
+ * Código de verificación SIMULADO: es estable para cada persona, pero ningún servidor lo comprueba.
+ */
+export function codigoCv(candidatoId: string): string {
+  let numero = 0
+  for (const letra of candidatoId) numero = (numero * 31 + letra.charCodeAt(0)) % 1_000_000
+  return `HV-${new Date().getFullYear()}-${String(numero).padStart(6, '0')}`
 }
 
 /** "HV_Maria_Fernanda_Zambrano_Vera.pdf": sin tildes ni símbolos, válido en cualquier sistema. */
@@ -328,6 +396,51 @@ export function nombreArchivoCv(c: Pick<Candidato, 'nombres' | 'apellidos'>): st
 // ---------------------------------------------------------------------------
 
 const ESTADOS_ACTIVOS = ['Recibida', 'EnRevision', 'Entrevista']
+
+export interface CitaEntrevista {
+  fecha: Date
+  hora?: string
+  modalidad?: string
+}
+
+/**
+ * Lee la cita de la nota que deja la empresa al pasar a "Entrevista", por ejemplo
+ * "Entrevista presencial el 17/12/2026 a las 10:00." (el ATS no tiene un campo de fecha).
+ */
+export function leerCita(nota: string | undefined): CitaEntrevista | null {
+  const fecha = parseFecha(/\d{2}\/\d{2}\/\d{4}/.exec(nota ?? '')?.[0] ?? '')
+  if (!fecha) return null
+  return {
+    fecha,
+    hora: /\b\d{1,2}:\d{2}\b/.exec(nota ?? '')?.[0],
+    modalidad: /virtual|presencial/i.exec(nota ?? '')?.[0].toLowerCase(),
+  }
+}
+
+function cumplePreferencias(v: Vacante, p: PreferenciasCandidato = {}): boolean {
+  const tope = v.salarioMaximo ?? v.salario
+  return (
+    (!p.tipo || v.tipo === p.tipo) &&
+    (!p.modalidad || v.modalidad === p.modalidad) &&
+    (!p.salarioMinimo || (tope !== null && tope >= p.salarioMinimo))
+  )
+}
+
+/** "hoy", "ayer" o "hace 4 días". */
+export function haceDias(iso: string, hoy: Date = new Date()): string {
+  const fecha = parseFecha(iso.slice(0, 10)) ?? hoy
+  const inicioHoy = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate())
+  const dias = Math.max(0, Math.round((inicioHoy.getTime() - fecha.getTime()) / 86_400_000))
+  if (dias === 0) return 'hoy'
+  return dias === 1 ? 'ayer' : `hace ${dias} días`
+}
+
+export interface VacanteInicio {
+  vacante: Vacante
+  empresa: string
+  estadoEmpresa: EstadoEmpresa | undefined
+  afinidad: number
+}
 
 export async function cargarInicio(usuarioId: string, ahora: Date = new Date()) {
   const [candidato, todas, vacantes, empresas, eventos, inscripciones] = await Promise.all([
@@ -356,21 +469,35 @@ export async function cargarInicio(usuarioId: string, ahora: Date = new Date()) 
     })
     .toSorted((a, b) => b.actualizada.localeCompare(a.actualizada))
 
-  const recomendadas = vacantes
-    .filter(
-      (v) =>
-        v.estado === 'Publicada' &&
-        v.fechaCierre >= aFechaIso(ahora) &&
-        !postulaciones.some((p) => p.vacanteId === v.id),
-    )
+  const vigentes: VacanteInicio[] = vacantes
+    .filter((v) => v.estado === 'Publicada' && v.fechaCierre >= aFechaIso(ahora))
     .map((vacante) => ({
       vacante,
       empresa: empresaDe(vacante.empresaId),
+      estadoEmpresa: empresas.find((e) => e.id === vacante.empresaId)?.estado,
       afinidad: calcularAfinidad(candidato, vacante) ?? 0,
     }))
-    .filter((r) => r.afinidad > 0)
-    .toSorted((a, b) => b.afinidad - a.afinidad)
+
+  // Primero las más afines; si no hay suficientes, se completa con las más recientes.
+  const recomendadas = vigentes
+    .filter(
+      ({ vacante }) =>
+        !postulaciones.some((p) => p.vacanteId === vacante.id) &&
+        cumplePreferencias(vacante, candidato.preferencias),
+    )
+    .toSorted(
+      (a, b) =>
+        b.afinidad - a.afinidad ||
+        b.vacante.fechaPublicacion.localeCompare(a.vacante.fechaPublicacion),
+    )
     .slice(0, 2)
+
+  const entrevistas = postulaciones
+    .filter((p) => p.estado === 'Entrevista')
+    .map((p) => ({ ...p, cita: leerCita(p.nota) }))
+  const proxima = entrevistas
+    .flatMap((p) => (p.cita && aFechaIso(p.cita.fecha) >= aFechaIso(ahora) ? [p] : []))
+    .toSorted((a, b) => (a.cita?.fecha.getTime() ?? 0) - (b.cita?.fecha.getTime() ?? 0))[0]
 
   const ferias = eventos
     .map((evento) => ({ evento, inscrito: inscripciones.some((i) => i.eventoId === evento.id) }))
@@ -380,7 +507,11 @@ export async function cargarInicio(usuarioId: string, ahora: Date = new Date()) 
     candidato,
     postulaciones,
     activas: postulaciones.filter((p) => ESTADOS_ACTIVOS.includes(p.estado)).length,
-    entrevistas: postulaciones.filter((p) => p.estado === 'Entrevista'),
+    entrevistas,
+    proxima,
+    vigentes,
+    /** Fecha ISO dentro de 7 días, para avisar qué vacantes cierran pronto. */
+    enUnaSemana: aFechaIso(new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate() + 7)),
     recomendadas,
     ferias,
   }

@@ -14,8 +14,14 @@ interface HojaDeVidaProps extends OpcionesCv {
  *
  *   <HojaDeVida candidato={candidato} correo={user.correo} />
  */
-export function HojaDeVida({ candidato, correo, secciones, idioma = 'es' }: HojaDeVidaProps) {
-  const cv = contenidoCv(candidato, correo, { secciones, idioma })
+export function HojaDeVida({
+  candidato,
+  correo,
+  secciones,
+  idioma = 'es',
+  conFoto,
+}: HojaDeVidaProps) {
+  const cv = contenidoCv(candidato, correo, { secciones, idioma, conFoto })
   return (
     <article className={styles.hoja} lang={idioma} aria-label={`${cv.encabezado}: ${cv.nombre}`}>
       <div className={styles.membrete}>
@@ -27,7 +33,7 @@ export function HojaDeVida({ candidato, correo, secciones, idioma = 'es' }: Hoja
       </div>
       <div className={styles.cuerpo}>
         <div className={styles.persona}>
-          <Avatar name={cv.nombre} size={64} decorative />
+          <Avatar name={cv.nombre} size={64} imageUrl={cv.foto} decorative />
           <div>
             <h2 className={styles.nombre}>{cv.nombre}</h2>
             <p className={styles.profesion}>{cv.profesion}</p>

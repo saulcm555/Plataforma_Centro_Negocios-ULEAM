@@ -78,6 +78,29 @@ export interface Certificado extends Entidad {
   subidoEn: string
 }
 
+/** Niveles del Marco Común Europeo de Referencia, más "Nativo". */
+export const NIVELES_IDIOMA = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'Nativo'] as const
+export type NivelIdioma = (typeof NIVELES_IDIOMA)[number]
+
+export interface Idioma {
+  nombre: string
+  nivel: NivelIdioma
+}
+
+export interface Bachillerato {
+  titulo: string
+  institucion: string
+  /** "2014 – 2020" */
+  periodo: string
+}
+
+/** Preferencias de búsqueda (C2): ordenan las vacantes recomendadas en C1. */
+export interface PreferenciasCandidato {
+  tipo?: 'Empleo' | 'Pasantía'
+  modalidad?: 'Presencial' | 'Híbrida' | 'Remota'
+  salarioMinimo?: number
+}
+
 export interface Candidato extends Entidad {
   usuarioId: string
   nombres: string
@@ -98,6 +121,18 @@ export interface Candidato extends Entidad {
   competencias: Competencia[]
   experiencia: Experiencia[]
   certificados: Certificado[]
+  // --- Opcionales, agregados por la Parte 5 (C1–C3): las semillas pueden omitirlos ---
+  /** Dirección https:// del portafolio. */
+  portafolio?: string
+  /** Imagen reducida como data URL; solo sale en la hoja de vida si la persona lo elige. */
+  foto?: string
+  bachillerato?: Bachillerato
+  idiomas?: Idioma[]
+  preferencias?: PreferenciasCandidato
+  /** `false` si ocultó su perfil a las empresas; sin valor equivale a visible. */
+  visibleEmpresas?: boolean
+  /** Ids de las vacantes marcadas con el corazón. */
+  vacantesGuardadas?: string[]
 }
 
 // ---------------------------------------------------------------------------
