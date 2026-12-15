@@ -11,16 +11,17 @@ import {
   type TipoVacante,
   type Vacante,
 } from '@/data'
+import { puedePublicar as puedePublicarEmpresa } from '@/features/empresa-registro/puedePublicar'
 import { formatDate, formatMoney } from '@/lib/format'
 import type { BadgeTone } from '@/ui'
 import { aFechaIso, parseFecha, parseMonto, validar, type ReglasFormulario } from '@/validation'
 
 /**
- * Regla del Modelo: una empresa no publica hasta estar Aprobada.
- * Versión local: cuando la Parte 4 entregue `puedePublicar`, impórtala y borra esta.
+ * Regla del Modelo: una empresa no publica hasta estar Aprobada. Usa la regla de la Parte 4 y
+ * además le dice a TypeScript que, si devuelve `true`, la empresa existe.
  */
 export function puedePublicar(empresa: Empresa | null): empresa is Empresa {
-  return empresa?.estado === 'Aprobada'
+  return puedePublicarEmpresa(empresa)
 }
 
 export function empresaDeUsuario(usuarioId: string): Promise<Empresa | null> {
