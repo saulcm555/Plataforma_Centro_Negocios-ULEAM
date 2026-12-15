@@ -1,5 +1,6 @@
-import { useEffect, useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+
+import { useEffect, useState, type FormEvent, type ChangeEvent } from 'react'
+import { Link, useNavigate } from 'react-router'
 import { PATHS } from '@/app/paths'
 import { registrarUsuario, useSession } from '@/auth'
 import {
@@ -8,25 +9,21 @@ import {
   registrarConsentimiento,
   type DocumentoEmpresa,
 } from '@/data'
-import { PublicLayout } from '@/layouts'
 import {
   Alert,
   Button,
   Card,
-  Checkbox,
-  FileInput,
   PageHeader,
   Select,
   Stepper,
   TextField,
-  useToast,
 } from '@/ui'
 import { validar, type ArchivoLike } from '@/validation'
 
-const PASOS = [
-  { id: 'datos', label: 'Datos de la empresa' },
-  { id: 'documentos', label: 'Documentos habilitantes' },
-  { id: 'consentimiento', label: 'Revisión y envío' },
+const PASOS: string[] = [
+  'Datos de la empresa',
+  'Documentos habilitantes',
+  'Revisión y envío',
 ]
 
 const SECTORES = [
@@ -71,55 +68,73 @@ const INITIAL_DATOS: FormDatos = {
 export default function RegistroEmpresaPage() {
   const navigate = useNavigate()
   const { user } = useSession()
-  const { toast } = useToast()
 
   const [paso, setPaso] = useState(0)
+
   const [datos, setDatos] = useState<FormDatos>(() => ({
     ...INITIAL_DATOS,
     contactoNombre: user?.nombre ?? '',
     contactoCorreo: user?.correo ?? '',
   }))
+
   const [errores, setErrores] = useState<Record<string, string | null>>({})
 
   const [docRuc, setDocRuc] = useState<File | null>(null)
   const [docNombramiento, setDocNombramiento] = useState<File | null>(null)
   const [docLogo, setDocLogo] = useState<File | null>(null)
+
   const [logoPreview, setLogoPreview] = useState<string | null>(null)
 
   const [aceptaConsentimiento, setAceptaConsentimiento] = useState(false)
   const [enviando, setEnviando] = useState(false)
   const [errorGeneral, setErrorGeneral] = useState<string | null>(null)
+  const [exito, setExito] = useState<string | null>(null)
 
+  // Vista previa del logotipo
   useEffect(() => {
     if (!docLogo) {
       setLogoPreview(null)
       return
     }
+
     const url = URL.createObjectURL(docLogo)
     setLogoPreview(url)
+
     return () => URL.revokeObjectURL(url)
   }, [docLogo])
 
-  const actualizarCampo = <K extends keyof FormDatos>(campo: K, valor: FormDatos[K]) => {
+  // Actualizar campos del formulario
+  const actualizarCampo = <K extends keyof FormDatos>(
+    campo: K,
+    valor: FormDatos[K],
+  ) => {
     setDatos((prev) => ({ ...prev, [campo]: valor }))
     setErrores((prev) => ({ ...prev, [campo]: null }))
   }
 
+  // Validar datos de empresa
   const validarPaso1 = async (): Promise<boolean> => {
     const nuevos: Record<string, string | null> = {
       razonSocial: validar.requerido(datos.razonSocial, 'La razón social'),
-      nombreComercial: validar.requerido(datos.nombreComercial, 'El nombre comercial'),
+      nombreComercial: validar.requerido(
+        datos.nombreComercial,
+        'El nombre comercial',
+      ),
       ruc: validar.ruc(datos.ruc),
       sector: validar.requerido(datos.sector, 'El sector'),
       sitioWeb: validar.url(datos.sitioWeb),
       ciudad: validar.requerido(datos.ciudad, 'La ciudad'),
-      contactoNombre: validar.requerido(datos.contactoNombre, 'El nombre del contacto'),
+      contactoNombre: validar.requerido(
+        datos.contactoNombre,
+        'El nombre del contacto',
+      ),
       contactoCorreo: validar.correo(datos.contactoCorreo),
       contactoCelular: validar.celular(datos.contactoCelular),
     }
 
     if (!user) {
       nuevos.contrasena = validar.contrasena(datos.contrasena)
+
       nuevos.confirmarContrasena = validar.confirmarContrasena(
         datos.confirmarContrasena,
         datos.contrasena,
@@ -128,60 +143,114 @@ export default function RegistroEmpresaPage() {
 
     // Verificar RUC duplicado
     if (!nuevos.ruc) {
-      const empresas = await empresasRepo.list()
-      if (empresas.some((e) => e.ruc.trim() === datos.ruc.trim())) {
-        nuevos.ruc = 'Ya existe una empresa registrada con este RUC.'
+      try {
+        const empresas = await empresasRepo.list()
+
+        if (empresas.some((empresa) => empresa.ruc.trim() === datos.ruc.trim())) {
+          nuevos.ruc = 'Ya existe una empresa registrada con este RUC.'
+        }
+      } catch {
+        setErrorGeneral('No se pudo verificar el RUC. Intenta nuevamente.')
+        return false
       }
     }
 
     setErrores(nuevos)
-    return Object.values(nuevos).every((e) => e === null)
+
+    return Object.values(nuevos).every((error) => error === null)
   }
 
+  // Validar documentos
   const validarPaso2 = (): boolean => {
-    const toArchivoLike = (f: File | null): ArchivoLike | null =>
-      f ? { name: f.name, size: f.size, type: f.type } : null
+    const toArchivoLike = (archivo: File | null): ArchivoLike | null =>
+      archivo
+        ? {
+          name: archivo.name,
+          size: archivo.size,
+          type: archivo.type,
+        }
+        : null
 
     const nuevos: Record<string, string | null> = {
       docRuc: docRuc
         ? validar.archivo(toArchivoLike(docRuc), 'pdf')
         : 'Adjunta el certificado de RUC en formato PDF (máx. 5 MB).',
+
       docNombramiento: docNombramiento
         ? validar.archivo(toArchivoLike(docNombramiento), 'pdf')
         : 'Adjunta el nombramiento del representante en PDF (máx. 5 MB).',
+
       docLogo: docLogo
         ? validar.archivo(toArchivoLike(docLogo), 'imagen')
         : 'Adjunta el logotipo de la empresa en JPG o PNG (máx. 2 MB).',
     }
+
     setErrores(nuevos)
-    return Object.values(nuevos).every((e) => e === null)
+
+    return Object.values(nuevos).every((error) => error === null)
   }
 
+  // Avanzar entre pasos
   const avanzar = async () => {
     setErrorGeneral(null)
+    setExito(null)
+
     if (paso === 0) {
-      const ok = await validarPaso1()
-      if (ok) setPaso(1)
+      const correcto = await validarPaso1()
+
+      if (correcto) {
+        setPaso(1)
+      }
     } else if (paso === 1) {
-      if (validarPaso2()) setPaso(2)
+      if (validarPaso2()) {
+        setPaso(2)
+      }
     }
   }
 
-  const enviar = async (e: FormEvent) => {
+  // Selección de archivos
+  const seleccionarArchivo = (
+    e: ChangeEvent<HTMLInputElement>,
+    actualizar: (archivo: File | null) => void,
+    campo: string,
+  ) => {
+    const archivo = e.target.files?.[0] ?? null
+
+    actualizar(archivo)
+
+    setErrores((prev) => ({
+      ...prev,
+      [campo]: null,
+    }))
+  }
+
+  // Enviar solicitud
+  const enviar = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+
     setErrorGeneral(null)
+    setExito(null)
 
     const errConsentimiento = validar.consentimiento(aceptaConsentimiento)
+
     if (errConsentimiento) {
       setErrores({ consentimiento: errConsentimiento })
       return
     }
 
+    if (!docRuc || !docNombramiento || !docLogo) {
+      setErrorGeneral('Debes adjuntar todos los documentos solicitados.')
+      setPaso(1)
+      return
+    }
+
     setEnviando(true)
+
     try {
-      let usuarioId = user?.id
+      let usuarioId: string = user?.id ?? ''
       let esCuentaNueva = false
 
+      // Registrar usuario si todavía no tiene una cuenta
       if (!usuarioId) {
         const resUsuario = await registrarUsuario({
           nombre: datos.contactoNombre.trim(),
@@ -189,25 +258,31 @@ export default function RegistroEmpresaPage() {
           contrasena: datos.contrasena,
           rol: 'empresa',
         })
-        if (!resUsuario.ok) {
-          setErrorGeneral(resUsuario.error)
-          setPaso(0)
-          return
-        }
-        usuarioId = resUsuario.usuario.id
+
+        // registrarUsuario devuelve directamente un Usuario
+        usuarioId = resUsuario.id
         esCuentaNueva = true
       }
 
       const documentos: DocumentoEmpresa[] = [
-        { tipo: 'ruc', archivoNombre: docRuc!.name, tamanoBytes: docRuc!.size },
+        {
+          tipo: 'ruc',
+          archivoNombre: docRuc.name,
+          tamanoBytes: docRuc.size,
+        },
         {
           tipo: 'nombramiento',
-          archivoNombre: docNombramiento!.name,
-          tamanoBytes: docNombramiento!.size,
+          archivoNombre: docNombramiento.name,
+          tamanoBytes: docNombramiento.size,
         },
-        { tipo: 'logo', archivoNombre: docLogo!.name, tamanoBytes: docLogo!.size },
+        {
+          tipo: 'logo',
+          archivoNombre: docLogo.name,
+          tamanoBytes: docLogo.size,
+        },
       ]
 
+      // Crear empresa
       const empresa = await empresasRepo.create({
         usuarioId,
         razonSocial: datos.razonSocial.trim(),
@@ -224,18 +299,18 @@ export default function RegistroEmpresaPage() {
         documentos,
       })
 
-      await registrarConsentimiento({
+      // Registrar consentimiento
+      await registrarConsentimiento(
         usuarioId,
-        tipo: 'registroEmpresa',
-        referenciaId: empresa.id,
-      })
+        'registroEmpresa',
+        empresa.id,
+      )
 
-      toast({
-        tone: 'success',
-        title: 'Solicitud enviada',
-        description: 'Tu empresa quedó en revisión (máximo 48 horas laborables).',
-      })
+      setExito(
+        'Solicitud enviada correctamente. Tu empresa quedó en revisión (máximo 48 horas laborables).',
+      )
 
+      // Redireccionar según el tipo de cuenta
       if (esCuentaNueva) {
         navigate(PATHS.verificarCorreo)
       } else {
@@ -243,7 +318,9 @@ export default function RegistroEmpresaPage() {
       }
     } catch (err) {
       setErrorGeneral(
-        err instanceof Error ? err.message : 'No se pudo completar el registro de la empresa.',
+        err instanceof Error
+          ? err.message
+          : 'No se pudo completar el registro de la empresa.',
       )
     } finally {
       setEnviando(false)
@@ -251,255 +328,428 @@ export default function RegistroEmpresaPage() {
   }
 
   return (
-    <PublicLayout>
-      <div style={{ maxWidth: 780, margin: '0 auto', padding: '1.5rem 1rem 3rem' }}>
-        <PageHeader
-          title="Registro de empresa"
-          subtitle="Registra tu organización para publicar vacantes y participar en ferias laborales ULEAM."
-        />
+    <div
+      style={{
+        maxWidth: 780,
+        margin: '0 auto',
+        padding: '1.5rem 1rem 3rem',
+      }}
+    >
+      <PageHeader title="Registro de empresa" />
 
-        <div style={{ marginBottom: '1.5rem' }}>
-          <Stepper steps={PASOS} current={paso} />
+      <p style={{ color: 'var(--color-text-muted, #64748b)' }}>
+        Registra tu organización para publicar vacantes y participar en ferias
+        laborales ULEAM.
+      </p>
+
+      <div style={{ marginBottom: '1.5rem' }}>
+        <Stepper steps={PASOS} current={paso} />
+      </div>
+
+      {errorGeneral && (
+        <div style={{ marginBottom: '1rem' }}>
+          <Alert tone="danger" title="No se pudo continuar">
+            {errorGeneral}
+          </Alert>
         </div>
+      )}
 
-        {errorGeneral && (
-          <div style={{ marginBottom: '1rem' }}>
-            <Alert tone="danger" title="No se pudo continuar">
-              {errorGeneral}
-            </Alert>
-          </div>
-        )}
+      {exito && (
+        <div style={{ marginBottom: '1rem' }}>
+          <Alert tone="success" title="Solicitud enviada">
+            {exito}
+          </Alert>
+        </div>
+      )}
 
-        <Card>
-          <form onSubmit={enviar} noValidate>
-            {paso === 0 && (
-              <div style={{ display: 'grid', gap: '1rem' }}>
+      <Card>
+        <form onSubmit={enviar} noValidate>
+          {/* PASO 1: DATOS DE LA EMPRESA */}
+          {paso === 0 && (
+            <div style={{ display: 'grid', gap: '1rem' }}>
+              <TextField
+                label="Razón social"
+                required
+                value={datos.razonSocial}
+                onChange={(e) =>
+                  actualizarCampo('razonSocial', e.target.value)
+                }
+                error={errores.razonSocial ?? undefined}
+                placeholder="Ej. TechManabí S.A."
+              />
+
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                  gap: '1rem',
+                }}
+              >
                 <TextField
-                  label="Razón social"
+                  label="Nombre comercial"
                   required
-                  value={datos.razonSocial}
-                  onChange={(e) => actualizarCampo('razonSocial', e.target.value)}
-                  error={errores.razonSocial ?? undefined}
-                  placeholder="Ej. TechManabí S.A."
+                  value={datos.nombreComercial}
+                  onChange={(e) =>
+                    actualizarCampo('nombreComercial', e.target.value)
+                  }
+                  error={errores.nombreComercial ?? undefined}
+                  placeholder="Ej. TechManabí"
                 />
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                  <TextField
-                    label="Nombre comercial"
-                    required
-                    value={datos.nombreComercial}
-                    onChange={(e) => actualizarCampo('nombreComercial', e.target.value)}
-                    error={errores.nombreComercial ?? undefined}
-                    placeholder="Ej. TechManabí"
-                  />
+
+                <div>
                   <TextField
                     label="RUC"
                     required
                     value={datos.ruc}
-                    onChange={(e) => actualizarCampo('ruc', e.target.value)}
+                    onChange={(e) =>
+                      actualizarCampo('ruc', e.target.value)
+                    }
                     error={errores.ruc ?? undefined}
-                    helperText="13 dígitos terminados en 001"
                     placeholder="1390012345001"
                   />
+                  <small>13 dígitos terminados en 001</small>
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                  <Select
-                    label="Sector productivo"
-                    required
-                    options={SECTORES}
-                    value={datos.sector}
-                    onChange={(e) => actualizarCampo('sector', e.target.value)}
-                    error={errores.sector ?? undefined}
-                  />
-                  <TextField
-                    label="Ciudad"
-                    required
-                    value={datos.ciudad}
-                    onChange={(e) => actualizarCampo('ciudad', e.target.value)}
-                    error={errores.ciudad ?? undefined}
-                  />
-                </div>
+              </div>
+
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                  gap: '1rem',
+                }}
+              >
+                <Select
+                  label="Sector productivo"
+                  required
+                  options={SECTORES}
+                  value={datos.sector}
+                  onChange={(e) =>
+                    actualizarCampo('sector', e.target.value)
+                  }
+                  error={errores.sector ?? undefined}
+                />
+
+                <TextField
+                  label="Ciudad"
+                  required
+                  value={datos.ciudad}
+                  onChange={(e) =>
+                    actualizarCampo('ciudad', e.target.value)
+                  }
+                  error={errores.ciudad ?? undefined}
+                />
+              </div>
+
+              <div>
                 <TextField
                   label="Sitio web oficial"
                   required
                   value={datos.sitioWeb}
-                  onChange={(e) => actualizarCampo('sitioWeb', e.target.value)}
+                  onChange={(e) =>
+                    actualizarCampo('sitioWeb', e.target.value)
+                  }
                   error={errores.sitioWeb ?? undefined}
-                  helperText="Debe iniciar con https://"
                   placeholder="https://www.miempresa.ec"
                 />
-                <TextField
-                  label="Nombre de la persona de contacto"
-                  required
-                  value={datos.contactoNombre}
-                  onChange={(e) => actualizarCampo('contactoNombre', e.target.value)}
-                  error={errores.contactoNombre ?? undefined}
-                />
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                  <TextField
-                    label="Correo corporativo"
-                    type="email"
-                    required
-                    value={datos.contactoCorreo}
-                    onChange={(e) => actualizarCampo('contactoCorreo', e.target.value)}
-                    error={errores.contactoCorreo ?? undefined}
-                    placeholder="talento@empresa.ec"
-                  />
-                  <TextField
-                    label="Celular de contacto"
-                    required
-                    value={datos.contactoCelular}
-                    onChange={(e) => actualizarCampo('contactoCelular', e.target.value)}
-                    error={errores.contactoCelular ?? undefined}
-                    placeholder="0991234567"
-                  />
-                </div>
+                <small>Debe iniciar con https://</small>
+              </div>
 
-                {!user && (
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+              <TextField
+                label="Nombre de la persona de contacto"
+                required
+                value={datos.contactoNombre}
+                onChange={(e) =>
+                  actualizarCampo('contactoNombre', e.target.value)
+                }
+                error={errores.contactoNombre ?? undefined}
+              />
+
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                  gap: '1rem',
+                }}
+              >
+                <TextField
+                  label="Correo corporativo"
+                  type="email"
+                  required
+                  value={datos.contactoCorreo}
+                  onChange={(e) =>
+                    actualizarCampo('contactoCorreo', e.target.value)
+                  }
+                  error={errores.contactoCorreo ?? undefined}
+                  placeholder="talento@empresa.ec"
+                />
+
+                <TextField
+                  label="Celular de contacto"
+                  required
+                  value={datos.contactoCelular}
+                  onChange={(e) =>
+                    actualizarCampo('contactoCelular', e.target.value)
+                  }
+                  error={errores.contactoCelular ?? undefined}
+                  placeholder="0991234567"
+                />
+              </div>
+
+              {!user && (
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                    gap: '1rem',
+                  }}
+                >
+                  <div>
                     <TextField
                       label="Contraseña"
                       type="password"
                       required
                       value={datos.contrasena}
-                      onChange={(e) => actualizarCampo('contrasena', e.target.value)}
+                      onChange={(e) =>
+                        actualizarCampo('contrasena', e.target.value)
+                      }
                       error={errores.contrasena ?? undefined}
-                      helperText="Mín. 10 caracteres, mayúscula, minúscula, número y símbolo"
                     />
-                    <TextField
-                      label="Confirmar contraseña"
-                      type="password"
-                      required
-                      value={datos.confirmarContrasena}
-                      onChange={(e) => actualizarCampo('confirmarContrasena', e.target.value)}
-                      error={errores.confirmarContrasena ?? undefined}
-                    />
+                    <small>
+                      Mín. 10 caracteres, mayúscula, minúscula, número y
+                      símbolo.
+                    </small>
                   </div>
-                )}
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '0.5rem' }}>
-                  <Link to={PATHS.registro}>Volver</Link>
-                  <Button type="button" onClick={avanzar}>
-                    Siguiente: Documentos
-                  </Button>
+                  <TextField
+                    label="Confirmar contraseña"
+                    type="password"
+                    required
+                    value={datos.confirmarContrasena}
+                    onChange={(e) =>
+                      actualizarCampo('confirmarContrasena', e.target.value)
+                    }
+                    error={errores.confirmarContrasena ?? undefined}
+                  />
                 </div>
-              </div>
-            )}
+              )}
 
-            {paso === 1 && (
-              <div style={{ display: 'grid', gap: '1.25rem' }}>
-                <FileInput
-                  label="Certificado de RUC (PDF, máx. 5 MB)"
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  marginTop: '0.5rem',
+                }}
+              >
+                <Link to={PATHS.registro}>Volver</Link>
+
+                <Button type="button" onClick={() => void avanzar()}>
+                  Siguiente: Documentos
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {/* PASO 2: DOCUMENTOS */}
+          {paso === 1 && (
+            <div style={{ display: 'grid', gap: '1.25rem' }}>
+              <div>
+                <label htmlFor="docRuc">
+                  Certificado de RUC (PDF, máx. 5 MB)
+                </label>
+                <input
+                  id="docRuc"
+                  type="file"
                   accept=".pdf,application/pdf"
-                  file={docRuc}
-                  onFileChange={(f) => {
-                    setDocRuc(f)
-                    setErrores((prev) => ({ ...prev, docRuc: null }))
-                  }}
-                  error={errores.docRuc ?? undefined}
+                  onChange={(e) =>
+                    seleccionarArchivo(e, setDocRuc, 'docRuc')
+                  }
                 />
-                <FileInput
-                  label="Nombramiento del representante legal (PDF, máx. 5 MB)"
+                {errores.docRuc && (
+                  <p style={{ color: 'red' }}>{errores.docRuc}</p>
+                )}
+                {docRuc && <small>{docRuc.name}</small>}
+              </div>
+
+              <div>
+                <label htmlFor="docNombramiento">
+                  Nombramiento del representante legal (PDF, máx. 5 MB)
+                </label>
+                <input
+                  id="docNombramiento"
+                  type="file"
                   accept=".pdf,application/pdf"
-                  file={docNombramiento}
-                  onFileChange={(f) => {
-                    setDocNombramiento(f)
-                    setErrores((prev) => ({ ...prev, docNombramiento: null }))
-                  }}
-                  error={errores.docNombramiento ?? undefined}
+                  onChange={(e) =>
+                    seleccionarArchivo(
+                      e,
+                      setDocNombramiento,
+                      'docNombramiento',
+                    )
+                  }
                 />
-                <FileInput
-                  label="Logotipo de la empresa (JPG o PNG, máx. 2 MB)"
+                {errores.docNombramiento && (
+                  <p style={{ color: 'red' }}>
+                    {errores.docNombramiento}
+                  </p>
+                )}
+                {docNombramiento && (
+                  <small>{docNombramiento.name}</small>
+                )}
+              </div>
+
+              <div>
+                <label htmlFor="docLogo">
+                  Logotipo de la empresa (JPG o PNG, máx. 2 MB)
+                </label>
+                <input
+                  id="docLogo"
+                  type="file"
                   accept="image/jpeg,image/png,.jpg,.jpeg,.png"
-                  file={docLogo}
-                  onFileChange={(f) => {
-                    setDocLogo(f)
-                    setErrores((prev) => ({ ...prev, docLogo: null }))
-                  }}
-                  error={errores.docLogo ?? undefined}
+                  onChange={(e) =>
+                    seleccionarArchivo(e, setDocLogo, 'docLogo')
+                  }
                 />
-
-                {logoPreview && (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                    <img
-                      src={logoPreview}
-                      alt="Vista previa del logotipo"
-                      style={{
-                        width: 72,
-                        height: 72,
-                        objectFit: 'contain',
-                        borderRadius: 8,
-                        border: '1px solid var(--color-border, #e2e8f0)',
-                        padding: 4,
-                      }}
-                    />
-                    <span style={{ fontSize: '0.875rem', color: 'var(--color-text-muted, #64748b)' }}>
-                      Vista previa del logotipo ({docLogo?.name})
-                    </span>
-                  </div>
+                {errores.docLogo && (
+                  <p style={{ color: 'red' }}>{errores.docLogo}</p>
                 )}
-
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '0.5rem' }}>
-                  <Button type="button" variant="secondary" onClick={() => setPaso(0)}>
-                    Anterior
-                  </Button>
-                  <Button type="button" onClick={avanzar}>
-                    Siguiente: Revisión
-                  </Button>
-                </div>
               </div>
-            )}
 
-            {paso === 2 && (
-              <div style={{ display: 'grid', gap: '1rem' }}>
-                <Alert tone="info" title="Resumen de solicitud">
-                  <p style={{ margin: 0 }}>
-                    <strong>{datos.razonSocial}</strong> (RUC: {datos.ruc}) · {datos.sector} ·{' '}
-                    {datos.ciudad}
-                  </p>
-                  <p style={{ margin: '0.25rem 0 0' }}>
-                    Contacto: {datos.contactoNombre} ({datos.contactoCorreo} / {datos.contactoCelular})
-                  </p>
-                </Alert>
-
+              {logoPreview && (
                 <div
                   style={{
-                    padding: '0.875rem',
-                    borderRadius: 8,
-                    background: 'var(--color-surface-alt, #f8fafc)',
-                    border: '1px solid var(--color-border, #e2e8f0)',
-                    fontSize: '0.875rem',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '1rem',
                   }}
                 >
-                  <p style={{ margin: '0 0 0.5rem', fontWeight: 600 }}>
-                    Declaración de veracidad (versión {CONSENTIMIENTOS_VIGENTES.registroEmpresa.version})
-                  </p>
-                  <p style={{ margin: '0 0 0.75rem' }}>
-                    {CONSENTIMIENTOS_VIGENTES.registroEmpresa.texto}
-                  </p>
-                  <Checkbox
-                    label="Acepto la declaración de veracidad y el tratamiento de datos de la empresa."
+                  <img
+                    src={logoPreview}
+                    alt="Vista previa del logotipo"
+                    style={{
+                      width: 72,
+                      height: 72,
+                      objectFit: 'contain',
+                      borderRadius: 8,
+                      border: '1px solid var(--color-border, #e2e8f0)',
+                      padding: 4,
+                    }}
+                  />
+
+                  <span style={{ fontSize: '0.875rem' }}>
+                    Vista previa del logotipo ({docLogo?.name})
+                  </span>
+                </div>
+              )}
+
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  marginTop: '0.5rem',
+                }}
+              >
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => setPaso(0)}
+                >
+                  Anterior
+                </Button>
+
+                <Button type="button" onClick={() => void avanzar()}>
+                  Siguiente: Revisión
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {/* PASO 3: CONSENTIMIENTO */}
+          {paso === 2 && (
+            <div style={{ display: 'grid', gap: '1rem' }}>
+              <Alert tone="info" title="Resumen de solicitud">
+                <p style={{ margin: 0 }}>
+                  <strong>{datos.razonSocial}</strong> (RUC: {datos.ruc}) ·{' '}
+                  {datos.sector} · {datos.ciudad}
+                </p>
+
+                <p style={{ margin: '0.25rem 0 0' }}>
+                  Contacto: {datos.contactoNombre} ({datos.contactoCorreo} /{' '}
+                  {datos.contactoCelular})
+                </p>
+              </Alert>
+
+              <div
+                style={{
+                  padding: '0.875rem',
+                  borderRadius: 8,
+                  background: 'var(--color-surface-alt, #f8fafc)',
+                  border: '1px solid var(--color-border, #e2e8f0)',
+                  fontSize: '0.875rem',
+                }}
+              >
+                <p style={{ margin: '0 0 0.5rem', fontWeight: 600 }}>
+                  Declaración de veracidad (versión{' '}
+                  {CONSENTIMIENTOS_VIGENTES.registroEmpresa.version})
+                </p>
+
+                <p style={{ margin: '0 0 0.75rem' }}>
+                  {CONSENTIMIENTOS_VIGENTES.registroEmpresa.texto}
+                </p>
+
+                <label
+                  style={{
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    gap: '0.5rem',
+                  }}
+                >
+                  <input
+                    type="checkbox"
                     checked={aceptaConsentimiento}
                     onChange={(e) => {
                       setAceptaConsentimiento(e.target.checked)
-                      setErrores((prev) => ({ ...prev, consentimiento: null }))
+                      setErrores((prev) => ({
+                        ...prev,
+                        consentimiento: null,
+                      }))
                     }}
-                    error={errores.consentimiento ?? undefined}
                   />
-                </div>
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '0.5rem' }}>
-                  <Button type="button" variant="secondary" onClick={() => setPaso(1)}>
-                    Anterior
-                  </Button>
-                  <Button type="submit" disabled={enviando}>
-                    {enviando ? 'Enviando solicitud…' : 'Enviar solicitud de verificación'}
-                  </Button>
-                </div>
+                  Acepto la declaración de veracidad y el tratamiento de
+                  datos de la empresa.
+                </label>
+
+                {errores.consentimiento && (
+                  <p style={{ color: 'red' }}>
+                    {errores.consentimiento}
+                  </p>
+                )}
               </div>
-            )}
-          </form>
-        </Card>
-      </div>
-    </PublicLayout>
+
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  marginTop: '0.5rem',
+                }}
+              >
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => setPaso(1)}
+                >
+                  Anterior
+                </Button>
+
+                <Button type="submit" disabled={enviando}>
+                  {enviando
+                    ? 'Enviando solicitud…'
+                    : 'Enviar solicitud de verificación'}
+                </Button>
+              </div>
+            </div>
+          )}
+        </form>
+      </Card>
+    </div>
   )
 }
