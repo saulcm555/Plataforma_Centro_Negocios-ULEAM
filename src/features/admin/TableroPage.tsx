@@ -1,10 +1,156 @@
-import { PendingPage } from '@/app/pages/PendingPage'
-import { SCREENS } from '@/app/screens'
+import { BriefcaseBusiness, Clock, ShieldCheck, Users, type LucideIcon } from 'lucide-react'
+import { useState } from 'react'
+import { Link } from 'react-router'
+import { PATHS } from '@/app/paths'
+import { useDatos } from '@/data'
+import { formatDate } from '@/lib/format'
+import { Badge, Card, PageHeader, Select } from '@/ui'
+import { EstadoConsulta, Plazo, useAhora } from './admin'
+import { cargarTablero, indicadores } from './indicadores'
+import s from './admin.module.css'
 
-/**
- * PARTE 8 – Stalin. Marcador temporal: reemplaza este componente por la pantalla real
- * (ver Figma y Division_Prototipo_Funcional.md). Mantén el `export default`: el router lo carga así.
- */
+function Indicador({
+  icon: Icon,
+  titulo,
+  valor,
+  detalle,
+  tono,
+}: {
+  icon: LucideIcon
+  titulo: string
+  valor: number
+  detalle: string
+  tono?: string
+}) {
+  return (
+    <Card compact>
+      <div className={s.etiqueta}>
+        <Icon size={20} aria-hidden="true" />
+        {titulo}
+      </div>
+      <strong className={s.valor}>{valor.toLocaleString('es-EC')}</strong>
+      <span className={tono}>{detalle}</span>
+    </Card>
+  )
+}
+
 export default function TableroPage() {
-  return <PendingPage screen={SCREENS.tablero} />
+  const consulta = useDatos(cargarTablero, [], {
+    escuchar: ['usuarios', 'empresas', 'vacantes', 'postulaciones', 'candidatos'],
+  })
+  const [meses, setMeses] = useState(6)
+  const [carrera, setCarrera] = useState('')
+  const ahora = useAhora()
+  if (!consulta.datos || consulta.estado === 'error') return <EstadoConsulta consulta={consulta} />
+  const r = indicadores(consulta.datos, ahora, meses, carrera)
+  const periodo = formatDate(r.inicio) + ' – ' + formatDate(ahora)
+  return (
+    <div className={s.admin}>
+      <PageHeader
+        title="Tablero de indicadores"
+        breadcrumbs={[{ label: 'Administración' }, { label: 'Tablero' }]}
+        description={'Resumen del núcleo de empleo · ' + periodo}
+        actions={
+          <div className={s.filtros}>
+            <Select
+              label="Período"
+              options={[1, 3, 6, 12].map((n) => ({
+                value: String(n),
+                label: n === 1 ? 'Este mes' : 'Últimos ' + n + ' meses',
+              }))}
+              value={meses}
+              onChange={(e) => setMeses(Number(e.target.value))}
+            />
+            <Select
+              label="Carrera"
+              placeholder="Todas las carreras"
+              value={carrera}
+              options={r.carreras.map((c) => ({ value: c, label: c }))}
+              onChange={(e) => setCarrera(e.target.value)}
+            />
+          </div>
+        }
+      />
+      <div className={s.bloques}>
+        <div className={s.cifras}>
+          <Indicador
+            icon={Users}
+            titulo="Usuarios registrados"
+            valor={r.usuarios}
+            detalle={r.altas + ' altas en el período'}
+            tono={s.exito}
+          />
+          <Indicador
+            icon={ShieldCheck}
+            titulo="Empresas aprobadas"
+            valor={r.aprobadas}
+            detalle={r.nuevas + ' nuevas en el período'}
+            tono={s.exito}
+          />
+          <Indicador
+            icon={Clock}
+            titulo="Verificaciones pendientes"
+            valor={r.pendientes.length}
+            detalle={r.urgentes + ' vencidas o por vencer en 12 h'}
+            tono={s.aviso}
+          />
+          <Indicador
+            icon={BriefcaseBusiness}
+            titulo="Vacantes activas"
+            valor={r.activas}
+            detalle={r.moderacion.length + ' en moderación'}
+          />
+        </div>
+        <div className={s.inferior}>
+          <Card title="Tiempo de verificación de empresas">
+            {r.promedio === null ? (
+              <p>Sin aprobaciones en este período.</p>
+            ) : (
+              <>
+                <p>
+                  <strong className={s.valor}>{r.promedio} h</strong> promedio · meta ≤ 48 h
+                  laborables
+                </p>
+                <progress
+                  value={r.cumplimiento ?? 0}
+                  max={100}
+                  aria-label="Porcentaje dentro del plazo"
+                />
+                <strong className={s.exito}>
+                  {r.cumplimiento} % de empresas verificadas dentro del plazo
+                </strong>
+              </>
+            )}
+          </Card>
+          <Card title="Requiere atención" actions={<Link to={PATHS.admin.empresas}>Ver todo</Link>}>
+            <div>
+              {r.pendientes.slice(0, 2).map((e) => (
+                <Link
+                  key={e.id}
+                  className={s.fila}
+                  to={PATHS.admin.empresas + '?id=' + encodeURIComponent(e.id)}
+                >
+                  <span>Verificar · {e.nombreComercial}</span>
+                  <Plazo envio={e.fechaEnvio} ahora={ahora} />
+                </Link>
+              ))}
+              {r.moderacion.slice(0, 2).map((v) => (
+                <Link
+                  key={v.id}
+                  className={s.fila}
+                  to={PATHS.admin.vacantes + '?id=' + encodeURIComponent(v.id)}
+                >
+                  <span>Moderar · {v.titulo}</span>
+                  <Badge tone={v.marcadaInapropiada ? 'danger' : 'info'}>Revisar</Badge>
+                </Link>
+              ))}
+              {!r.pendientes.length && !r.moderacion.length && (
+                <p>No hay solicitudes pendientes.</p>
+              )}
+            </div>
+          </Card>
+        </div>
+      </div>
+    </div>
+  )
 }

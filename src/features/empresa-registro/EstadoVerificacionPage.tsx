@@ -31,7 +31,8 @@ import { validar } from '@/validation'
 import { puedePublicar } from './puedePublicar'
 import styles from './EstadoVerificacion.module.css'
 
-const HORAS_LABORABLES_PLAZO = 48
+import { calcularFechaLimite } from './plazo'
+
 const horaFormatter = new Intl.DateTimeFormat('es-EC', {
   hour: '2-digit',
   minute: '2-digit',
@@ -42,19 +43,6 @@ const horaFormatter = new Intl.DateTimeFormat('es-EC', {
 function fechaYHora(fecha: Date): string | null {
   if (Number.isNaN(fecha.getTime())) return null
   return `${formatDate(fecha)} a las ${horaFormatter.format(fecha)}`
-}
-
-/** 48 horas laborables = 2 días hábiles (lunes a viernes) después del envío, a la misma hora. */
-function calcularFechaLimite(fechaIso: string): Date | null {
-  const fecha = new Date(fechaIso)
-  if (Number.isNaN(fecha.getTime())) return null
-  let diasHabiles = 0
-  while (diasHabiles < HORAS_LABORABLES_PLAZO / 24) {
-    fecha.setDate(fecha.getDate() + 1)
-    const dia = fecha.getDay()
-    if (dia !== 0 && dia !== 6) diasHabiles += 1
-  }
-  return fecha
 }
 
 interface PresentacionEstado {
