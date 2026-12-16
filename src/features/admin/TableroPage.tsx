@@ -4,8 +4,12 @@ import { Link } from 'react-router'
 import { PATHS } from '@/app/paths'
 import { useDatos } from '@/data'
 import { formatDate } from '@/lib/format'
-import { Badge, Card, PageHeader, Select } from '@/ui'
-import { EstadoConsulta, Plazo, useAhora } from './admin'
+import { Badge, Button, Card, PageHeader, Select } from '@/ui'
+import { Download } from 'lucide-react'
+import { EstadoConsulta, Plazo } from './admin'
+import { useAhora } from './useAhora'
+import { Graficos } from './Graficos'
+import { exportarReporte } from './exportar'
 import { cargarTablero, indicadores } from './indicadores'
 import s from './admin.module.css'
 
@@ -68,6 +72,13 @@ export default function TableroPage() {
               options={r.carreras.map((c) => ({ value: c, label: c }))}
               onChange={(e) => setCarrera(e.target.value)}
             />
+            <Button
+              variant="secondary"
+              icon={<Download size={18} />}
+              onClick={() => exportarReporte(r, periodo, carrera)}
+            >
+              Exportar reporte
+            </Button>
           </div>
         }
       />
@@ -101,6 +112,7 @@ export default function TableroPage() {
             detalle={r.moderacion.length + ' en moderación'}
           />
         </div>
+        <Graficos resumen={r} />
         <div className={s.inferior}>
           <Card title="Tiempo de verificación de empresas">
             {r.promedio === null ? (

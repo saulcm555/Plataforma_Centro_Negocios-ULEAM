@@ -1,16 +1,6 @@
-import { useEffect, useState } from 'react'
 import type { ResultadoDatos } from '@/data'
 import { Badge, Button, ErrorState, LoadingState } from '@/ui'
 import { calcularFechaLimite, horasHabiles } from '../empresa-registro/plazo'
-
-export function useAhora() {
-  const [ahora, setAhora] = useState(() => new Date())
-  useEffect(() => {
-    const timer = window.setInterval(() => setAhora(new Date()), 60000)
-    return () => window.clearInterval(timer)
-  }, [])
-  return ahora
-}
 
 export function Plazo({ envio, ahora }: { envio: string; ahora: Date }) {
   const limite = calcularFechaLimite(envio)

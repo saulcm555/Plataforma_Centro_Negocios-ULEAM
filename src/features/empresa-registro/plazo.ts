@@ -14,13 +14,13 @@ export function calcularFechaLimite(fechaIso: string): Date | null {
 
 // Contar solo el tramo de cada día laborable que cae dentro del intervalo.
 export function horasHabiles(desde: Date, hasta: Date) {
-  const inicio = new Date(desde)
+  let inicio = new Date(desde)
   let ms = 0
   while (inicio < hasta) {
     const fin = new Date(inicio)
     fin.setHours(24, 0, 0, 0)
     if (inicio.getDay() !== 0 && inicio.getDay() !== 6) ms += Math.min(+fin, +hasta) - +inicio
-    inicio.setTime(+fin)
+    inicio = fin
   }
   return ms / 3_600_000
 }
