@@ -48,6 +48,15 @@ export const FILTROS_VACIOS = {
 }
 
 export type Filtros = typeof FILTROS_VACIOS
+export const OPCIONES_MULTIPLES: Record<'tipo' | 'modalidad', Record<string, string>> = {
+  tipo: { Empleo: 'Empleo', Pasantía: 'Pasantía / prácticas' },
+  modalidad: { Presencial: 'Presencial', Híbrida: 'Híbrido', Remota: 'Remoto' },
+}
+export const OPCIONES_FECHA = [
+  { label: 'Cualquier fecha', value: '' },
+  { label: 'Últimos 7 días', value: 'semana' },
+  { label: 'Últimas 24 horas', value: 'hoy' },
+]
 const CONECTORES_BUSQUEDA = new Set(['de', 'del', 'en', 'y'])
 
 export function buscarVacantes(
@@ -65,8 +74,10 @@ export function buscarVacantes(
   const minimo = filtros.minimo ? parseMonto(filtros.minimo) : null
   const maximo = filtros.maximo ? parseMonto(filtros.maximo) : null
   const desde = new Date(hoy)
-  desde.setDate(desde.getDate() - (filtros.fecha === 'hoy' ? 0 : 7))
+  desde.setDate(desde.getDate() - (filtros.fecha === 'hoy' ? 0 : 6))
   const limite = hoyLocal(desde)
+  const tipos = filtros.tipo.split(',').filter(Boolean)
+  const modalidades = filtros.modalidad.split(',').filter(Boolean)
 
   return resultados
     .filter(({ vacante, empresa }) => {
@@ -93,9 +104,9 @@ export function buscarVacantes(
       return (
         palabras.every((palabra) => texto.includes(palabra)) &&
         (!filtros.area || vacante.area === filtros.area) &&
-        (!filtros.modalidad || vacante.modalidad === filtros.modalidad) &&
+        (!modalidades.length || modalidades.includes(vacante.modalidad)) &&
         coincideUbicacion &&
-        (!filtros.tipo || vacante.tipo === filtros.tipo) &&
+        (!tipos.length || tipos.includes(vacante.tipo)) &&
         (!filtros.fecha || vacante.fechaPublicacion >= limite) &&
         (!filtros.verificadas || empresa.estado === 'Aprobada') &&
         (minimo === null || (tope !== null && tope >= minimo)) &&

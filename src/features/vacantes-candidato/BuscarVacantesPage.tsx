@@ -1,4 +1,4 @@
-import { Search, SlidersHorizontal } from 'lucide-react'
+import { ChevronLeft, ChevronRight, MapPin, Search, SlidersHorizontal } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router'
 import { PATHS } from '@/app/paths'
@@ -12,14 +12,14 @@ import {
   LoadingState,
   Modal,
   PageHeader,
-  Select,
   TagChip,
-  TextField,
 } from '@/ui'
 import {
   buscarVacantes,
   cargarCatalogo,
   FILTROS_VACIOS,
+  OPCIONES_FECHA,
+  OPCIONES_MULTIPLES,
   REPOS_CATALOGO,
   type Filtros,
 } from './catalogo'
@@ -28,18 +28,15 @@ import { TarjetaVacante } from './TarjetaVacante'
 import styles from './vacantesCandidato.module.css'
 
 const CLAVES = Object.keys(FILTROS_VACIOS) as Array<keyof Filtros>
-const TITULOS_FILTRO: Record<keyof Filtros, string> = {
-  area: 'Área',
-  modalidad: 'Modalidad',
-  ubicacion: 'Ubicación',
-  tipo: 'Tipo',
-  minimo: 'Salario mínimo',
-  maximo: 'Salario máximo',
-  fecha: 'Publicación',
-  verificadas: 'Empresas verificadas',
-}
-const POR_PAGINA = 6
+const POR_PAGINA = 4
 const MIGAS = [{ label: 'Portal del candidato', to: PATHS.candidato.inicio }, { label: 'Vacantes' }]
+
+function paginasVisibles(pagina: number, total: number) {
+  if (total <= 5) return Array.from({ length: total }, (_, i) => i + 1)
+  if (pagina <= 3) return [1, 2, 3, 'fin', total]
+  if (pagina >= total - 2) return [1, 'inicio', total - 2, total - 1, total]
+  return [1, 'inicio', pagina - 1, pagina, pagina + 1, 'fin', total]
+}
 
 export default function BuscarVacantesPage() {
   const { user } = useSession()
@@ -57,8 +54,6 @@ export default function BuscarVacantesPage() {
   const orden = params.get('orden') ?? 'recientes'
   const filtros = { ...FILTROS_VACIOS }
   for (const clave of CLAVES) filtros[clave] = params.get(clave) ?? ''
-  const activos = CLAVES.filter((clave) => filtros[clave])
-  const claveFiltros = JSON.stringify(filtros)
   const resultados = buscarVacantes(datos?.resultados ?? [], consulta, filtros, orden)
   const totalPaginas = Math.max(1, Math.ceil(resultados.length / POR_PAGINA))
   const pagina = Math.min(
@@ -66,26 +61,55 @@ export default function BuscarVacantesPage() {
     Math.max(1, Number.parseInt(params.get('pagina') ?? '1', 10) || 1),
   )
   const inicio = (pagina - 1) * POR_PAGINA
-  const visibles = resultados.slice(inicio, inicio + POR_PAGINA)
   const areas = [
     ...new Set(
       (datos?.resultados ?? []).map(({ vacante }) => vacante.area).concat(filtros.area || []),
     ),
   ].sort()
-  const ubicaciones = [
-    ...new Set(
-      (datos?.resultados ?? [])
-        .map(({ vacante }) => vacante.ubicacion.split(',')[0]?.trim() ?? '')
-        .concat(
-          'Remoto',
-          filtros.ubicacion
-            ? [filtros.ubicacion.charAt(0).toUpperCase() + filtros.ubicacion.slice(1)]
-            : [],
-        ),
+  const ubicaciones = new Map([
+    ['manabi', 'Manabí (toda la provincia)'],
+    ['remoto', 'Remoto'],
+    ['chone', 'Chone, Manabí'],
+  ])
+  for (const { vacante } of datos?.resultados ?? []) {
+    const ciudad = vacante.ubicacion.split(',')[0]?.trim().toLowerCase()
+    if (ciudad && !ubicaciones.has(ciudad)) ubicaciones.set(ciudad, vacante.ubicacion)
+  }
+  if (filtros.ubicacion && !ubicaciones.has(filtros.ubicacion))
+    ubicaciones.set(filtros.ubicacion, filtros.ubicacion)
+
+  const activos = [
+    ...(['tipo', 'modalidad'] as const).flatMap((clave) =>
+      filtros[clave]
+        .split(',')
+        .filter(Boolean)
+        .map((valor) => ({
+          id: `${clave}-${valor}`,
+          etiqueta: OPCIONES_MULTIPLES[clave][valor] ?? valor,
+          quitar: () =>
+            actualizar({
+              [clave]: filtros[clave]
+                .split(',')
+                .filter((item) => item !== valor)
+                .join(','),
+            }),
+        })),
     ),
+    ...(['fecha', 'area', 'minimo', 'maximo', 'verificadas'] as const)
+      .filter((clave) => filtros[clave])
+      .map((clave) => ({
+        id: clave,
+        etiqueta: {
+          fecha:
+            OPCIONES_FECHA.find(({ value }) => value === filtros.fecha)?.label ?? filtros.fecha,
+          area: filtros.area,
+          minimo: `Salario mín. ${filtros.minimo}`,
+          maximo: `Salario máx. ${filtros.maximo}`,
+          verificadas: 'Empresas verificadas',
+        }[clave],
+        quitar: () => actualizar({ [clave]: '' }),
+      })),
   ]
-    .filter(Boolean)
-    .sort()
 
   function actualizar(cambios: Record<string, string>) {
     const siguientes = new URLSearchParams(params)
@@ -98,54 +122,89 @@ export default function BuscarVacantesPage() {
 
   function buscar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()
-    actualizar({ q: String(new FormData(evento.currentTarget).get('q') ?? '').trim() })
+    const campos = new FormData(evento.currentTarget)
+    actualizar({
+      q: String(campos.get('q') ?? '').trim(),
+      ubicacion: String(campos.get('ubicacion') ?? ''),
+    })
   }
 
-  const controles = {
-    iniciales: filtros,
-    areas,
-    ubicaciones,
-    aplicar: (valores: Filtros) => {
-      actualizar(valores)
-      setHoja(false)
-    },
-    limpiar: () => actualizar(FILTROS_VACIOS),
+  function irPagina(numero: number) {
+    actualizar({ pagina: numero === 1 ? '' : String(numero) })
   }
 
+  const filtrosSinUbicacion = { ...FILTROS_VACIOS, ubicacion: filtros.ubicacion }
   return (
     <div className={styles.pagina}>
-      <PageHeader
-        breadcrumbs={MIGAS}
-        title="Buscar vacantes"
-        description="Empleos y pasantías publicados en el Centro de Negocios."
-      />
+      <div className={styles.cabeceraPantalla}>
+        <PageHeader
+          breadcrumbs={MIGAS}
+          title="Buscar vacantes"
+          description="Empleos y pasantías publicados por empresas verificadas por el Centro de Negocios."
+        />
+      </div>
       <form
+        key={`${consulta}:${filtros.ubicacion}`}
         className={styles.buscador}
         role="search"
         aria-label="Buscar en el catálogo de vacantes"
         onSubmit={buscar}
       >
-        <TextField
-          key={consulta}
-          name="q"
-          type="search"
-          label="¿Qué buscas?"
-          placeholder="Cargo, empresa o palabra clave"
-          defaultValue={consulta}
-          maxLength={80}
-          icon={<Search size={18} />}
-        />
-        <Button type="submit" icon={<Search size={17} />}>
+        <label className={styles.entradaBusqueda}>
+          <Search size={18} aria-hidden="true" />
+          <span className="visually-hidden">Cargo o palabra clave</span>
+          <input
+            name="q"
+            type="search"
+            enterKeyHint="search"
+            placeholder="Cargo o palabra clave"
+            defaultValue={consulta}
+            maxLength={80}
+          />
+        </label>
+        <label className={styles.ubicacionBusqueda}>
+          <MapPin size={18} aria-hidden="true" />
+          <span className="visually-hidden">Ubicación</span>
+          <select name="ubicacion" defaultValue={filtros.ubicacion}>
+            <option value="">Todas las ubicaciones</option>
+            {[...ubicaciones].map(([valor, etiqueta]) => (
+              <option key={valor} value={valor}>
+                {etiqueta}
+              </option>
+            ))}
+          </select>
+        </label>
+        <Button type="submit" icon={<Search size={16} />}>
           Buscar
         </Button>
       </form>
       <div className={styles.catalogo}>
         <aside className={styles.filtrosEscritorio} aria-label="Refinar resultados">
-          <Card title="Filtros" compact>
-            <FiltrosVacantes key={claveFiltros} {...controles} />
+          <Card compact className={styles.panelFiltros}>
+            <FiltrosVacantes
+              iniciales={filtros}
+              areas={areas}
+              aplicar={actualizar}
+              limpiar={() => actualizar(filtrosSinUbicacion)}
+            />
           </Card>
         </aside>
         <section className={styles.resultados} aria-label="Resultados de vacantes">
+          {activos.length > 0 && (
+            <div className={styles.filtrosActivos}>
+              <div className={styles.etiquetas} aria-label="Filtros activos">
+                <span>Filtros activos:</span>
+                {activos.map(({ id, etiqueta, quitar }) => (
+                  <TagChip key={id} onRemove={quitar}>
+                    {etiqueta}
+                  </TagChip>
+                ))}
+              </div>
+              <Button variant="tertiary" size="sm" onClick={() => actualizar(FILTROS_VACIOS)}>
+                Limpiar todo
+              </Button>
+            </div>
+          )}
           <div className={styles.barraResultados}>
             <Button
               className={styles.filtrosMoviles}
@@ -155,36 +214,22 @@ export default function BuscarVacantesPage() {
             >
               Filtros{activos.length ? ` (${activos.length})` : ''}
             </Button>
-            <Select
-              label="Ordenar por"
-              options={[
-                { label: 'Más recientes', value: 'recientes' },
-                { label: 'Mayor salario', value: 'salario' },
-                { label: 'Próximas a cerrar', value: 'cierre' },
-              ]}
-              value={orden}
-              onChange={(e) => actualizar({ orden: e.target.value })}
-            />
+            {datos && estado !== 'error' && (
+              <p className={styles.conteoResultados} role="status">
+                <strong>{resultados.length}</strong>{' '}
+                {resultados.length === 1 ? 'vacante encontrada' : 'vacantes encontradas'}
+                {consulta ? ` para “${consulta}”` : ''}
+              </p>
+            )}
+            <label className={styles.ordenResultados}>
+              <span>Ordenar por:</span>
+              <select value={orden} onChange={(e) => actualizar({ orden: e.target.value })}>
+                <option value="recientes">Más recientes</option>
+                <option value="salario">Mayor salario</option>
+                <option value="cierre">Próximas a cerrar</option>
+              </select>
+            </label>
           </div>
-          {activos.length > 0 && (
-            <div className={styles.etiquetas} aria-label="Filtros activos">
-              {activos.map((clave) => {
-                const valor =
-                  clave === 'verificadas'
-                    ? ''
-                    : clave === 'fecha'
-                      ? filtros.fecha === 'hoy'
-                        ? 'Hoy'
-                        : 'Últimos 7 días'
-                      : filtros[clave]
-                return (
-                  <TagChip key={clave} onRemove={() => actualizar({ [clave]: '' })}>
-                    {`${TITULOS_FILTRO[clave]}${valor ? ` · ${valor}` : ''}`}
-                  </TagChip>
-                )
-              })}
-            </div>
-          )}
           {estado === 'cargando' && !datos && <LoadingState label="Cargando vacantes…" />}
           {estado === 'error' && (
             <ErrorState
@@ -195,11 +240,6 @@ export default function BuscarVacantesPage() {
           )}
           {datos && estado !== 'error' && (
             <>
-              <p className={styles.secundario} role="status">
-                {resultados.length}{' '}
-                {resultados.length === 1 ? 'vacante encontrada' : 'vacantes encontradas'}
-                {consulta ? ` para «${consulta}»` : ''}
-              </p>
               {resultados.length === 0 ? (
                 <EmptyState
                   title="No encontramos vacantes"
@@ -212,7 +252,7 @@ export default function BuscarVacantesPage() {
                 />
               ) : (
                 <div className={styles.tarjetas}>
-                  {visibles.map(({ vacante, empresa }) => (
+                  {resultados.slice(inicio, inicio + POR_PAGINA).map(({ vacante, empresa }) => (
                     <TarjetaVacante
                       key={vacante.id}
                       vacante={vacante}
@@ -228,21 +268,38 @@ export default function BuscarVacantesPage() {
                   <Button
                     variant="secondary"
                     size="sm"
+                    aria-label="Página anterior"
                     disabled={pagina === 1}
-                    onClick={() => actualizar({ pagina: String(pagina - 1) })}
+                    onClick={() => irPagina(pagina - 1)}
                   >
-                    Anterior
+                    <ChevronLeft size={16} aria-hidden="true" />
                   </Button>
-                  <span aria-live="polite">
-                    {pagina} de {totalPaginas}
-                  </span>
+                  {paginasVisibles(pagina, totalPaginas).map((numero) =>
+                    typeof numero === 'number' ? (
+                      <Button
+                        key={numero}
+                        size="sm"
+                        variant={numero === pagina ? 'primary' : 'secondary'}
+                        aria-current={numero === pagina ? 'page' : undefined}
+                        aria-label={`Página ${numero}`}
+                        onClick={() => irPagina(numero)}
+                      >
+                        {numero}
+                      </Button>
+                    ) : (
+                      <span key={numero} aria-hidden="true">
+                        …
+                      </span>
+                    ),
+                  )}
                   <Button
                     variant="secondary"
                     size="sm"
+                    aria-label="Página siguiente"
                     disabled={pagina === totalPaginas}
-                    onClick={() => actualizar({ pagina: String(pagina + 1) })}
+                    onClick={() => irPagina(pagina + 1)}
                   >
-                    Siguiente
+                    <ChevronRight size={16} aria-hidden="true" />
                   </Button>
                 </nav>
               )}
@@ -250,8 +307,28 @@ export default function BuscarVacantesPage() {
           )}
         </section>
       </div>
-      <Modal open={hoja} onClose={() => setHoja(false)} title="Filtros" size="sheet">
-        <FiltrosVacantes key={claveFiltros} {...controles} />
+      <Modal
+        open={hoja}
+        onClose={() => setHoja(false)}
+        title="Filtros"
+        size="sheet"
+        className={styles.hojaFiltros}
+      >
+        <FiltrosVacantes
+          movil
+          ubicaciones={ubicaciones}
+          key={JSON.stringify(filtros)}
+          iniciales={filtros}
+          areas={areas}
+          aplicar={(valores) => {
+            actualizar(valores)
+            setHoja(false)
+          }}
+          limpiar={() => actualizar(FILTROS_VACIOS)}
+          contar={(valores) =>
+            buscarVacantes(datos?.resultados ?? [], consulta, valores, orden).length
+          }
+        />
       </Modal>
     </div>
   )

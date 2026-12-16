@@ -54,11 +54,10 @@ describe('F4 del candidato', () => {
     await screen.findByRole('heading', { name: 'No encontramos vacantes' })
     await user.click(screen.getByRole('button', { name: 'Limpiar filtros' }))
     await screen.findByRole('link', { name: 'Desarrollador/a Frontend Junior' })
-    await user.type(screen.getByRole('textbox', { name: 'Mínimo' }), '1000')
-    await user.type(screen.getByRole('textbox', { name: 'Máximo' }), '500')
-    await user.click(screen.getByRole('button', { name: 'Aplicar filtros' }))
+    await user.type(screen.getByRole('textbox', { name: 'Salario mín.' }), '1000')
+    await user.type(screen.getByRole('textbox', { name: 'Salario máx.' }), '500{Enter}')
     expect(screen.getByText('El salario mínimo no puede ser mayor que el máximo.')).toBeVisible()
-    expect(screen.getByRole('textbox', { name: 'Máximo' })).toHaveFocus()
+    expect(screen.getByRole('textbox', { name: 'Salario máx.' })).toHaveFocus()
 
     const moderada = SEMILLAS.vacantes.find((item) => item.estado === 'EnModeracion')!
     expect(screen.queryByRole('link', { name: moderada.titulo })).toBeNull()

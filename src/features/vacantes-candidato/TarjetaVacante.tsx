@@ -1,11 +1,10 @@
-import { BadgeCheck, Briefcase, CalendarDays, MapPin, Wallet } from 'lucide-react'
+import { BadgeCheck, Briefcase, Clock, DollarSign, MapPin, Sparkles } from 'lucide-react'
 import { Link } from 'react-router'
 import { PATHS } from '@/app/paths'
 import type { Candidato } from '@/data'
 import { evaluarAfinidad } from '@/data/afinidad'
-import { tonoAfinidad } from '@/features/vacantes-empresa/ats'
+import { haceDias } from '@/features/perfil/perfil'
 import { mostrarSalario } from '@/features/vacantes-empresa/vacantesEmpresa'
-import { formatIsoDate } from '@/lib/format'
 import { Avatar, Badge, Card } from '@/ui'
 import type { ResultadoVacante } from './catalogo'
 import { GuardarVacante } from './GuardarVacante'
@@ -57,7 +56,7 @@ export function TarjetaVacante({ vacante, empresa, candidato, busqueda }: Props)
           {vacante.modalidad}
         </li>
         <li>
-          <Wallet size={16} aria-hidden="true" />
+          <DollarSign size={16} aria-hidden="true" />
           {mostrarSalario(vacante)}
         </li>
       </ul>
@@ -69,12 +68,12 @@ export function TarjetaVacante({ vacante, empresa, candidato, busqueda }: Props)
       </div>
       <div className={styles.pieTarjeta}>
         <span>
-          <CalendarDays size={15} aria-hidden="true" /> Publicada el{' '}
-          <time dateTime={vacante.fechaPublicacion}>{formatIsoDate(vacante.fechaPublicacion)}</time>
+          <Clock size={15} aria-hidden="true" /> Publicada{' '}
+          <time dateTime={vacante.fechaPublicacion}>{haceDias(vacante.fechaPublicacion)}</time>
         </span>
         {afinidad !== null && (
-          <Badge tone={tonoAfinidad(afinidad)} withDot={false}>
-            {afinidad} % de afinidad
+          <Badge tone={afinidad >= 70 ? 'success' : 'neutral'} withDot={false}>
+            <Sparkles size={13} aria-hidden="true" /> {afinidad} % afín a tu perfil
           </Badge>
         )}
       </div>
