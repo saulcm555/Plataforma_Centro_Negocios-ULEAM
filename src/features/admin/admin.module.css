@@ -1,3 +1,17 @@
+.formulario {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+.formulario fieldset {
+  min-width: 0;
+}
+.formulario fieldset > div {
+  flex-wrap: wrap;
+}
+.formulario label span {
+  font: var(--text-small);
+}
 .cola {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

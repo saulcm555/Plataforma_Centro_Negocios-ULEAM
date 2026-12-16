@@ -17,6 +17,7 @@ import { descargarCsv } from './exportar'
 import { pendientesPorPlazo } from './indicadores'
 import { calcularFechaLimite } from '../empresa-registro/plazo'
 import s from './admin.module.css'
+import { DecisionEmpresa } from './DecisionEmpresa'
 
 const etiquetas = { Pendiente: 'Pendientes', Aprobada: 'Aprobadas', Rechazada: 'Rechazadas' }
 const documentos = {
@@ -94,9 +95,11 @@ function Ficha({ empresa: e, cerrar }: { empresa: Empresa; cerrar: () => void })
           </div>
         )}
       </Modal>
-      {e.estado !== 'Pendiente' && (
+      {e.estado === 'Pendiente' ? (
+        <DecisionEmpresa empresa={e} />
+      ) : (
         <div>
-          <strong>{e.estado}</strong>
+          <strong>{e.devueltaParaCambios ? 'Devuelta para cambios' : e.estado}</strong>
           {e.fechaRevision && <p>Revisada el {fecha(e.fechaRevision)}</p>}
           <p>{e.motivoRechazo}</p>
         </div>
@@ -127,7 +130,7 @@ export default function VerificarEmpresasPage() {
         e.razonSocial,
         e.ruc,
         fecha(e.fechaEnvio),
-        e.estado,
+        e.devueltaParaCambios ? 'Devuelta para cambios' : e.estado,
         calcularFechaLimite(e.fechaEnvio)?.toLocaleString('es-EC') ?? '',
         e.fechaRevision ? fecha(e.fechaRevision) : '',
         e.motivoRechazo ?? '',
@@ -169,13 +172,17 @@ export default function VerificarEmpresasPage() {
                 e.estado === 'Pendiente' ? (
                   <Plazo envio={e.fechaEnvio} ahora={ahora} />
                 ) : (
-                  <Badge tone={e.estado === 'Aprobada' ? 'success' : 'danger'}>{e.estado}</Badge>
+                  <Badge tone={e.estado === 'Aprobada' ? 'success' : 'danger'}>
+                    {e.devueltaParaCambios ? 'Devuelta' : e.estado}
+                  </Badge>
                 ),
             },
           ]}
         />
       </div>
-      {actual && <Ficha key={actual.id} empresa={actual} cerrar={() => setId('')} />}
+      {actual && (
+        <Ficha key={actual.id + actual.fechaEnvio} empresa={actual} cerrar={() => setId('')} />
+      )}
     </div>
   ) : (
     <EmptyState title={'No hay empresas ' + etiquetas[tab].toLowerCase()} />
