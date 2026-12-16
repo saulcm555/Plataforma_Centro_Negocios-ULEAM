@@ -227,6 +227,11 @@
   writing-mode: vertical-rl;
   justify-self: center;
 }
+.datosCarrera {
+  margin-top: var(--space-2);
+  font: var(--text-small);
+  color: var(--color-text-secondary);
+}
 .carrera {
   display: flex;
   justify-content: space-between;

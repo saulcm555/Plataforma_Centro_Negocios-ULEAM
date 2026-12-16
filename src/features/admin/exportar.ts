@@ -38,7 +38,7 @@ export function exportarReporte(r: Resumen, periodo: string, carrera: string) {
     ['Verificadas en plazo (%)', r.cumplimiento ?? 'Sin datos'],
     ['Postulaciones', r.total],
     ...r.serie.map((m) => [m.mes, m.total]),
-    ['Carrera', 'Inserción (%)'],
-    ...r.insercion.map((g) => [g.nombre, g.porcentaje]),
+    ['Carrera', 'Postulaciones', 'Postulantes', 'Seleccionados', 'Inserción (%)'],
+    ...r.insercion.map((g) => [g.nombre, g.postulaciones, g.total, g.seleccionados, g.porcentaje]),
   ])
 }

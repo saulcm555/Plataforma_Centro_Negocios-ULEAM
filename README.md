@@ -138,7 +138,7 @@ const form = useForm({
 | F2 Empresa y verificación | B1, B2 | `/registro/empresa`, `/empresa` | Anexo A.3 y SOP fase 4 | 4 |
 | F3 Perfil y hoja de vida | C1 Inicio del candidato, C2 Perfil por competencias y certificados, C3 Hoja de vida en PDF | `/candidato`, `/candidato/perfil`, `/candidato/hoja-de-vida` | Módulo Perfiles de candidatos; §10.2 | 5 |
 | F4 Vacantes y ATS | B3, Mis vacantes, B4 | `/empresa/vacantes*`, `/empresa/postulantes` | Vacantes y pasantías, Postulaciones y ATS, §10.3 | 6 |
-| F2 y F4 Administración | D1 Tablero, D2 Verificación de empresas, D3 Moderación de vacantes | `/admin`, `/admin/empresas`, `/admin/vacantes` | Administración y reportes, SOP fase 4 (48 h laborables), §10.3 | 8 |
+| F2 y F4 Administración | D1 Tablero y reportes por carrera, D2 Verificación de empresas, D3 Moderación de vacantes | `/admin`, `/admin/reportes`, `/admin/empresas`, `/admin/vacantes` | Administración y reportes, SOP fase 4 (48 h laborables), §10.3 | 8 |
 | F4 Búsqueda y postulación del candidato | C4–C7, M2 y M4 | `/candidato/vacantes`, `/candidato/vacantes/:id`, `/candidato/postulaciones` | Vacantes y pasantías, Postulaciones y ATS; §10.3 y §10.5 | 7 |
 | Adicional | E1 Ferias y eventos; afinidad con IA responsable (C5) | `/candidato/eventos`, `/candidato/vacantes/:id` | Etapas 2–4; §10.5 IA responsable | 4, 7 |
 

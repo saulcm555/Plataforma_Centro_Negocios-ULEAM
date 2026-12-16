@@ -3,7 +3,13 @@ import { Button, Card, DataTable } from '@/ui'
 import type { Resumen } from './indicadores'
 import s from './admin.module.css'
 
-export function Graficos({ resumen: r }: { resumen: Resumen }) {
+export function Graficos({
+  resumen: r,
+  mostrarDetalle = false,
+}: {
+  resumen: Resumen
+  mostrarDetalle?: boolean
+}) {
   const [tabla, setTabla] = useState(false)
   const max = Math.max(1, ...r.serie.map((m) => m.total))
   return (
@@ -56,6 +62,12 @@ export function Graficos({ resumen: r }: { resumen: Resumen }) {
             <div className={s.medidor}>
               <div style={{ width: g.porcentaje + '%' }} />
             </div>
+            {mostrarDetalle && (
+              <p className={s.datosCarrera}>
+                Postulaciones: {g.postulaciones} · Postulantes: {g.total} · Seleccionados:{' '}
+                {g.seleccionados}
+              </p>
+            )}
           </div>
         ))}
         {!r.insercion.length && <p>Sin postulantes para esta selección.</p>}

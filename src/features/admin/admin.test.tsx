@@ -1,7 +1,8 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
-import { describe, expect, it, beforeEach } from 'vitest'
+import { describe, expect, it, beforeEach, vi } from 'vitest'
+import { PATHS } from '@/app/paths'
 import { empresasRepo, vacantesRepo, SEMILLAS, type Vacante } from '@/data'
 import { ToastProvider } from '@/ui'
 import { SESSION_STORAGE_KEY, SessionProvider } from '@/auth/SessionProvider'
@@ -32,6 +33,17 @@ function abrir(pagina: React.ReactNode, ruta = '/admin') {
 beforeEach(() => localStorage.clear())
 
 describe('D1 · tablero', () => {
+  it('abre los reportes de D1 y distingue postulaciones de personas por carrera', async () => {
+    vi.setSystemTime(new Date(2026, 11, 15, 18))
+    try {
+      const user = abrir(<TableroPage />, PATHS.admin.reportes)
+      expect(await screen.findByRole('heading', { name: 'Reportes por carrera' })).toBeVisible()
+      await user.selectOptions(screen.getByLabelText('Carrera'), 'Comercio Exterior')
+      expect(screen.getByText('Postulaciones: 3 · Postulantes: 1 · Seleccionados: 1')).toBeVisible()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
   it('conserva las cifras generales al filtrar las postulaciones por carrera', async () => {
     const datos = await cargarTablero()
     const hoy = new Date(2026, 11, 15, 18)

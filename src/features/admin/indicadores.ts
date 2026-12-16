@@ -55,7 +55,13 @@ export function indicadores(
       const seleccionados = new Set(
         grupo.filter((p) => p.estado === 'Seleccionada').map((p) => p.candidatoId),
       ).size
-      return { nombre, total, porcentaje: total ? Math.round((100 * seleccionados) / total) : 0 }
+      return {
+        nombre,
+        total,
+        seleccionados,
+        postulaciones: grupo.length,
+        porcentaje: total ? Math.round((100 * seleccionados) / total) : 0,
+      }
     })
     .filter((g) => g.total)
     .sort((a, b) => b.porcentaje - a.porcentaje)

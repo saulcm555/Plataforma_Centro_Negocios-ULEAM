@@ -7,7 +7,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useMatch } from 'react-router'
 import { PATHS } from '@/app/paths'
 import { useDatos } from '@/data'
 import { formatDate } from '@/lib/format'
@@ -51,6 +51,7 @@ export default function TableroPage() {
   const [meses, setMeses] = useState(6)
   const [carrera, setCarrera] = useState('')
   const [verTodo, setVerTodo] = useState(false)
+  const reportes = !!useMatch(PATHS.admin.reportes)
   const ahora = useAhora()
   if (!consulta.datos || consulta.estado === 'error') return <EstadoConsulta consulta={consulta} />
   const r = indicadores(consulta.datos, ahora, meses, carrera)
@@ -83,8 +84,12 @@ export default function TableroPage() {
   return (
     <div className={s.admin}>
       <PageHeader
-        title="Tablero de indicadores"
-        breadcrumbs={[{ label: 'Administración' }, { label: 'Tablero' }]}
+        title={reportes ? 'Reportes por carrera' : 'Tablero de indicadores'}
+        breadcrumbs={
+          reportes
+            ? [{ label: 'Tablero', to: PATHS.admin.inicio }, { label: 'Reportes por carrera' }]
+            : [{ label: 'Administración' }, { label: 'Tablero' }]
+        }
         description={'Resumen del núcleo de empleo · ' + periodo}
         actions={
           <div className={s.filtros}>
@@ -114,77 +119,81 @@ export default function TableroPage() {
           </div>
         }
       />
-      <div className={s.bloques}>
-        <div className={s.cifras}>
-          <Indicador
-            icon={Users}
-            titulo="Usuarios registrados"
-            valor={r.usuarios}
-            detalle={r.altas + ' altas en el período'}
-            tono={s.exito}
-          />
-          <Indicador
-            icon={ShieldCheck}
-            titulo="Empresas aprobadas"
-            valor={r.aprobadas}
-            detalle={r.nuevas + ' nuevas en el período'}
-            tono={s.exito}
-          />
-          <Indicador
-            icon={Clock}
-            titulo="Verificaciones pendientes"
-            valor={r.pendientes.length}
-            detalle={r.urgentes + ' vencidas o por vencer en 12 h'}
-            tono={s.aviso}
-          />
-          <Indicador
-            icon={BriefcaseBusiness}
-            titulo="Vacantes activas"
-            valor={r.activas}
-            detalle={r.moderacion.length + ' en moderación'}
-          />
-        </div>
-        <Graficos resumen={r} />
-        <div className={s.inferior}>
-          <Card title="Tiempo de verificación de empresas">
-            {r.promedio === null ? (
-              <p>Sin aprobaciones en este período.</p>
-            ) : (
-              <>
-                <p>
-                  <strong className={s.valor}>{r.promedio} h</strong> promedio · meta ≤ 48 h
-                  laborables
-                </p>
-                <progress
-                  value={r.cumplimiento ?? 0}
-                  max={100}
-                  aria-label="Porcentaje dentro del plazo"
-                />
-                <strong className={s.exito}>
-                  {r.cumplimiento} % de empresas verificadas dentro del plazo
-                </strong>
-              </>
-            )}
-          </Card>
-          <Card
-            title="Requiere atención"
-            actions={
-              <Button variant="tertiary" size="sm" onClick={() => setVerTodo(true)}>
-                Ver todo
-              </Button>
-            }
-          >
-            {tareas(false)}
-            <Modal
-              title="Empresas y vacantes pendientes"
-              open={verTodo}
-              onClose={() => setVerTodo(false)}
+      {reportes ? (
+        <Graficos resumen={r} mostrarDetalle />
+      ) : (
+        <div className={s.bloques}>
+          <div className={s.cifras}>
+            <Indicador
+              icon={Users}
+              titulo="Usuarios registrados"
+              valor={r.usuarios}
+              detalle={r.altas + ' altas en el período'}
+              tono={s.exito}
+            />
+            <Indicador
+              icon={ShieldCheck}
+              titulo="Empresas aprobadas"
+              valor={r.aprobadas}
+              detalle={r.nuevas + ' nuevas en el período'}
+              tono={s.exito}
+            />
+            <Indicador
+              icon={Clock}
+              titulo="Verificaciones pendientes"
+              valor={r.pendientes.length}
+              detalle={r.urgentes + ' vencidas o por vencer en 12 h'}
+              tono={s.aviso}
+            />
+            <Indicador
+              icon={BriefcaseBusiness}
+              titulo="Vacantes activas"
+              valor={r.activas}
+              detalle={r.moderacion.length + ' en moderación'}
+            />
+          </div>
+          <Graficos resumen={r} />
+          <div className={s.inferior}>
+            <Card title="Tiempo de verificación de empresas">
+              {r.promedio === null ? (
+                <p>Sin aprobaciones en este período.</p>
+              ) : (
+                <>
+                  <p>
+                    <strong className={s.valor}>{r.promedio} h</strong> promedio · meta ≤ 48 h
+                    laborables
+                  </p>
+                  <progress
+                    value={r.cumplimiento ?? 0}
+                    max={100}
+                    aria-label="Porcentaje dentro del plazo"
+                  />
+                  <strong className={s.exito}>
+                    {r.cumplimiento} % de empresas verificadas dentro del plazo
+                  </strong>
+                </>
+              )}
+            </Card>
+            <Card
+              title="Requiere atención"
+              actions={
+                <Button variant="tertiary" size="sm" onClick={() => setVerTodo(true)}>
+                  Ver todo
+                </Button>
+              }
             >
-              {tareas(true)}
-            </Modal>
-          </Card>
+              {tareas(false)}
+              <Modal
+                title="Empresas y vacantes pendientes"
+                open={verTodo}
+                onClose={() => setVerTodo(false)}
+              >
+                {tareas(true)}
+              </Modal>
+            </Card>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   )
 }

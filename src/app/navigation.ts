@@ -1,6 +1,7 @@
 import {
   Briefcase,
   CalendarDays,
+  ChartColumn,
   ClipboardCheck,
   FilePlus2,
   FileText,
@@ -45,6 +46,7 @@ export const NAVIGATION: Record<Role, readonly NavItem[]> = {
     { to: PATHS.admin.inicio, label: 'Tablero', icon: LayoutDashboard, end: true },
     { to: PATHS.admin.empresas, label: 'Verificar empresas', icon: ShieldCheck },
     { to: PATHS.admin.vacantes, label: 'Moderar vacantes', icon: ClipboardCheck },
+    { to: PATHS.admin.reportes, label: 'Reportes por carrera', icon: ChartColumn },
   ],
 }
 

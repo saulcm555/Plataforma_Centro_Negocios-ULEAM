@@ -189,6 +189,11 @@ export const routes: RouteObject[] = [
         // Parte 8 – Stalin
         indexPage('Tablero', () => import('@/features/admin/TableroPage')),
         page(
+          PATHS.admin.reportes,
+          'Reportes por carrera',
+          () => import('@/features/admin/TableroPage'),
+        ),
+        page(
           PATHS.admin.empresas,
           'Verificar empresas',
           () => import('@/features/admin/VerificarEmpresasPage'),
