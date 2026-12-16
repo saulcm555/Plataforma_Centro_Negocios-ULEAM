@@ -16,18 +16,85 @@
 }
 
 /*
- * Azul muy claro que se funde con el gris de la página en el último 40 %: da identidad al
- * inicio sin competir con la búsqueda y evita un corte recto entre dos tonos casi iguales.
+ * Hero en azul institucional (del 700 al 900, como un degradado diagonal) con ondas, arco rojo y
+ * círculo de fondo. Los elementos sobre él son de «vidrio»: blanco translúcido con desenfoque.
+ * Abajo se funde con el gris de la página para que no haya un corte recto entre los dos tonos.
  */
 .hero {
-  background: linear-gradient(to bottom, var(--brand-blue-50) 60%, var(--color-surface-page) 100%);
+  --_glass: color-mix(in srgb, var(--neutral-0) 10%, transparent);
+  --_glass-strong: color-mix(in srgb, var(--neutral-0) 14%, transparent);
+  --_glass-border: color-mix(in srgb, var(--neutral-0) 30%, transparent);
+  --_fade: 7rem;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(
+    120deg,
+    var(--brand-blue-700) 0%,
+    var(--brand-blue-800) 55%,
+    var(--brand-blue-900) 100%
+  );
+  color: var(--neutral-0);
+}
+
+/* Fundido inferior: pasa por un azul muy claro antes del gris para que el cambio sea suave. */
+.hero::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 0;
+  height: var(--_fade);
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    color-mix(in srgb, var(--brand-blue-100) 55%, transparent) 60%,
+    var(--color-surface-page) 100%
+  );
+  pointer-events: none;
+}
+
+/* Sobre el azul, el contorno de foco azul no se vería: se vuelve blanco (salvo en el buscador). */
+.hero :focus-visible {
+  outline-color: var(--neutral-0);
+}
+
+.hero .search :focus-visible {
+  outline-color: var(--color-border-focus);
+}
+
+.heroDecoration {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.waveLight {
+  fill: color-mix(in srgb, var(--neutral-0) 7%, transparent);
+}
+
+.waveDark {
+  fill: color-mix(in srgb, var(--brand-blue-900) 45%, transparent);
+}
+
+.decorArc {
+  fill: none;
+  stroke: var(--brand-red-700);
+  stroke-width: 84;
+}
+
+.decorCircle {
+  fill: color-mix(in srgb, var(--brand-blue-100) 40%, transparent);
 }
 
 .heroInner {
   display: grid;
   gap: var(--space-12);
   align-items: center;
-  padding-block: var(--space-12) var(--space-16);
+  /* El margen inferior deja el contenido fuera del fundido, donde el texto blanco no se leería. */
+  padding-block: var(--space-12) calc(var(--_fade) + var(--space-6));
 }
 
 .heroCopy {
@@ -42,25 +109,73 @@
   align-self: flex-start;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-1) var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--_glass-border);
   border-radius: var(--radius-full);
-  background: var(--brand-red-50);
-  color: var(--brand-red-800);
+  background: var(--_glass);
+  backdrop-filter: blur(8px);
+  color: var(--neutral-0);
   font: var(--text-overline);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
+/* Titular en tres tiempos: entrada ligera, la marca en grande entre comillas y el cierre. */
 .heroTitle {
-  font: var(--text-h1);
-  color: var(--color-text-primary);
-  max-width: 18ch;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-heading);
+  color: var(--neutral-0);
+}
+
+.titleLead {
+  font-size: clamp(2.125rem, 1.4rem + 3vw, 3.25rem);
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.titleLead em {
+  font-style: italic;
+  font-weight: 700;
+  color: var(--brand-blue-100);
+}
+
+.titleWord {
+  font-size: clamp(3rem, 1.6rem + 5vw, 5.25rem);
+  font-weight: 800;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.titleQuote {
+  display: inline-block;
+  font-size: 0.6em;
+  font-style: italic;
+  vertical-align: top;
+  color: var(--brand-blue-100);
+}
+
+.titleClose {
+  margin-top: var(--space-2);
+  font-size: clamp(1.375rem, 1rem + 1.4vw, 2.125rem);
+  font-weight: 700;
+  line-height: 1.2;
 }
 
 .heroText {
   font: var(--text-body-lg);
-  color: var(--color-text-secondary);
+  color: color-mix(in srgb, var(--neutral-0) 88%, transparent);
   max-width: 58ch;
+}
+
+/* Marco de vidrio alrededor del buscador blanco. */
+.searchFrame {
+  padding: var(--space-2);
+  border: 1px solid var(--_glass-border);
+  border-radius: calc(var(--radius-lg) + var(--space-2));
+  background: var(--_glass);
+  backdrop-filter: blur(8px);
 }
 
 /* Buscador: una sola barra con dos campos y el botón (en móvil se apila). */
@@ -138,7 +253,7 @@
 
 .frequentLabel {
   font: var(--text-small-strong);
-  color: var(--neutral-700);
+  color: var(--neutral-0);
 }
 
 .frequentList {
@@ -155,16 +270,21 @@
   gap: var(--space-1);
   min-height: var(--target-min);
   padding: var(--space-1) var(--space-4);
-  border: 1px solid var(--color-border-strong);
+  border: 1px solid var(--_glass-border);
   border-radius: var(--radius-full);
-  color: var(--neutral-800);
+  background: var(--_glass);
+  backdrop-filter: blur(8px);
+  color: var(--neutral-0);
   font: var(--text-small-strong);
   text-decoration: none;
+  transition:
+    background-color var(--duration-base) var(--ease-out),
+    color var(--duration-base) var(--ease-out);
 }
 
 .frequentChip:hover {
-  border-color: var(--color-action-primary);
-  background: var(--color-action-subtle);
+  border-color: var(--neutral-0);
+  background: var(--neutral-0);
   color: var(--color-action-text);
 }
 
@@ -175,7 +295,7 @@
   list-style: none;
   padding: 0;
   font: var(--text-small-strong);
-  color: var(--neutral-800);
+  color: var(--neutral-0);
 }
 
 .trust li {
@@ -184,21 +304,63 @@
   gap: var(--space-2);
 }
 
-.trust svg {
-  color: var(--success-700);
+.trustIcon {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--brand-lime-500);
+  color: var(--brand-blue-900);
 }
 
-/* ---------- Visual del hero: conexión ULEAM (Figma A1) ---------- */
-.connection {
+/* ---------- Visual del hero: conexión ULEAM (Figma A1), en vidrio ---------- */
+/* Escenario: dos placas inclinadas detrás de la tarjeta, que el vidrio difumina. */
+.connectionStage {
+  position: relative;
   display: none;
+}
+
+.connectionStage::before,
+.connectionStage::after {
+  content: '';
+  position: absolute;
+  border: 1px solid var(--_glass-border);
+  border-radius: var(--radius-xl);
+  background: var(--_glass-strong);
+  pointer-events: none;
+}
+
+.connectionStage::before {
+  inset-block-start: calc(var(--space-12) * -1);
+  inset-inline-start: calc(var(--space-8) * -1);
+  width: 128px;
+  height: 128px;
+  rotate: -12deg;
+}
+
+.connectionStage::after {
+  inset-block-end: calc(var(--space-10) * -1);
+  inset-inline-end: calc(var(--space-6) * -1);
+  width: 160px;
+  height: 112px;
+  rotate: 8deg;
+}
+
+.connection {
+  position: relative;
+  z-index: 1;
+  display: flex;
   flex-direction: column;
   gap: var(--space-6);
   margin: 0;
   padding: var(--space-8);
-  border: 1px solid var(--color-border-default);
+  border: 1px solid var(--_glass-border);
   border-radius: var(--radius-xl);
-  background: var(--color-surface-card);
-  box-shadow: var(--elevation-2);
+  background: var(--_glass);
+  backdrop-filter: blur(16px);
+  box-shadow: var(--elevation-3);
 }
 
 .connectionHeader {
@@ -207,9 +369,13 @@
   gap: var(--space-1);
 }
 
+.connection .sectionOverline {
+  color: var(--brand-blue-100);
+}
+
 .connectionTitle {
   font: var(--text-h4);
-  color: var(--color-text-primary);
+  color: var(--neutral-0);
 }
 
 .connectionDiagram {
@@ -234,18 +400,20 @@
 .connectionNode strong,
 .connectionHub strong {
   font: var(--text-small-strong);
-  color: var(--color-text-primary);
+  color: var(--neutral-0);
 }
 
 .connectionNode small,
 .connectionHub small {
   font: var(--text-caption);
-  color: var(--color-text-secondary);
+  color: color-mix(in srgb, var(--neutral-0) 80%, transparent);
 }
 
 .connectionNode {
   padding: var(--space-4) var(--space-3);
+  border: 1px solid var(--_tone-border);
   border-radius: var(--radius-lg);
+  background: var(--_tone-glass);
 }
 
 .nodeIcon {
@@ -254,25 +422,24 @@
   width: 44px;
   height: 44px;
   margin-bottom: var(--space-1);
+  border: 1px solid var(--_glass-border);
   border-radius: var(--radius-lg);
+  background: var(--_tone-strong);
   color: var(--neutral-0);
+  box-shadow: var(--elevation-2);
 }
 
-/* Azul = la persona candidata (lado de la acción); rojo = marca ULEAM y empresas. */
+/* Azul = la persona candidata; rojo = marca ULEAM y empresas (vidrio teñido de cada tono). */
 .nodeCandidate {
-  background: var(--color-action-subtle);
-}
-
-.nodeCandidate .nodeIcon {
-  background: var(--color-action-primary);
+  --_tone-glass: color-mix(in srgb, var(--brand-blue-700) 55%, transparent);
+  --_tone-border: color-mix(in srgb, var(--brand-blue-100) 45%, transparent);
+  --_tone-strong: var(--brand-blue-700);
 }
 
 .nodeCompany {
-  background: var(--brand-red-50);
-}
-
-.nodeCompany .nodeIcon {
-  background: var(--brand-red-700);
+  --_tone-glass: color-mix(in srgb, var(--brand-red-700) 40%, transparent);
+  --_tone-border: color-mix(in srgb, var(--brand-red-100) 45%, transparent);
+  --_tone-strong: var(--brand-red-700);
 }
 
 .connectionHub {
@@ -294,15 +461,16 @@
 }
 
 .connectionHub::before {
-  --_c: var(--color-action-primary);
+  --_c: var(--brand-blue-100);
   inset-inline-end: 100%;
 }
 
 .connectionHub::after {
-  --_c: var(--brand-red-700);
+  --_c: var(--brand-red-100);
   inset-inline-start: 100%;
 }
 
+/* Sello blanco con un halo claro: es el único elemento opaco, el punto de confianza. */
 .hubSeal {
   display: grid;
   place-items: center;
@@ -312,7 +480,9 @@
   border: 3px solid var(--brand-red-700);
   border-radius: 50%;
   background: var(--neutral-0);
-  box-shadow: var(--elevation-2);
+  box-shadow:
+    0 0 0 6px var(--_glass-border),
+    var(--elevation-3);
 }
 
 .hubSeal img {
@@ -325,20 +495,20 @@
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--color-border-default);
+  border: 1px solid var(--_glass-border);
   border-radius: var(--radius-lg);
-  background: var(--color-surface-page);
+  background: var(--_glass);
 }
 
 .connectionResult strong {
   display: block;
   font: var(--text-small-strong);
-  color: var(--color-text-primary);
+  color: var(--neutral-0);
 }
 
 .connectionResult small {
   font: var(--text-caption);
-  color: var(--color-text-secondary);
+  color: color-mix(in srgb, var(--neutral-0) 80%, transparent);
 }
 
 .resultIcon {
@@ -350,6 +520,35 @@
   border-radius: 50%;
   background: var(--success-100);
   color: var(--success-700);
+}
+
+/*
+ * Tarjetas de «cristal» de todo el inicio (como la tarjeta del hero): mismos colores de siempre,
+ * con un brillo blanco en el borde superior, un reflejo del tono que se desvanece hacia abajo y
+ * un leve desenfoque del fondo. Cada tarjeta elige su reflejo con --_sheen.
+ */
+.stat,
+.jobCard,
+.eventCard,
+.skeletonCard,
+.roleCard {
+  --_sheen: var(--brand-blue-50);
+  --_card-base: var(--color-surface-card);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-xl);
+  background:
+    linear-gradient(to bottom, color-mix(in srgb, var(--_sheen) 90%, transparent), transparent 45%),
+    color-mix(in srgb, var(--_card-base) 88%, transparent);
+  backdrop-filter: blur(12px);
+  box-shadow:
+    inset 0 1px 0 var(--neutral-0),
+    var(--_card-shadow, var(--elevation-2));
+  transition: box-shadow var(--duration-base) var(--ease-out);
+}
+
+.jobCard:hover,
+.eventCard:hover {
+  --_card-shadow: var(--elevation-3);
 }
 
 /* ---------- Banda de cifras (Figma A1 · «Stat Card») ---------- */
@@ -374,10 +573,7 @@
   gap: var(--space-3);
   min-width: 0;
   padding: var(--space-5);
-  border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface-card);
-  box-shadow: var(--elevation-1);
+  --_sheen: var(--_tone-subtle);
 }
 
 /* En móvil el icono va arriba y la cifra debajo, para que no compitan por el ancho. */
@@ -401,8 +597,10 @@
   place-items: center;
   width: 40px;
   height: 40px;
+  border: 1px solid var(--_tone-border);
   border-radius: var(--radius-lg);
   background: var(--_tone-subtle);
+  box-shadow: inset 0 1px 0 var(--neutral-0);
   color: var(--_tone-strong);
 }
 
@@ -469,9 +667,6 @@
 .skeletonCard {
   flex: 1;
   padding: var(--space-5);
-  border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-lg);
-  background: var(--neutral-0);
 }
 
 /* Toda la tarjeta es clicable, pero el enlace real es el título (un solo punto de tabulación). */
@@ -503,15 +698,6 @@
   flex-direction: column;
   gap: var(--space-3);
   padding: var(--space-5);
-  border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-lg);
-  background: var(--neutral-0);
-  box-shadow: var(--elevation-1);
-  transition: box-shadow var(--duration-base) var(--ease-out);
-}
-
-.jobCard:hover {
-  box-shadow: var(--elevation-2);
 }
 
 .jobCard:hover .jobTitle {
@@ -616,9 +802,9 @@
   align-items: flex-start;
   gap: var(--space-6);
   padding: var(--space-8);
-  border: 1px solid var(--_tone-border);
-  border-radius: var(--radius-xl);
-  background: var(--_tone-subtle);
+  --_sheen: var(--neutral-0);
+  --_card-base: var(--_tone-subtle);
+  border-color: var(--_tone-border);
 }
 
 .roleHead {
@@ -685,14 +871,6 @@
   flex: 1;
   gap: var(--space-4);
   padding: var(--space-5);
-  border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-lg);
-  background: var(--neutral-0);
-  box-shadow: var(--elevation-1);
-}
-
-.eventCard:hover {
-  box-shadow: var(--elevation-2);
 }
 
 .eventDate {
@@ -785,10 +963,7 @@
 
 @media (min-width: 1024px) {
   .heroInner {
-    padding-block: var(--space-16) var(--space-24);
-  }
-  .heroTitle {
-    font: var(--text-display);
+    padding-block: var(--space-16) calc(var(--_fade) + var(--space-8));
   }
   .cardGrid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -800,8 +975,8 @@
   .heroInner {
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
   }
-  .connection {
-    display: flex;
+  .connectionStage {
+    display: block;
   }
 }
 

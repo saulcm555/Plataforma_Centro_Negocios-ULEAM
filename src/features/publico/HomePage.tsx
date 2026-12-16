@@ -2,6 +2,7 @@ import {
   ArrowRight,
   Briefcase,
   Building,
+  Check,
   CircleCheck,
   Clock,
   DollarSign,
@@ -254,6 +255,34 @@ function HeroConnection() {
   )
 }
 
+/**
+ * Fondo del hero: ondas, arco rojo y círculo sobre el azul institucional. Puramente decorativo;
+ * `slice` lo recorta como un fondo «cover», así que no se deforma en ningún ancho.
+ */
+function HeroDecoration() {
+  return (
+    <svg
+      className={styles.heroDecoration}
+      viewBox="0 0 1440 880"
+      preserveAspectRatio="xMidYMid slice"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path className={styles.waveLight} d="M0 150C320 70 560 270 900 180S1300 50 1440 120V0H0Z" />
+      <path
+        className={styles.waveLight}
+        d="M0 470C360 380 700 560 1040 460S1380 340 1440 370V560C1200 640 860 510 520 600S120 600 0 640Z"
+      />
+      <path
+        className={styles.waveDark}
+        d="M0 680C300 580 600 780 960 660S1320 530 1440 600V880H0Z"
+      />
+      <circle className={styles.decorArc} cx="-60" cy="1300" r="560" />
+      <circle className={styles.decorCircle} cx="1330" cy="250" r="118" />
+    </svg>
+  )
+}
+
 function Hero() {
   return (
     <section
@@ -261,20 +290,36 @@ function Hero() {
       className={`${styles.hero} ${styles.ancla}`}
       aria-labelledby="hero-title"
     >
+      <HeroDecoration />
       <div className={`container ${styles.heroInner}`}>
         <div className={styles.heroCopy}>
           <p className={styles.overline}>
             <GraduationCap size={16} aria-hidden="true" />
             Bolsa de Empleo y Centro de Negocios ULEAM
           </p>
+          {/* Las comillas son tipográficas: se ocultan al lector para que el nombre se lea limpio. */}
           <h1 id="hero-title" className={styles.heroTitle}>
-            Tu talento ULEAM, conectado con las empresas de Manabí
+            <span className={styles.titleLead}>
+              Conecta tu <em>talento</em>
+            </span>{' '}
+            <span className={styles.titleWord}>
+              <span className={styles.titleQuote} aria-hidden="true">
+                “
+              </span>
+              ULEAM
+              <span className={styles.titleQuote} aria-hidden="true">
+                ”
+              </span>
+            </span>{' '}
+            <span className={styles.titleClose}>con las empresas de Manabí</span>
           </h1>
           <p className={styles.heroText}>
             Encuentra empleos y pasantías verificadas, crea tu hoja de vida por competencias y sigue
             cada postulación en un solo lugar. Gratis para estudiantes y graduados.
           </p>
-          <HeroSearch />
+          <div className={styles.searchFrame}>
+            <HeroSearch />
+          </div>
           <div className={styles.frequent}>
             <span id="busquedas-frecuentes" className={styles.frequentLabel}>
               Búsquedas frecuentes:
@@ -293,13 +338,18 @@ function Hero() {
           <ul className={styles.trust}>
             {TRUST_POINTS.map((point) => (
               <li key={point}>
-                <CircleCheck size={18} aria-hidden="true" />
+                <span className={styles.trustIcon} aria-hidden="true">
+                  <Check size={12} strokeWidth={3} />
+                </span>
                 {point}
               </li>
             ))}
           </ul>
         </div>
-        <HeroConnection />
+        {/* Escenario del diagrama: las placas inclinadas quedan detrás del vidrio y se difuminan. */}
+        <div className={styles.connectionStage}>
+          <HeroConnection />
+        </div>
       </div>
     </section>
   )
