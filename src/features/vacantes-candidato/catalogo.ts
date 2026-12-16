@@ -48,6 +48,7 @@ export const FILTROS_VACIOS = {
 }
 
 export type Filtros = typeof FILTROS_VACIOS
+const CONECTORES_BUSQUEDA = new Set(['de', 'del', 'en', 'y'])
 
 export function buscarVacantes(
   resultados: readonly ResultadoVacante[],
@@ -56,7 +57,11 @@ export function buscarVacantes(
   orden: string,
   hoy = new Date(),
 ): ResultadoVacante[] {
-  const palabras = normalizarTexto(consulta).split(/\s+/).filter(Boolean)
+  const terminos = normalizarTexto(consulta.replace(/\bing\./gi, 'ingeniería'))
+    .split(/\s+/)
+    .filter(Boolean)
+  const significativos = terminos.filter((palabra) => !CONECTORES_BUSQUEDA.has(palabra))
+  const palabras = significativos.length ? significativos : terminos
   const minimo = filtros.minimo ? parseMonto(filtros.minimo) : null
   const maximo = filtros.maximo ? parseMonto(filtros.maximo) : null
   const desde = new Date(hoy)
@@ -69,8 +74,13 @@ export function buscarVacantes(
         [
           vacante.titulo,
           empresa.nombreComercial,
+          empresa.razonSocial,
           vacante.area,
+          vacante.ubicacion,
+          vacante.modalidad === 'Remota' ? 'remota remoto' : vacante.modalidad,
+          vacante.tipo === 'Pasantía' ? 'pasantía pasantías' : vacante.tipo,
           vacante.descripcion,
+          ...vacante.requisitos,
           ...vacante.competenciasRequeridas.map(({ nombre }) => nombre),
         ].join(' '),
       )

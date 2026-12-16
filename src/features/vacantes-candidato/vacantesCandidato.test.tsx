@@ -50,7 +50,7 @@ afterEach(() => vi.useRealTimers())
 describe('F4 del candidato', () => {
   it('aplica la búsqueda de inicio, valida el rango y muestra una vacante aprobada por moderación', async () => {
     const user = userEvent.setup()
-    abrir(`${PATHS.candidato.vacantes}?q=PORTOVIEJO&ubicacion=portoviejo`)
+    abrir(`${PATHS.candidato.vacantes}?q=astronauta&ubicacion=portoviejo`)
     await screen.findByRole('heading', { name: 'No encontramos vacantes' })
     await user.click(screen.getByRole('button', { name: 'Limpiar filtros' }))
     await screen.findByRole('link', { name: 'Desarrollador/a Frontend Junior' })
@@ -69,6 +69,33 @@ describe('F4 del candidato', () => {
       })
     })
     expect(await screen.findByRole('link', { name: moderada.titulo })).toBeVisible()
+  })
+
+  it('recibe las búsquedas frecuentes del inicio y la consulta de la nueva barra superior', async () => {
+    const user = userEvent.setup()
+    abrir(PATHS.home)
+    await user.click(await screen.findByRole('link', { name: 'Pasantías' }))
+    const resultados = await screen.findByRole('region', { name: 'Resultados de vacantes' })
+    expect(
+      await within(resultados).findByRole('link', { name: 'Pasante de Marketing Digital' }),
+    ).toBeVisible()
+    expect(
+      within(resultados).queryByRole('link', { name: 'Desarrollador/a Frontend Junior' }),
+    ).toBeNull()
+
+    const buscador = screen.getByRole('searchbox', { name: 'Buscar vacantes' })
+    await user.type(buscador, 'Ing. de Software{Enter}')
+    expect(
+      await within(resultados).findByRole('link', { name: 'Pasante de Pruebas de Software (QA)' }),
+    ).toBeVisible()
+    await user.clear(buscador)
+    await user.type(buscador, 'Remoto{Enter}')
+    expect(
+      await within(resultados).findByRole('link', { name: 'Pasante de Marketing Digital' }),
+    ).toBeVisible()
+    expect(
+      within(resultados).queryByRole('link', { name: 'Pasante de Pruebas de Software (QA)' }),
+    ).toBeNull()
   })
 
   it('envía el CV revisado, sigue los cambios del ATS y retira desde su historial', async () => {
