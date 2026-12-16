@@ -180,7 +180,7 @@ El componente `HojaDeVida` (`@/features/perfil/HojaDeVida`) es reutilizable en B
 4. En el mismo navegador entra con la empresa de la vacante (por ejemplo `empresa@demo.ec` para **Desarrollador/a Frontend Junior**). Abre **Postulantes (ATS)** y cambia el estado a **En revisión**. Vuelve al candidato y comprueba el movimiento en **Mis postulaciones**. Retira la postulación con confirmación y revisa el último movimiento en **Finalizadas**.
 5. Guarda una vacante con el corazón y búscala en la pestaña **Guardadas**.
 
-Para continuar D3, actualiza `vacantesRepo` con el estado `Publicada` y fechas vigentes al aprobar. C4 vuelve a consultar ese repositorio y lista la vacante si no está marcada como inapropiada. D1 puede contar las postulaciones desde `postulacionesRepo`, que comparte los estados y el historial con B4 y C7.
+Al aprobar una oferta en D3, C4 consulta `vacantesRepo` y muestra la vacante publicada si está vigente y sin marca de contenido inapropiado. D1 cuenta las postulaciones desde `postulacionesRepo`, que comparte los estados y el historial con B4 y C7.
 
 Ejecuta las pruebas del flujo con Node 24 usando `npm test -- src/features/vacantes-candidato`.
 

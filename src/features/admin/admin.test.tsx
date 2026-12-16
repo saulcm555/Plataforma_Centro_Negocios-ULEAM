@@ -168,6 +168,21 @@ describe('D2 · verificación', () => {
 })
 
 describe('D3 · moderación', () => {
+  it('permite resolver dos vacantes seguidas sin superponer avisos a los botones', async () => {
+    await vacantePrueba()
+    await vacantesRepo.update('vac-009', { fechaPublicacion: hoyLocal(), fechaCierre: hoyLocal() })
+    const user = abrir(<ModeracionPage />)
+    await user.type(await screen.findByRole('textbox'), 'Revisa el perfil.')
+    await user.click(screen.getByText('Rechazar'))
+    await screen.findByText('Vacante rechazada')
+    await waitFor(() => expect(screen.getAllByRole('button', { name: 'Aprobar' })).toHaveLength(1))
+    await user.click(screen.getByRole('button', { name: 'Aprobar' }))
+    expect(await screen.findByText('No hay vacantes en esta sección')).toBeVisible()
+    expect(screen.getByText('Vacante aprobada')).toBeVisible()
+    expect(screen.queryByText('Vacante rechazada')).not.toBeInTheDocument()
+    await user.click(screen.getByText('Cerrar aviso'))
+    expect(screen.queryByText('Vacante aprobada')).not.toBeInTheDocument()
+  })
   it('publica en C4 y protege contra una decisión duplicada', async () => {
     const v = await vacantePrueba()
     await moderar(v, 'Aprobar')

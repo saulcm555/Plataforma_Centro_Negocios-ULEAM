@@ -16,7 +16,6 @@ import {
   PageHeader,
   Tabs,
   TextArea,
-  useToast,
 } from '@/ui'
 import { puedePublicar } from '../empresa-registro/puedePublicar'
 import { hoyLocal } from '../vacantes-candidato/catalogo'
@@ -78,19 +77,23 @@ function Revision({
   empresa,
   abierta,
   alternar,
+  recargando,
+  notificar,
 }: {
   vacante: Vacante
   empresa?: Empresa
   abierta: boolean
   alternar: () => void
+  recargando: boolean
+  notificar: (titulo: string, vacante: string) => void
 }) {
   const [mensaje, setMensaje] = useState('')
   const mensajeId = useId()
   const [detalle, setDetalle] = useState(false)
   const [error, setError] = useState('')
   const [errorCampo, setErrorCampo] = useState('')
-  const [ocupado, setOcupado] = useState(false)
-  const { showToast } = useToast()
+  const [guardando, setGuardando] = useState(false)
+  const ocupado = guardando || recargando
   const alertas = v.requisitos.filter(requiereRevision).length
   const riesgo = v.marcadaInapropiada || alertas > 0
   const pendiente = v.estado === 'EnModeracion'
@@ -109,14 +112,14 @@ function Revision({
       document.getElementById(mensajeId)?.focus()
       return
     }
-    setOcupado(true)
+    setGuardando(true)
     try {
       await moderar(v, accion, mensaje)
-      showToast({ tone: 'success', title: mensajes[accion], message: v.titulo })
+      notificar(mensajes[accion], v.titulo)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo actualizar la vacante.')
     } finally {
-      setOcupado(false)
+      setGuardando(false)
     }
   }
   const aprobar = (
@@ -253,6 +256,7 @@ export default function ModeracionPage() {
   const [params] = useSearchParams()
   const [id, setId] = useState(params.get('id'))
   const [tab, setTab] = useState<keyof typeof etiquetas>('EnModeracion')
+  const [aviso, setAviso] = useState<{ titulo: string; vacante: string } | null>(null)
   const datos = consulta.datos
   if (!datos || consulta.estado === 'error') return <EstadoConsulta consulta={consulta} />
   const lista = datos.vacantes.filter((v) => v.estado === tab)
@@ -266,6 +270,8 @@ export default function ModeracionPage() {
           vacante={v}
           abierta={tab === 'EnModeracion' && seleccion === v}
           alternar={() => setId(v.id)}
+          recargando={consulta.estado === 'cargando'}
+          notificar={(titulo, vacante) => setAviso({ titulo, vacante })}
         />
       ))}
     </div>
@@ -287,13 +293,32 @@ export default function ModeracionPage() {
         value={tab}
         onChange={(t) => {
           setTab(t)
+          setAviso(null)
           setId(null)
         }}
         items={(['EnModeracion', 'Publicada', 'Rechazada'] as const).map((t) => ({
           id: t,
           label: etiquetas[t],
           count: datos.vacantes.filter((v) => v.estado === t).length,
-          content: contenido,
+          content: (
+            <div className={s.lista}>
+              {aviso && (
+                <Alert
+                  tone="success"
+                  live
+                  title={aviso.titulo}
+                  actions={
+                    <Button size="sm" variant="tertiary" onClick={() => setAviso(null)}>
+                      Cerrar aviso
+                    </Button>
+                  }
+                >
+                  {aviso.vacante}
+                </Alert>
+              )}
+              {contenido}
+            </div>
+          ),
         }))}
       />
     </div>
