@@ -473,14 +473,12 @@
   margin-block-start: var(--space-5);
 }
 
-.descripcionPuesto h3,
-.desglose h3 {
+.descripcionPuesto h3 {
   margin-block-end: var(--space-2);
   font: var(--text-body-strong);
 }
 
-.descripcionPuesto ul:not(.etiquetas),
-.desglose ul {
+.descripcionPuesto ul:not(.etiquetas) {
   margin: 0;
   padding-inline-start: var(--space-5);
 }
@@ -508,17 +506,20 @@
 }
 
 .medidor {
+  display: block;
   width: 100%;
+  height: var(--space-2);
   accent-color: var(--success-700);
+}
+
+.filaAfinidad {
+  display: grid;
+  gap: var(--space-1);
 }
 
 .desglose {
   gap: var(--space-2);
   font: var(--text-small);
-}
-
-.desglose h3 {
-  margin: 0;
 }
 
 .explicacion {
@@ -871,7 +872,6 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: var(--space-1);
-  margin-block-end: calc(var(--space-2) * -1);
   font: var(--text-caption);
 }
 

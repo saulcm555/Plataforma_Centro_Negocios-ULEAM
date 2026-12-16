@@ -73,58 +73,50 @@ function Afinidad({ afinidad }: { afinidad: ReturnType<typeof evaluarAfinidad> }
         </div>
       </div>
       {afinidad.porcentaje !== null && (
-        <>
-          <p className={styles.etiquetaAfinidad}>
-            <strong>Competencias</strong>
-            <span>
-              {afinidad.cumple.length} de {afinidad.cumple.length + afinidad.pendiente.length}{' '}
-              cumplidas
-            </span>
-          </p>
-          <progress
-            className={styles.medidor}
-            value={afinidad.porcentaje}
-            max={100}
-            aria-label="Afinidad con la vacante"
-          />
-          <details className={styles.explicacion}>
-            <summary>¿Cómo se calcula?</summary>
-            <div className={styles.desglose}>
-              <h3>Competencias que cumples</h3>
-              {afinidad.cumple.length ? (
-                <ul>
-                  {afinidad.cumple.map(({ nombre, nivel }) => (
-                    <li key={nombre}>
-                      {nombre} · {NIVEL_LABELS[nivel]}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className={styles.secundario}>
-                  Aún no cumples el nivel de ninguna competencia requerida.
-                </p>
-              )}
-              <h3>Competencias por completar</h3>
-              {afinidad.pendiente.length ? (
-                <ul>
-                  {afinidad.pendiente.map(({ nombre, nivel, puntos }) => (
-                    <li key={nombre}>
-                      {nombre} · {NIVEL_LABELS[nivel]}{' '}
-                      {puntos ? '(subir de nivel)' : '(agregar al perfil)'}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className={styles.secundario}>Cumples todas las competencias solicitadas.</p>
-              )}
-              <p className={styles.secundario}>
-                Cada competencia suma un punto si cumples el nivel, medio si tienes uno menor y cero
-                si falta. El porcentaje divide los puntos obtenidos entre las competencias
-                solicitadas.
+        <details className={styles.explicacion} open>
+          <summary>¿Cómo se calcula?</summary>
+          <div className={styles.desglose}>
+            <div className={styles.filaAfinidad}>
+              <p className={styles.etiquetaAfinidad}>
+                <strong>Competencias</strong>
+                <span>
+                  {afinidad.cumple.length} de {afinidad.cumple.length + afinidad.pendiente.length}{' '}
+                  coinciden
+                </span>
               </p>
+              <progress
+                className={styles.medidor}
+                value={afinidad.porcentaje}
+                max={100}
+                aria-label="Afinidad con la vacante"
+              />
             </div>
-          </details>
-        </>
+            {[...afinidad.cumple, ...afinidad.pendiente].map(({ nombre, nivel, puntos }) => {
+              const estado =
+                puntos === 1 ? 'Cumple' : puntos === 0.5 ? 'Nivel por reforzar' : 'Por agregar'
+              const requisito = `${nombre} · ${NIVEL_LABELS[nivel]}`
+              return (
+                <div className={styles.filaAfinidad} key={nombre}>
+                  <p className={styles.etiquetaAfinidad}>
+                    <span>{requisito}</span>
+                    <strong>{estado}</strong>
+                  </p>
+                  <progress
+                    className={styles.medidor}
+                    value={puntos}
+                    max={1}
+                    aria-label={requisito}
+                    aria-valuetext={estado}
+                  />
+                </div>
+              )
+            })}
+            <p className={styles.secundario}>
+              Cada competencia aporta 1 punto si cumples el nivel requerido, 0,5 si tienes un nivel
+              menor y 0 si falta.
+            </p>
+          </div>
+        </details>
       )}
       <div className={styles.avisoAfinidad}>
         <strong>
