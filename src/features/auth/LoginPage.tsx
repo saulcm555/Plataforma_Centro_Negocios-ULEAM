@@ -116,6 +116,8 @@ export function LoginForm({ variante = 'general' }: { variante?: VarianteLogin }
   const { showToast } = useToast()
   const redirectTo = getRedirectTarget(location.state)
   const [aviso, setAviso] = useState<AvisoLogin | null>(null)
+  // Correo de la cuenta de prueba que está ingresando (muestra la carga en su botón «Usar»).
+  const [ingresandoCon, setIngresandoCon] = useState<string | null>(null)
 
   const form = useForm({
     valoresIniciales: { correo: '', contrasena: '', recordar: false },
@@ -130,7 +132,16 @@ export function LoginForm({ variante = 'general' }: { variante?: VarianteLogin }
     return <Navigate to={destinoPara(user, redirectTo)} replace />
   }
 
-  const enviar = form.handleSubmit(async ({ correo, contrasena, recordar }) => {
+  /** Ingreso compartido por el formulario y por los botones «Usar» de las cuentas de prueba. */
+  async function ingresar({
+    correo,
+    contrasena,
+    recordar,
+  }: {
+    correo: string
+    contrasena: string
+    recordar: boolean
+  }) {
     setAviso(null)
     const resultado = await login(correo, contrasena, { remember: recordar })
     if (resultado.ok) {
@@ -158,12 +169,24 @@ export function LoginForm({ variante = 'general' }: { variante?: VarianteLogin }
     setAviso({ tipo: 'credenciales', intentosRestantes: resultado.intentosRestantes })
     form.setError('contrasena', 'Revisa mayúsculas y minúsculas.')
     document.getElementById('login-contrasena')?.focus()
-  })
+  }
 
-  function usarCuenta(correo: string) {
-    setAviso(null)
-    form.reset({ correo, contrasena: DEMO_PASSWORD, recordar: form.valores.recordar })
-    document.getElementById('login-submit')?.focus()
+  const enviar = form.handleSubmit(ingresar)
+
+  /**
+   * Cuenta de prueba: entra directamente, sin pasar por «Iniciar sesión». También rellena el
+   * formulario, para que si el ingreso falla (p. ej., cuenta bloqueada) se vea con qué datos.
+   */
+  async function usarCuenta(correo: string) {
+    if (ingresandoCon) return
+    const valores = { correo, contrasena: DEMO_PASSWORD, recordar: form.valores.recordar }
+    form.reset(valores)
+    setIngresandoCon(correo)
+    try {
+      await ingresar(valores)
+    } finally {
+      setIngresandoCon(null)
+    }
   }
 
   const RegistroIcon = textos.registro.icon
@@ -311,8 +334,10 @@ export function LoginForm({ variante = 'general' }: { variante?: VarianteLogin }
                     <Button
                       variant="secondary"
                       size="sm"
-                      onClick={() => usarCuenta(cuenta.correo)}
-                      aria-label={`Completar con la cuenta de ${cuenta.rol.toLowerCase()}`}
+                      onClick={() => void usarCuenta(cuenta.correo)}
+                      loading={ingresandoCon === cuenta.correo}
+                      disabled={ingresandoCon !== null && ingresandoCon !== cuenta.correo}
+                      aria-label={`Ingresar con la cuenta de ${cuenta.rol.toLowerCase()}`}
                     >
                       Usar
                       <ArrowRight size={14} aria-hidden="true" />

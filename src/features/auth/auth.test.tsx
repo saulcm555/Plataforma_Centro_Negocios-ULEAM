@@ -59,12 +59,11 @@ describe('A5 · Iniciar sesión', () => {
     )
   })
 
-  it('con una cuenta de prueba entra al inicio de su rol', async () => {
+  it('«Usar» en una cuenta de prueba entra directo al inicio de su rol', async () => {
     renderAt('/ingresar')
     await userEvent.click(
-      screen.getByRole('button', { name: 'Completar con la cuenta de administrador' }),
+      screen.getByRole('button', { name: 'Ingresar con la cuenta de administrador' }),
     )
-    await userEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }))
     expect(await screen.findByText('Tablero admin')).toBeInTheDocument()
     // Sin "Recordar este dispositivo" la sesión dura solo en esta pestaña.
     expect(localStorage.getItem(SESSION_STORAGE_KEY)).toBeNull()
@@ -102,13 +101,10 @@ describe('A6 · Acceso para empresas', () => {
       'href',
       '/ingresar',
     )
-    expect(
-      screen.queryByRole('button', { name: 'Completar con la cuenta de candidato' }),
-    ).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Ingresar con la cuenta de candidato' })).toBeNull()
     await userEvent.click(
-      screen.getByRole('button', { name: 'Completar con la cuenta de empresa aprobada' }),
+      screen.getByRole('button', { name: 'Ingresar con la cuenta de empresa aprobada' }),
     )
-    await userEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }))
     expect(await screen.findByText('Inicio empresa')).toBeInTheDocument()
   })
 })
