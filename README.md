@@ -135,9 +135,10 @@ const form = useForm({
 | Base | E2 Estados de interfaz | `/guia/estados` | Patrones de retroalimentación (criterio 4) | 1 |
 | F1 Registro de candidato | A2 Tipo de cuenta, A3 Datos personales, cuenta y consentimientos | `/registro`, `/registro/candidato`, `/terminos`, `/privacidad` | Anexos A.1 y A.2 · Usuarios, roles y permisos | 3 |
 | F1 Verificación y acceso | A4 Verificar correo, A5 Iniciar sesión | `/verificar-correo`, `/ingresar` | Anexo A.2 · Usuarios, roles y permisos | 2 |
-| F2 Empresa y verificación | B1, B2, D2 | `/registro/empresa`, `/empresa`, `/admin/empresas` | Anexo A.3; SOP fase 4 (máximo 48 h laborables) | 4, 8 |
+| F2 Empresa y verificación | B1, B2 | `/registro/empresa`, `/empresa` | Anexo A.3 y SOP fase 4 | 4 |
 | F3 Perfil y hoja de vida | C1 Inicio del candidato, C2 Perfil por competencias y certificados, C3 Hoja de vida en PDF | `/candidato`, `/candidato/perfil`, `/candidato/hoja-de-vida` | Módulo Perfiles de candidatos; §10.2 | 5 |
-| F4 Vacantes y ATS | B3, Mis vacantes, B4, D1, D3 | `/empresa/vacantes*`, `/empresa/postulantes`, `/admin`, `/admin/vacantes` | Módulos Vacantes y pasantías, Postulaciones y ATS, Administración y reportes; §10.3 | 6, 8 |
+| F4 Vacantes y ATS | B3, Mis vacantes, B4 | `/empresa/vacantes*`, `/empresa/postulantes` | Vacantes y pasantías, Postulaciones y ATS, §10.3 | 6 |
+| F2 y F4 Administración | D1 Tablero, D2 Verificación de empresas, D3 Moderación de vacantes | `/admin`, `/admin/empresas`, `/admin/vacantes` | Administración y reportes, SOP fase 4 (48 h laborables), §10.3 | 8 |
 | F4 Búsqueda y postulación del candidato | C4–C7, M2 y M4 | `/candidato/vacantes`, `/candidato/vacantes/:id`, `/candidato/postulaciones` | Vacantes y pasantías, Postulaciones y ATS; §10.3 y §10.5 | 7 |
 | Adicional | E1 Ferias y eventos; afinidad con IA responsable (C5) | `/candidato/eventos`, `/candidato/vacantes/:id` | Etapas 2–4; §10.5 IA responsable | 4, 7 |
 
@@ -182,6 +183,16 @@ El componente `HojaDeVida` (`@/features/perfil/HojaDeVida`) es reutilizable en B
 Para continuar D3, actualiza `vacantesRepo` con el estado `Publicada` y fechas vigentes al aprobar. C4 vuelve a consultar ese repositorio y lista la vacante si no está marcada como inapropiada. D1 puede contar las postulaciones desde `postulacionesRepo`, que comparte los estados y el historial con B4 y C7.
 
 Ejecuta las pruebas del flujo con Node 24 usando `npm test -- src/features/vacantes-candidato`.
+
+### Probar el panel de administración (F2 y F4, Parte 8)
+
+1. Ingresa con `admin@demo.ec` y la contraseña de demostración de la tabla de usuarios. Usa el mismo navegador para cambiar de rol y conservar los datos.
+2. En **Tablero** cambia el período y la carrera, abre **Ver tabla de datos** y descarga el reporte CSV. Las tarjetas superiores muestran la situación actual. El período filtra altas, aprobaciones y postulaciones. La carrera filtra las postulaciones y la inserción, calculada como la proporción de postulantes únicos con al menos una selección.
+3. En **Verificar empresas** elige Logística Puerto Manta. Revisa los datos de los documentos simulados, selecciona **Devolver para cambios** e indica el motivo. Ingresa con `pendiente@demo.ec`, corrige y reenvía desde B2. Regresa al panel, marca las tres comprobaciones obligatorias y aprueba la empresa. Comprueba en B2 que ya puede publicar. El plazo vence a la misma hora dos días hábiles después del envío. El porcentaje de cumplimiento considera las empresas aprobadas en el período con fechas válidas.
+4. En **Moderar vacantes** abre el detalle, marca contenido inapropiado y comprueba el bloqueo de la aprobación. Prueba a rechazar sin mensaje y después escribe el motivo. En **Mis vacantes** la empresa puede revisar la observación, editar y reenviar. La marca exige revisión manual antes de aprobar.
+5. Aprueba una vacante vigente de una empresa verificada. Con `candidato@demo.ec` búscala en C4. Las vacantes con fecha de publicación futura aparecerán a partir de esa fecha.
+
+Para ejecutar las pruebas de administración usa `npm test -- src/features/admin`.
 
 ## Accesibilidad (WCAG 2.2) incluida en la base
 
