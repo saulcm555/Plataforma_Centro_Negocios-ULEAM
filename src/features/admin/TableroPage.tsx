@@ -1,11 +1,17 @@
-import { BriefcaseBusiness, Clock, ShieldCheck, Users, type LucideIcon } from 'lucide-react'
+import {
+  BriefcaseBusiness,
+  Clock,
+  Download,
+  ShieldCheck,
+  Users,
+  type LucideIcon,
+} from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { PATHS } from '@/app/paths'
 import { useDatos } from '@/data'
 import { formatDate } from '@/lib/format'
-import { Badge, Button, Card, PageHeader, Select } from '@/ui'
-import { Download } from 'lucide-react'
+import { Badge, Button, Card, Modal, PageHeader, Select } from '@/ui'
 import { EstadoConsulta, Plazo } from './admin'
 import { useAhora } from './useAhora'
 import { Graficos } from './Graficos'
@@ -44,10 +50,36 @@ export default function TableroPage() {
   })
   const [meses, setMeses] = useState(6)
   const [carrera, setCarrera] = useState('')
+  const [verTodo, setVerTodo] = useState(false)
   const ahora = useAhora()
   if (!consulta.datos || consulta.estado === 'error') return <EstadoConsulta consulta={consulta} />
   const r = indicadores(consulta.datos, ahora, meses, carrera)
   const periodo = formatDate(r.inicio) + ' – ' + formatDate(ahora)
+  const tareas = (todas: boolean) => (
+    <div>
+      {(todas ? r.pendientes : r.pendientes.slice(0, 2)).map((e) => (
+        <Link
+          key={e.id}
+          className={s.fila}
+          to={PATHS.admin.empresas + '?id=' + encodeURIComponent(e.id)}
+        >
+          <span>Verificar · {e.nombreComercial || e.razonSocial}</span>
+          <Plazo envio={e.fechaEnvio} ahora={ahora} />
+        </Link>
+      ))}
+      {(todas ? r.moderacion : r.moderacion.slice(0, 2)).map((v) => (
+        <Link
+          key={v.id}
+          className={s.fila}
+          to={PATHS.admin.vacantes + '?id=' + encodeURIComponent(v.id)}
+        >
+          <span>Moderar · {v.titulo}</span>
+          <Badge tone={v.marcadaInapropiada ? 'danger' : 'info'}>Revisar</Badge>
+        </Link>
+      ))}
+      {!r.pendientes.length && !r.moderacion.length && <p>No hay solicitudes pendientes.</p>}
+    </div>
+  )
   return (
     <div className={s.admin}>
       <PageHeader
@@ -134,32 +166,22 @@ export default function TableroPage() {
               </>
             )}
           </Card>
-          <Card title="Requiere atención" actions={<Link to={PATHS.admin.empresas}>Ver todo</Link>}>
-            <div>
-              {r.pendientes.slice(0, 2).map((e) => (
-                <Link
-                  key={e.id}
-                  className={s.fila}
-                  to={PATHS.admin.empresas + '?id=' + encodeURIComponent(e.id)}
-                >
-                  <span>Verificar · {e.nombreComercial}</span>
-                  <Plazo envio={e.fechaEnvio} ahora={ahora} />
-                </Link>
-              ))}
-              {r.moderacion.slice(0, 2).map((v) => (
-                <Link
-                  key={v.id}
-                  className={s.fila}
-                  to={PATHS.admin.vacantes + '?id=' + encodeURIComponent(v.id)}
-                >
-                  <span>Moderar · {v.titulo}</span>
-                  <Badge tone={v.marcadaInapropiada ? 'danger' : 'info'}>Revisar</Badge>
-                </Link>
-              ))}
-              {!r.pendientes.length && !r.moderacion.length && (
-                <p>No hay solicitudes pendientes.</p>
-              )}
-            </div>
+          <Card
+            title="Requiere atención"
+            actions={
+              <Button variant="tertiary" size="sm" onClick={() => setVerTodo(true)}>
+                Ver todo
+              </Button>
+            }
+          >
+            {tareas(false)}
+            <Modal
+              title="Empresas y vacantes pendientes"
+              open={verTodo}
+              onClose={() => setVerTodo(false)}
+            >
+              {tareas(true)}
+            </Modal>
           </Card>
         </div>
       </div>

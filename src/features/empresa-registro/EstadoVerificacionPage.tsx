@@ -180,7 +180,7 @@ function pasosSeguimiento(empresa: Empresa): PasoSeguimiento[] {
       detalle:
         empresa.estado === 'Pendiente'
           ? 'Pendiente'
-          : `${empresa.estado}${revisado ? ` · ${revisado}` : ''}`,
+          : `${empresa.devueltaParaCambios ? 'Devuelta para cambios' : empresa.estado}${revisado ? ` · ${revisado}` : ''}`,
       texto:
         empresa.estado === 'Rechazada'
           ? 'Revisa el motivo, corrige los datos y reenvía la solicitud.'
