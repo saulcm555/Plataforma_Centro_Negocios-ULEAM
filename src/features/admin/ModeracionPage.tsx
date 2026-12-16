@@ -1,5 +1,5 @@
 import { Check, Eye, Flag, Pencil } from 'lucide-react'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { PATHS } from '@/app/paths'
 import { useDatos, type Empresa, type Vacante } from '@/data'
@@ -85,6 +85,7 @@ function Revision({
   alternar: () => void
 }) {
   const [mensaje, setMensaje] = useState('')
+  const mensajeId = useId()
   const [detalle, setDetalle] = useState(false)
   const [error, setError] = useState('')
   const [errorCampo, setErrorCampo] = useState('')
@@ -105,6 +106,7 @@ function Revision({
     setError('')
     if ((accion === 'Rechazar' || accion === 'Devolver para cambios') && !mensaje.trim()) {
       setErrorCampo('Escribe el motivo y explica a la empresa qué debe corregir.')
+      document.getElementById(mensajeId)?.focus()
       return
     }
     setOcupado(true)
@@ -204,6 +206,7 @@ function Revision({
           />
           {bloqueo && <Alert tone="warning">{bloqueo}</Alert>}
           <TextArea
+            id={mensajeId}
             label="Mensaje para la empresa"
             rows={2}
             hint="Obligatorio para rechazar o devolver para cambios."

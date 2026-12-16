@@ -25,10 +25,21 @@ export function DecisionEmpresa({ empresa }: { empresa: Empresa }) {
   const sinRevisar = marcas.slice(0, 3).includes(false)
   const explicar = decision !== null && decision !== 'Aprobar'
   const detalle = motivo === 'Otro' ? nota.trim() : [motivo, nota.trim()].filter(Boolean).join('. ')
-  async function guardar() {
+  async function guardar(form: HTMLFormElement) {
     setIntento(true)
     setError('')
-    if (!decision || (explicar ? !motivo || !detalle : faltan || sinRevisar)) return
+    if (!decision) {
+      form.querySelector<HTMLInputElement>('input[type="radio"]:enabled')?.focus()
+      return
+    }
+    if (explicar && (!motivo || !detalle)) {
+      form.querySelector<HTMLElement>(!motivo ? 'select' : 'textarea')?.focus()
+      return
+    }
+    if (!explicar && (faltan || sinRevisar)) {
+      form.querySelector<HTMLInputElement>('input[type="checkbox"]:not(:checked)')?.focus()
+      return
+    }
     setOcupado(true)
     try {
       const resultado = await decidirEmpresa(empresa, decision, marcas, detalle)
@@ -52,7 +63,7 @@ export function DecisionEmpresa({ empresa }: { empresa: Empresa }) {
       noValidate
       onSubmit={(e) => {
         e.preventDefault()
-        void guardar()
+        void guardar(e.currentTarget)
       }}
     >
       <div>
@@ -62,6 +73,11 @@ export function DecisionEmpresa({ empresa }: { empresa: Empresa }) {
             key={texto}
             label={texto}
             checked={marcas[i]}
+            error={
+              intento && decision === 'Aprobar' && i < 3 && !marcas[i]
+                ? 'Confirma esta comprobación para aprobar.'
+                : undefined
+            }
             disabled={ocupado}
             onChange={() => setMarcas(marcas.map((v, j) => (j === i ? !v : v)))}
           />
@@ -88,13 +104,7 @@ export function DecisionEmpresa({ empresa }: { empresa: Empresa }) {
           setIntento(false)
           setError('')
         }}
-        error={
-          intento && !decision
-            ? 'Selecciona una decisión.'
-            : intento && decision === 'Aprobar' && sinRevisar
-              ? 'Completa las tres primeras verificaciones para aprobar.'
-              : undefined
-        }
+        error={intento && !decision ? 'Selecciona una decisión.' : undefined}
       />
       {explicar && (
         <>
@@ -105,6 +115,9 @@ export function DecisionEmpresa({ empresa }: { empresa: Empresa }) {
             placeholder="Selecciona un motivo"
             options={motivos.map((value) => ({ value, label: value }))}
             onChange={(e) => setMotivo(e.target.value)}
+            onBlur={() => {
+              if (!motivo) setIntento(true)
+            }}
             disabled={ocupado}
             error={intento && !motivo ? 'Selecciona el motivo que verá la empresa.' : undefined}
           />
@@ -114,6 +127,9 @@ export function DecisionEmpresa({ empresa }: { empresa: Empresa }) {
             value={nota}
             rows={3}
             onChange={(e) => setNota(e.target.value)}
+            onBlur={() => {
+              if (motivo === 'Otro' && !nota.trim()) setIntento(true)
+            }}
             disabled={ocupado}
             error={
               intento && motivo === 'Otro' && !nota.trim()

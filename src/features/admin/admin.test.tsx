@@ -82,6 +82,22 @@ describe('D1 · tablero', () => {
 })
 
 describe('D2 · verificación', () => {
+  it('guía el foco hasta la primera comprobación pendiente y aprueba al completarlas', async () => {
+    const user = abrir(<VerificarEmpresasPage />, '/admin/empresas?id=emp-04')
+    await user.click(await screen.findByText('Confirmar decisión'))
+    const aprobar = screen.getByLabelText('Aprobar')
+    expect(aprobar).toHaveFocus()
+    await user.click(aprobar)
+    await user.click(screen.getByText('Aprobar empresa'))
+    const ruc = screen.getByLabelText('RUC vigente y legible')
+    expect(ruc).toHaveFocus()
+    await user.click(ruc)
+    await user.click(screen.getByLabelText(/Razón social coincidente/))
+    await user.click(screen.getByLabelText(/Nombramiento del representante válido/))
+    await user.click(screen.getByText('Aprobar empresa'))
+    expect(await screen.findByText('Empresa aprobada')).toBeVisible()
+    expect(puedePublicar(await empresasRepo.get(pendiente.id))).toBe(true)
+  })
   it('muestra la devolución en B2 y abre un nuevo plazo al reenviar', async () => {
     await decidirEmpresa(pendiente, 'Devolver para cambios', [], 'Corrige el contacto')
     localStorage.setItem(
@@ -137,6 +153,10 @@ describe('D2 · verificación', () => {
     await user.click(await screen.findByLabelText('Rechazar'))
     await user.click(screen.getByText('Rechazar empresa'))
     expect(screen.getByText(/Selecciona el motivo que verá/)).toBeVisible()
+    expect(screen.getByRole('combobox')).toHaveFocus()
+    await user.selectOptions(screen.getByRole('combobox'), 'Otro')
+    await user.click(screen.getByText('Rechazar empresa'))
+    expect(screen.getByRole('textbox')).toHaveFocus()
     await user.selectOptions(screen.getByRole('combobox'), 'Documento ilegible o incompleto')
     await user.click(screen.getByText('Rechazar empresa'))
     await waitFor(() =>
@@ -184,6 +204,7 @@ describe('D3 · moderación', () => {
     const user = abrir(<ModeracionPage />)
     await user.click(await screen.findByText('Rechazar'))
     expect(screen.getByText(/Escribe el motivo/)).toBeVisible()
+    expect(screen.getByRole('textbox')).toHaveFocus()
     await user.click(screen.getByLabelText('Marcar contenido inapropiado'))
     await screen.findByText(/Retira la marca/)
     await user.type(screen.getByRole('textbox'), 'Corrige los requisitos')
