@@ -1,61 +1,363 @@
-import { useState, useEffect, useCallback, type FormEvent } from 'react'
-import { useNavigate } from 'react-router'
+import {
+  CircleCheck,
+  CircleX,
+  Clock,
+  Eye,
+  FileText,
+  Lock,
+  Plus,
+  ShieldCheck,
+  type LucideIcon,
+} from 'lucide-react'
+import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { PATHS } from '@/app/paths'
 import { useSession } from '@/auth'
-import { empresasRepo, type Empresa } from '@/data'
-import { formatDate } from '@/lib/format'
-import { Alert, Badge, Button, Card, LoadingState, PageHeader, TextField } from '@/ui'
+import { empresasRepo, type Empresa, type EstadoEmpresa } from '@/data'
+import { cx } from '@/lib/cx'
+import { formatDate, formatFileSize } from '@/lib/format'
+import {
+  Alert,
+  Badge,
+  Button,
+  ButtonLink,
+  Card,
+  LoadingState,
+  Modal,
+  PageHeader,
+  TextField,
+  type BadgeTone,
+} from '@/ui'
 import { validar } from '@/validation'
 import { puedePublicar } from './puedePublicar'
+import styles from './EstadoVerificacion.module.css'
 
-function calcularFechaEstimada48hLaborables(fechaIso: string): string {
+const HORAS_LABORABLES_PLAZO = 48
+const horaFormatter = new Intl.DateTimeFormat('es-EC', {
+  hour: '2-digit',
+  minute: '2-digit',
+  hour12: false,
+})
+
+/** "13/12/2026 a las 10:15". Si la fecha no es válida devuelve `null`. */
+function fechaYHora(fecha: Date): string | null {
+  if (Number.isNaN(fecha.getTime())) return null
+  return `${formatDate(fecha)} a las ${horaFormatter.format(fecha)}`
+}
+
+/** 48 horas laborables = 2 días hábiles (lunes a viernes) después del envío, a la misma hora. */
+function calcularFechaLimite(fechaIso: string): Date | null {
   const fecha = new Date(fechaIso)
-
-  if (Number.isNaN(fecha.getTime())) {
-    return 'en 2 días laborables'
-  }
-
+  if (Number.isNaN(fecha.getTime())) return null
   let diasHabiles = 0
-
-  while (diasHabiles < 2) {
+  while (diasHabiles < HORAS_LABORABLES_PLAZO / 24) {
     fecha.setDate(fecha.getDate() + 1)
-
     const dia = fecha.getDay()
-
-    if (dia !== 0 && dia !== 6) {
-      diasHabiles += 1
-    }
+    if (dia !== 0 && dia !== 6) diasHabiles += 1
   }
-
-  return formatDate(fecha)
+  return fecha
 }
 
-const BADGE_POR_ESTADO: Record<
-  Empresa['estado'],
-  { tone: 'warning' | 'success' | 'danger'; label: string }
-> = {
-  Pendiente: {
-    tone: 'warning',
-    label: 'Pendiente de verificación',
-  },
-  Aprobada: {
-    tone: 'success',
-    label: 'Aprobada',
-  },
-  Rechazada: {
-    tone: 'danger',
-    label: 'Rechazada',
-  },
+interface PresentacionEstado {
+  tone: BadgeTone
+  badge: string
+  icon: LucideIcon
 }
 
+const PRESENTACION: Record<EstadoEmpresa, PresentacionEstado> = {
+  Pendiente: { tone: 'warning', badge: 'Pendiente', icon: Clock },
+  Aprobada: { tone: 'success', badge: 'Aprobada', icon: ShieldCheck },
+  Rechazada: { tone: 'danger', badge: 'Rechazada', icon: CircleX },
+}
+
+const ESTADOS_POSIBLES: readonly { estado: EstadoEmpresa; texto: string }[] = [
+  { estado: 'Pendiente', texto: 'En revisión. No puedes publicar vacantes todavía.' },
+  { estado: 'Aprobada', texto: 'Puedes publicar vacantes y gestionar postulantes.' },
+  { estado: 'Rechazada', texto: 'Revisa el motivo indicado, corrige y reenvía.' },
+]
+
+const DOCUMENTO_LABELS: Record<Empresa['documentos'][number]['tipo'], string> = {
+  ruc: 'Certificado RUC',
+  nombramiento: 'Nombramiento del representante',
+  logo: 'Logotipo',
+}
+
+function EstadoBadge({ estado }: { estado: EstadoEmpresa }) {
+  return <Badge tone={PRESENTACION[estado].tone}>{PRESENTACION[estado].badge}</Badge>
+}
+
+/** Franja principal con el estado actual (Figma B2: «Tu empresa está en verificación»). */
+function BannerEstado({ empresa, onVerDatos }: { empresa: Empresa; onVerDatos: () => void }) {
+  const { icon: Icon } = PRESENTACION[empresa.estado]
+  const enviado = fechaYHora(new Date(empresa.fechaEnvio))
+  const limite = calcularFechaLimite(empresa.fechaEnvio)
+  const limiteTexto = limite ? fechaYHora(limite) : null
+
+  const contenido = {
+    Pendiente: {
+      titulo: 'Tu empresa está en verificación',
+      texto: (
+        <>
+          {enviado ? `Enviado el ${enviado}. ` : ''}El Centro de Negocios responderá{' '}
+          {limiteTexto ? (
+            <>
+              a más tardar el <strong>{limiteTexto}</strong>
+            </>
+          ) : (
+            'en un plazo máximo'
+          )}{' '}
+          (48 horas laborables). Te avisaremos por correo.
+        </>
+      ),
+    },
+    Aprobada: {
+      titulo: 'Tu empresa está verificada',
+      texto: (
+        <>
+          Cumples los requisitos institucionales. Ya puedes publicar vacantes y gestionar
+          postulantes.
+        </>
+      ),
+    },
+    Rechazada: {
+      titulo: 'Tu solicitud fue rechazada',
+      texto: (
+        <>
+          <strong>Motivo:</strong> {empresa.motivoRechazo || 'Los documentos requieren corrección.'}{' '}
+          Corrige los datos y vuelve a enviarlos.
+        </>
+      ),
+    },
+  }[empresa.estado]
+
+  return (
+    <section
+      className={cx(styles.banner, styles[`banner${empresa.estado}`])}
+      aria-labelledby="estado-titulo"
+    >
+      <span className={styles.bannerIcon} aria-hidden="true">
+        <Icon size={24} />
+      </span>
+      <div className={styles.bannerBody}>
+        <div className={styles.bannerTitleRow}>
+          <h2 id="estado-titulo" className={styles.bannerTitle}>
+            {contenido.titulo}
+          </h2>
+          <EstadoBadge estado={empresa.estado} />
+        </div>
+        <p>{contenido.texto}</p>
+      </div>
+      <Button variant="secondary" icon={<Eye size={18} />} onClick={onVerDatos}>
+        Ver datos enviados
+      </Button>
+    </section>
+  )
+}
+
+interface PasoSeguimiento {
+  titulo: string
+  detalle: string
+  texto: string
+  estado: 'hecho' | 'actual' | 'pendiente' | 'error'
+}
+
+function pasosSeguimiento(empresa: Empresa): PasoSeguimiento[] {
+  const limite = calcularFechaLimite(empresa.fechaEnvio)
+  const enviado = fechaYHora(new Date(empresa.fechaEnvio)) ?? 'Fecha no disponible'
+  const revisado = empresa.fechaRevision ? fechaYHora(new Date(empresa.fechaRevision)) : null
+  const documentos = empresa.documentos.length
+
+  return [
+    {
+      titulo: 'Registro enviado',
+      detalle: enviado,
+      texto: `Datos legales y ${documentos} ${documentos === 1 ? 'documento recibido' : 'documentos recibidos'}.`,
+      estado: 'hecho',
+    },
+    {
+      titulo: 'Revisión del Centro de Negocios',
+      detalle:
+        empresa.estado === 'Pendiente'
+          ? `En curso · plazo hasta ${limite ? formatDate(limite) : '48 h laborables'}`
+          : 'Completada',
+      texto: 'Validación del RUC y de los documentos.',
+      estado: empresa.estado === 'Pendiente' ? 'actual' : 'hecho',
+    },
+    {
+      titulo: 'Resultado: Aprobada o Rechazada',
+      detalle:
+        empresa.estado === 'Pendiente'
+          ? 'Pendiente'
+          : `${empresa.estado}${revisado ? ` · ${revisado}` : ''}`,
+      texto:
+        empresa.estado === 'Rechazada'
+          ? 'Revisa el motivo, corrige los datos y reenvía la solicitud.'
+          : empresa.estado === 'Aprobada'
+            ? 'Tu empresa ya puede publicar vacantes.'
+            : 'Si es Rechazada verás el motivo y podrás corregir y reenviar.',
+      estado:
+        empresa.estado === 'Pendiente'
+          ? 'pendiente'
+          : empresa.estado === 'Rechazada'
+            ? 'error'
+            : 'hecho',
+    },
+  ]
+}
+
+const ICONO_PASO: Record<PasoSeguimiento['estado'], LucideIcon> = {
+  hecho: CircleCheck,
+  actual: Clock,
+  pendiente: ShieldCheck,
+  error: CircleX,
+}
+
+const TEXTO_PASO: Record<PasoSeguimiento['estado'], string> = {
+  hecho: 'Completado',
+  actual: 'En curso',
+  pendiente: 'Pendiente',
+  error: 'Con observaciones',
+}
+
+function Seguimiento({ empresa }: { empresa: Empresa }) {
+  return (
+    <Card>
+      <h2 className={styles.cardTitle}>Seguimiento de la verificación</h2>
+      <ol className={styles.timeline}>
+        {pasosSeguimiento(empresa).map((paso) => {
+          const Icon = ICONO_PASO[paso.estado]
+          return (
+            <li key={paso.titulo} className={styles[`paso_${paso.estado}`]}>
+              <Icon size={20} className={styles.pasoIcon} aria-hidden="true" />
+              <div>
+                <p className={styles.pasoTitulo}>
+                  {paso.titulo}
+                  <span className="visually-hidden"> ({TEXTO_PASO[paso.estado]})</span>
+                </p>
+                <p className={styles.pasoDetalle}>{paso.detalle}</p>
+                <p className={styles.pasoTexto}>{paso.texto}</p>
+              </div>
+            </li>
+          )
+        })}
+      </ol>
+    </Card>
+  )
+}
+
+function EstadosPosibles() {
+  return (
+    <Card>
+      <h2 className={styles.cardTitle}>Estados posibles de tu empresa</h2>
+      <dl className={styles.estados}>
+        {ESTADOS_POSIBLES.map(({ estado, texto }) => (
+          <div key={estado}>
+            <dt>
+              <EstadoBadge estado={estado} />
+            </dt>
+            <dd>{texto}</dd>
+          </div>
+        ))}
+      </dl>
+    </Card>
+  )
+}
+
+function DatosEnviados({ empresa }: { empresa: Empresa }) {
+  const filas: readonly [string, string][] = [
+    ['Razón social', empresa.razonSocial],
+    ['Nombre comercial', empresa.nombreComercial],
+    ['RUC', empresa.ruc],
+    ['Sector', empresa.sector],
+    ['Ciudad', empresa.ciudad],
+    ['Sitio web', empresa.sitioWeb],
+    ['Contacto', empresa.contactoNombre],
+    ['Correo corporativo', empresa.contactoCorreo],
+    ['Celular', empresa.contactoCelular],
+  ]
+  return (
+    <>
+      <dl className={styles.datos}>
+        {filas.map(([etiqueta, valor]) => (
+          <div key={etiqueta}>
+            <dt>{etiqueta}</dt>
+            <dd>{valor || '—'}</dd>
+          </div>
+        ))}
+      </dl>
+      <h3 className={styles.datosSubtitulo}>Documentos</h3>
+      {empresa.documentos.length === 0 ? (
+        <p>No se adjuntaron documentos.</p>
+      ) : (
+        <ul className={styles.documentos}>
+          {empresa.documentos.map((doc) => (
+            <li key={doc.tipo}>
+              <FileText size={18} aria-hidden="true" />
+              <span>
+                <strong>{doc.archivoNombre}</strong>
+                <span className={styles.pasoTexto}>
+                  {DOCUMENTO_LABELS[doc.tipo]} · {formatFileSize(doc.tamanoBytes)}
+                </span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  )
+}
+
+/** Tarjeta inferior: vacantes bloqueadas hasta la aprobación (Figma B2) o acceso a publicar. */
+function BloqueVacantes({ empresa }: { empresa: Empresa }) {
+  const habilitada = puedePublicar(empresa)
+  return (
+    <Card>
+      <div className={styles.vacantes}>
+        <span className={styles.vacantesIcon} aria-hidden="true">
+          {habilitada ? <Plus size={24} /> : <Lock size={24} />}
+        </span>
+        <h2 className={styles.vacantesTitulo}>
+          {habilitada ? 'Publica tu próxima vacante' : 'Aún no puedes publicar vacantes'}
+        </h2>
+        <p className={styles.vacantesTexto}>
+          {habilitada
+            ? 'Crea una vacante o pasantía. Antes de publicarse pasa por la moderación del Centro de Negocios.'
+            : 'Cuando tu empresa sea Aprobada podrás crear tu primera vacante o pasantía.'}
+        </p>
+        <div className={styles.vacantesAcciones}>
+          {habilitada ? (
+            <>
+              <ButtonLink to={PATHS.empresa.nuevaVacante} icon={<Plus size={18} />}>
+                Publicar vacante
+              </ButtonLink>
+              <ButtonLink to={PATHS.empresa.vacantes} variant="secondary">
+                Ver mis vacantes
+              </ButtonLink>
+            </>
+          ) : (
+            <Button disabled icon={<Lock size={18} />} aria-describedby="publicar-ayuda">
+              Publicar vacante
+            </Button>
+          )}
+        </div>
+        {!habilitada && (
+          <p id="publicar-ayuda" className={styles.vacantesNota}>
+            El botón «Publicar vacante» se habilita automáticamente al aprobarse la verificación.
+          </p>
+        )}
+      </div>
+    </Card>
+  )
+}
+
+/** PARTE 4 – Cristopher · B2 Inicio de empresa y estado de verificación. */
 export default function EstadoVerificacionPage() {
-  const navigate = useNavigate()
   const { user } = useSession()
 
   // Estados de carga y consulta
   const [empresas, setEmpresas] = useState<Empresa[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [verDatos, setVerDatos] = useState(false)
 
   // Estados del formulario
   const [editando, setEditando] = useState(false)
@@ -181,207 +483,138 @@ export default function EstadoVerificacionPage() {
     }
   }
 
+  const habilitada = empresa ? puedePublicar(empresa) : false
+
   return (
     <>
-      <PageHeader title="Estado de verificación" />
+      <PageHeader
+        breadcrumbs={[
+          { label: 'Portal empresarial', to: PATHS.empresa.inicio },
+          { label: 'Inicio' },
+        ]}
+        title={empresa ? `Hola, ${empresa.nombreComercial || empresa.razonSocial}` : 'Inicio'}
+        description="Este es el estado de tu cuenta empresarial."
+        actions={
+          empresa &&
+          (habilitada ? (
+            <ButtonLink to={PATHS.empresa.nuevaVacante} icon={<Plus size={18} />}>
+              Publicar vacante
+            </ButtonLink>
+          ) : (
+            <Button disabled icon={<Plus size={18} />} aria-describedby="publicar-ayuda">
+              Publicar vacante
+            </Button>
+          ))
+        }
+      />
 
-      <p style={{ color: 'var(--color-text-muted, #64748b)' }}>
-        Consulta si tu empresa está habilitada para publicar vacantes en la plataforma ULEAM.
-      </p>
+      <div className={styles.page}>
+        {mensaje && (
+          <Alert tone={mensaje.tone} title={mensaje.title} live>
+            {mensaje.description}
+          </Alert>
+        )}
 
-      {mensaje && (
-        <Alert tone={mensaje.tone} title={mensaje.title}>
-          {mensaje.description}
-        </Alert>
-      )}
+        {loading && <LoadingState label="Cargando estado de verificación…" />}
 
-      {loading && <LoadingState label="Cargando estado de verificación…" />}
-
-      {!loading && error && (
-        <Alert tone="danger" title="Error al consultar la empresa">
-          <p>{error}</p>
-          <Button variant="secondary" onClick={() => void cargarEmpresas()}>
-            Intentar nuevamente
-          </Button>
-        </Alert>
-      )}
-
-      {!loading && !error && !empresa && (
-        <Card>
-          <h3>Aún no has registrado una empresa</h3>
-
-          <p>
-            Completa el registro de tu organización para solicitar la verificación institucional.
-          </p>
-
-          <Button onClick={() => navigate(PATHS.registroEmpresa)}>Registrar mi empresa</Button>
-        </Card>
-      )}
-
-      {!loading && !error && empresa && (
-        <div style={{ display: 'grid', gap: '1.25rem' }}>
-          <Card>
-            <div
-              style={{
-                display: 'flex',
-                flexWrap: 'wrap',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                gap: '1rem',
-              }}
-            >
-              <div>
-                <h2 style={{ margin: '0 0 0.25rem' }}>{empresa.razonSocial}</h2>
-
-                <p
-                  style={{
-                    margin: 0,
-                    color: 'var(--color-text-muted, #64748b)',
-                  }}
-                >
-                  RUC: {empresa.ruc} · {empresa.sector} · {empresa.ciudad}
-                </p>
-              </div>
-
-              <Badge tone={BADGE_POR_ESTADO[empresa.estado].tone}>
-                {BADGE_POR_ESTADO[empresa.estado].label}
-              </Badge>
-            </div>
-
-            <div style={{ marginTop: '1.25rem' }}>
-              {empresa.estado === 'Pendiente' && (
-                <Alert tone="warning" title="Verificación en curso">
-                  Tu solicitud fue enviada el {formatDate(new Date(empresa.fechaEnvio))}. El equipo
-                  del Centro de Negocios revisa los documentos en un plazo de{' '}
-                  <strong>máximo 48 horas laborables</strong> (fecha estimada:{' '}
-                  <strong>{calcularFechaEstimada48hLaborables(empresa.fechaEnvio)}</strong>
-                  ).
-                </Alert>
-              )}
-
-              {empresa.estado === 'Rechazada' && (
-                <Alert tone="danger" title="Solicitud rechazada">
-                  <p style={{ margin: 0 }}>
-                    <strong>Motivo:</strong>{' '}
-                    {empresa.motivoRechazo || 'Los documentos requieren corrección.'}
-                  </p>
-
-                  {!editando && (
-                    <div style={{ marginTop: '0.75rem' }}>
-                      <Button variant="secondary" onClick={() => iniciarCorreccion(empresa)}>
-                        Corregir y reenviar
-                      </Button>
-                    </div>
-                  )}
-                </Alert>
-              )}
-
-              {empresa.estado === 'Aprobada' && (
-                <Alert tone="success" title="Empresa verificada">
-                  Tu empresa cumple con los requisitos institucionales. Ya puedes publicar vacantes
-                  y gestionar postulantes.
-                </Alert>
-              )}
-            </div>
-
-            <div
-              style={{
-                marginTop: '1.25rem',
-                display: 'flex',
-                flexWrap: 'wrap',
-                alignItems: 'center',
-                gap: '1rem',
-              }}
-            >
-              <Button
-                disabled={!puedePublicar(empresa)}
-                onClick={() => navigate(PATHS.empresa.nuevaVacante)}
-              >
-                Publicar vacante
+        {!loading && error && (
+          <Alert
+            tone="danger"
+            title="Error al consultar la empresa"
+            actions={
+              <Button variant="secondary" onClick={() => void cargarEmpresas()}>
+                Intentar nuevamente
               </Button>
+            }
+          >
+            {error}
+          </Alert>
+        )}
 
-              {!puedePublicar(empresa) && (
-                <span
-                  style={{
-                    fontSize: '0.875rem',
-                    color: 'var(--color-text-muted, #64748b)',
-                  }}
-                >
-                  El botón se habilitará automáticamente cuando tu empresa sea aprobada.
-                </span>
-              )}
-            </div>
+        {!loading && !error && !empresa && (
+          <Card>
+            <h2 className={styles.cardTitle}>Aún no has registrado una empresa</h2>
+            <p className={styles.vacantesTexto}>
+              Completa el registro de tu organización para solicitar la verificación institucional.
+            </p>
+            <ButtonLink to={PATHS.registroEmpresa}>Registrar mi empresa</ButtonLink>
           </Card>
+        )}
 
-          {editando && empresa.estado === 'Rechazada' && (
-            <Card>
-              <h3 style={{ marginTop: 0 }}>Corregir datos y reenviar</h3>
+        {!loading && !error && empresa && (
+          <>
+            <BannerEstado empresa={empresa} onVerDatos={() => setVerDatos(true)} />
 
-              <form
-                onSubmit={reenviarSolicitud}
-                style={{ display: 'grid', gap: '1rem' }}
-                noValidate
-              >
-                <TextField
-                  label="Razón social"
-                  required
-                  value={razonSocial}
-                  onChange={(e) => setRazonSocial(e.target.value)}
-                  error={errores.razonSocial ?? undefined}
-                />
+            {empresa.estado === 'Rechazada' && !editando && (
+              <div>
+                <Button onClick={() => iniciarCorreccion(empresa)}>Corregir y reenviar</Button>
+              </div>
+            )}
 
-                <TextField
-                  label="Sitio web oficial"
-                  required
-                  value={sitioWeb}
-                  onChange={(e) => setSitioWeb(e.target.value)}
-                  error={errores.sitioWeb ?? undefined}
-                />
-
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-                    gap: '1rem',
-                  }}
-                >
+            {editando && empresa.estado === 'Rechazada' && (
+              <Card>
+                <h2 className={styles.cardTitle}>Corregir datos y reenviar</h2>
+                <form onSubmit={reenviarSolicitud} className={styles.form} noValidate>
                   <TextField
-                    label="Correo de contacto"
+                    label="Razón social"
                     required
-                    value={contactoCorreo}
-                    onChange={(e) => setContactoCorreo(e.target.value)}
-                    error={errores.contactoCorreo ?? undefined}
+                    value={razonSocial}
+                    onChange={(e) => setRazonSocial(e.target.value)}
+                    error={errores.razonSocial ?? undefined}
                   />
-
                   <TextField
-                    label="Celular de contacto"
+                    label="Sitio web oficial"
                     required
-                    value={contactoCelular}
-                    onChange={(e) => setContactoCelular(e.target.value)}
-                    error={errores.contactoCelular ?? undefined}
+                    value={sitioWeb}
+                    onChange={(e) => setSitioWeb(e.target.value)}
+                    error={errores.sitioWeb ?? undefined}
                   />
-                </div>
+                  <div className={styles.formGrid}>
+                    <TextField
+                      label="Correo de contacto"
+                      required
+                      value={contactoCorreo}
+                      onChange={(e) => setContactoCorreo(e.target.value)}
+                      error={errores.contactoCorreo ?? undefined}
+                    />
+                    <TextField
+                      label="Celular de contacto"
+                      required
+                      value={contactoCelular}
+                      onChange={(e) => setContactoCelular(e.target.value)}
+                      error={errores.contactoCelular ?? undefined}
+                    />
+                  </div>
+                  <div className={styles.formActions}>
+                    <Button type="button" variant="secondary" onClick={() => setEditando(false)}>
+                      Cancelar
+                    </Button>
+                    <Button type="submit" loading={guardando}>
+                      {guardando ? 'Reenviando…' : 'Reenviar solicitud'}
+                    </Button>
+                  </div>
+                </form>
+              </Card>
+            )}
 
-                <div
-                  style={{
-                    display: 'flex',
-                    gap: '0.75rem',
-                    justifyContent: 'flex-end',
-                  }}
-                >
-                  <Button type="button" variant="secondary" onClick={() => setEditando(false)}>
-                    Cancelar
-                  </Button>
+            <div className={styles.columns}>
+              <Seguimiento empresa={empresa} />
+              <EstadosPosibles />
+            </div>
 
-                  <Button type="submit" disabled={guardando}>
-                    {guardando ? 'Reenviando…' : 'Reenviar solicitud'}
-                  </Button>
-                </div>
-              </form>
-            </Card>
-          )}
-        </div>
-      )}
+            <BloqueVacantes empresa={empresa} />
+
+            <Modal
+              open={verDatos}
+              onClose={() => setVerDatos(false)}
+              title="Datos enviados para la verificación"
+              size="lg"
+            >
+              <DatosEnviados empresa={empresa} />
+            </Modal>
+          </>
+        )}
+      </div>
     </>
   )
 }

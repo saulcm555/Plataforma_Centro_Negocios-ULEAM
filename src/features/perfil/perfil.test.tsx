@@ -145,7 +145,7 @@ describe('datos opcionales del perfil', () => {
     const cv = contenidoCv(candidato, 'a@demo.ec')
     const texto = JSON.stringify(cv)
     expect(texto).toContain('Inglés (B1)')
-    expect(texto).toContain('Ciencias · U.E. Manta')
+    expect(texto).toContain('Ciencias | U.E. Manta')
     expect(cv.contacto).toContain('https://portafolio.demo.ec')
     expect(cv.pie).toContain(codigoCv('cand-01'))
     expect(cv.foto).toBeUndefined()

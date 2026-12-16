@@ -16,26 +16,18 @@ function color(token: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(token).trim() || '#000000'
 }
 
-async function cargarLogo(): Promise<HTMLImageElement | null> {
-  const imagen = new Image()
-  imagen.src = `${import.meta.env.BASE_URL}brand/logo-uleam.png`
-  try {
-    await imagen.decode()
-    return imagen
-  } catch {
-    return null // El PDF sigue siendo válido sin el logo.
-  }
-}
-
 /** Genera la hoja de vida como PDF con texto real: se puede seleccionar, buscar y leer en voz alta. */
 export async function generarPdf(cv: ContenidoCv, idioma: IdiomaCv = 'es') {
   // jsPDF pesa bastante: solo se descarga al pedir el PDF.
-  const [{ jsPDF }, logo] = await Promise.all([import('jspdf'), cargarLogo()])
+  const { jsPDF } = await import('jspdf')
   const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true })
   doc.setProperties({ title: `${cv.encabezado} - ${cv.nombre}`, author: cv.nombre })
   doc.setLanguage(idioma === 'es' ? 'es-EC' : 'en-US')
 
-  const rojo = color('--brand-red-700')
+  // Misma paleta que la vista previa (HojaDeVida.module.css).
+  const azulOscuro = color('--brand-blue-800')
+  const azul = color('--brand-blue-700')
+  const azulClaro = color('--brand-blue-100')
   const negro = color('--neutral-900')
   const gris = color('--neutral-600')
   let y = 0
@@ -46,15 +38,19 @@ export async function generarPdf(cv: ContenidoCv, idioma: IdiomaCv = 'es') {
     y = MARGEN + 4
   }
 
+  function fuente(tam: number, negrita: boolean, tinta: string) {
+    doc
+      .setFont('helvetica', negrita ? 'bold' : 'normal')
+      .setFontSize(tam)
+      .setTextColor(tinta)
+  }
+
   function parrafo(
     texto: string,
     { x = MARGEN, ancho = ANCHO, tam = 10, negrita = false, tinta = negro } = {},
   ) {
     const alto = tam * 0.48
-    doc
-      .setFont('helvetica', negrita ? 'bold' : 'normal')
-      .setFontSize(tam)
-      .setTextColor(tinta)
+    fuente(tam, negrita, tinta)
     for (const linea of doc.splitTextToSize(textoPdf(texto), ancho) as string[]) {
       espacio(alto)
       doc.text(linea, x, y)
@@ -62,42 +58,88 @@ export async function generarPdf(cv: ContenidoCv, idioma: IdiomaCv = 'es') {
     }
   }
 
-  // Encabezado institucional
-  if (logo) doc.addImage(logo, 'PNG', MARGEN, 10, 42, 14, undefined, 'FAST')
-  doc.setFont('helvetica', 'bold').setFontSize(10).setTextColor(rojo)
-  doc.text(textoPdf(cv.encabezado.toUpperCase()), 210 - MARGEN, 16, { align: 'right' })
-  doc.setFont('helvetica', 'normal').setFontSize(9).setTextColor(gris)
-  doc.text(textoPdf(cv.origen), 210 - MARGEN, 21, { align: 'right' })
-  doc.setDrawColor(color('--color-action-primary')).setLineWidth(0.7).line(0, 29, 210, 29)
-
-  // Identificación
-  if (cv.foto) {
-    doc.addImage(cv.foto, 'JPEG', MARGEN, 36, 18, 18)
-  } else {
-    doc.setFillColor(color('--brand-red-100')).circle(MARGEN + 9, 45, 9, 'F')
-    doc.setFont('helvetica', 'bold').setFontSize(13).setTextColor(rojo)
-    doc.text(textoPdf(initialsOf(cv.nombre)), MARGEN + 9, 46.7, { align: 'center' })
+  /** «Etiqueta: valor» con la etiqueta en negrita, como en la vista previa. */
+  function conEtiqueta(etiqueta: string, texto: string) {
+    const tam = 10
+    const alto = tam * 0.48
+    const prefijo = `${textoPdf(etiqueta)}: `
+    fuente(tam, false, gris)
+    const lineas = doc.splitTextToSize(prefijo + textoPdf(texto), ANCHO) as string[]
+    lineas.forEach((linea, index) => {
+      espacio(alto)
+      if (index === 0 && linea.startsWith(prefijo)) {
+        fuente(tam, true, negro)
+        doc.text(prefijo, MARGEN, y)
+        const anchoPrefijo = doc.getTextWidth(prefijo)
+        fuente(tam, false, gris)
+        doc.text(linea.slice(prefijo.length), MARGEN + anchoPrefijo, y)
+      } else {
+        doc.text(linea, MARGEN, y)
+      }
+      y += alto
+    })
   }
-  y = 43
-  const derecha = { x: MARGEN + 24, ancho: ANCHO - 24, negrita: true }
-  parrafo(cv.nombre, { ...derecha, tam: 17 })
-  parrafo(cv.profesion, { ...derecha, tam: 10.5, tinta: rojo })
-  y = Math.max(y, 56) + 4
-  parrafo(cv.contacto.join('   ·   '), { tam: 9.5, tinta: gris })
+
+  // Encabezado: foto (o iniciales) en círculo con aro azul, y los datos a la derecha.
+  const radio = 15
+  const centro = { x: MARGEN + radio, y: 14 + radio }
+  if (cv.foto) {
+    doc.saveGraphicsState()
+    doc.circle(centro.x, centro.y, radio, null).clip().discardPath()
+    doc.addImage(cv.foto, 'JPEG', centro.x - radio, centro.y - radio, radio * 2, radio * 2)
+    doc.restoreGraphicsState()
+  } else {
+    doc.setFillColor(color('--brand-blue-50')).circle(centro.x, centro.y, radio, 'F')
+    fuente(20, true, azulOscuro)
+    doc.text(textoPdf(initialsOf(cv.nombre)), centro.x, centro.y + 2.6, { align: 'center' })
+  }
+  doc.setDrawColor(azulOscuro).setLineWidth(0.9).circle(centro.x, centro.y, radio, 'S')
+
+  const derecha = { x: MARGEN + radio * 2 + 8, ancho: ANCHO - radio * 2 - 8 }
+  y = 21
+  parrafo(cv.nombre.toUpperCase(), { ...derecha, tam: 18, negrita: true, tinta: azulOscuro })
+  y += 1
+  parrafo(cv.profesion.toUpperCase(), { ...derecha, tam: 9.5, negrita: true, tinta: azul })
+  y += 1
+  if (cv.ubicacion) parrafo(cv.ubicacion, { ...derecha, tam: 9.5, tinta: gris })
+  parrafo(cv.contacto.join('  |  '), { ...derecha, tam: 9.5, tinta: gris })
+  y = Math.max(y, centro.y + radio + 4) + 1
+  doc
+    .setDrawColor(azulOscuro)
+    .setLineWidth(0.9)
+    .line(MARGEN, y, 210 - MARGEN, y)
+  y += 3
 
   for (const seccion of cv.secciones) {
     y += 5
     espacio(18) // El título nunca queda solo al final de la página.
-    doc.setFillColor(color('--brand-lime-500')).rect(MARGEN, y - 3.4, 0.9, 4.4, 'F')
-    parrafo(seccion.titulo.toUpperCase(), { x: MARGEN + 3, negrita: true })
+    parrafo(seccion.titulo.toUpperCase(), { tam: 10.5, negrita: true, tinta: azulOscuro })
+    doc
+      .setDrawColor(azulClaro)
+      .setLineWidth(0.3)
+      .line(MARGEN, y - 3, 210 - MARGEN, y - 3)
     y += 1.5
     for (const bloque of seccion.bloques) {
-      if (bloque.titulo) {
+      if (bloque.titulo || bloque.fecha) {
         espacio(10)
-        parrafo(bloque.titulo, { negrita: true })
+        if (bloque.fecha) {
+          fuente(9, false, gris)
+          doc.text(textoPdf(bloque.fecha), 210 - MARGEN, y, { align: 'right' })
+        }
+        const anchoFecha = bloque.fecha ? doc.getTextWidth(textoPdf(bloque.fecha)) + 6 : 0
+        parrafo(bloque.titulo ?? '', { ancho: ANCHO - anchoFecha, negrita: true })
       }
       if (bloque.detalle) parrafo(bloque.detalle, { tam: 9.5, tinta: gris })
-      if (bloque.texto) parrafo(bloque.texto)
+      if (bloque.texto) {
+        if (bloque.etiqueta) conEtiqueta(bloque.etiqueta, bloque.texto)
+        else parrafo(bloque.texto, { tinta: gris })
+      }
+      for (const punto of bloque.puntos ?? []) {
+        espacio(5)
+        fuente(10, false, gris)
+        doc.text('•', MARGEN + 1, y)
+        parrafo(punto, { x: MARGEN + 5, ancho: ANCHO - 5, tinta: gris })
+      }
       y += 1.5
     }
   }
@@ -105,7 +147,11 @@ export async function generarPdf(cv: ContenidoCv, idioma: IdiomaCv = 'es') {
   const paginas = doc.getNumberOfPages()
   for (let pagina = 1; pagina <= paginas; pagina += 1) {
     doc.setPage(pagina)
-    doc.setFont('helvetica', 'normal').setFontSize(8).setTextColor(gris)
+    doc
+      .setDrawColor(color('--color-border-default'))
+      .setLineWidth(0.2)
+      .line(MARGEN, 282, 210 - MARGEN, 282)
+    fuente(8, false, gris)
     doc.text(textoPdf(`${cv.pie} · ${pagina} / ${paginas}`), MARGEN, 287)
     doc.text(textoPdf(cv.aviso), 210 - MARGEN, 287, { align: 'right' })
   }

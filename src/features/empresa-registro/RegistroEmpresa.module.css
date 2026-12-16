@@ -1,0 +1,177 @@
+/* B1 · Registro de empresa – datos y documentos (Figma «02 · Prototipo Desktop»). */
+.pagina {
+  padding-block: var(--space-8) var(--space-16);
+}
+
+.pasos {
+  margin-bottom: var(--space-6);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-card);
+}
+
+.layout {
+  display: grid;
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.principal,
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.grid,
+.documentos {
+  display: grid;
+  gap: var(--space-4) var(--space-5);
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.logoPreview {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  font: var(--text-small);
+  color: var(--color-text-secondary);
+}
+
+.logoPreview img {
+  width: 72px;
+  height: 72px;
+  padding: var(--space-1);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  object-fit: contain;
+}
+
+.resumen {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.resumen dt {
+  font: var(--text-caption-strong);
+  color: var(--color-text-secondary);
+}
+
+.resumen dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.declaracion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--neutral-100);
+  font: var(--text-small);
+}
+
+.declaracionTitulo {
+  font: var(--text-small-strong);
+}
+
+/* ---------- Columna lateral ---------- */
+.lateral {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.comoFunciona {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  list-style: none;
+  padding: 0;
+  font: var(--text-caption);
+  color: var(--color-text-secondary);
+}
+
+.comoFunciona li {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.comoFunciona strong {
+  display: block;
+  font: var(--text-small-strong);
+  color: var(--color-text-primary);
+}
+
+.comoFunciona li:nth-child(1) svg {
+  color: var(--brand-red-700);
+}
+
+.comoFunciona li:nth-child(2) svg {
+  color: var(--warning-700);
+}
+
+.comoFunciona li:nth-child(3) svg {
+  color: var(--success-700);
+}
+
+.comoFunciona svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.aviso {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-inline-start: 4px solid var(--warning-700);
+  border-radius: var(--radius-md);
+  background: var(--warning-100);
+  font: var(--text-small);
+  color: var(--neutral-800);
+}
+
+.aviso svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--warning-700);
+}
+
+.avisoTitulo {
+  font: var(--text-body-strong);
+  color: var(--color-text-primary);
+}
+
+.progreso {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: var(--text-small-strong);
+  color: var(--success-700);
+}
+
+@media (min-width: 768px) {
+  .grid,
+  .resumen {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+  .lateral {
+    position: sticky;
+    top: calc(var(--navbar-height) + var(--space-6));
+  }
+}

@@ -1,21 +1,31 @@
+import { CalendarDays, CalendarPlus, Check, CircleCheck, MapPin, Ticket, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { PATHS } from '@/app/paths'
 import { useSession } from '@/auth'
 import { eventosRepo, inscripcionesRepo, type Evento, type TipoEvento } from '@/data'
-import { formatDate } from '@/lib/format'
-import { Alert, Badge, Button, Card, Modal, PageHeader, Select, TextField } from '@/ui'
+import { cx } from '@/lib/cx'
+import { formatDayMonth, formatLongDate, formatTime } from '@/lib/format'
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  ErrorState,
+  LoadingState,
+  PageHeader,
+  ToggleChip,
+  type BadgeTone,
+} from '@/ui'
+import styles from './Eventos.module.css'
 
-const TIPOS_EVENTO = [
-  { value: 'todos', label: 'Todos los tipos' },
-  { value: 'Feria', label: 'Feria' },
-  { value: 'Taller', label: 'Taller' },
-  { value: 'Charla', label: 'Charla' },
-]
+type FiltroTipo = 'todos' | TipoEvento
 
-const MODALIDADES = [
-  { value: 'todas', label: 'Todas las modalidades' },
-  { value: 'Presencial', label: 'Presencial' },
-  { value: 'Virtual', label: 'Virtual' },
-  { value: 'Híbrida', label: 'Híbrida' },
+const FILTROS_TIPO: readonly { value: FiltroTipo; label: string }[] = [
+  { value: 'todos', label: 'Todos' },
+  { value: 'Feria', label: 'Ferias de empleo' },
+  { value: 'Taller', label: 'Talleres' },
+  { value: 'Charla', label: 'Charlas' },
 ]
 
 type Inscripcion = Awaited<ReturnType<typeof inscripcionesRepo.list>>[number]
@@ -76,12 +86,36 @@ function descargarIcs(evento: Evento) {
   URL.revokeObjectURL(url)
 }
 
-const TONE_TIPO: Record<TipoEvento, 'info' | 'neutral'> = {
-  Feria: 'info',
-  Taller: 'info',
-  Charla: 'neutral',
+/** "Feria presencial", "Taller en línea"… (Figma E1). */
+function etiquetaEvento(evento: Evento): string {
+  const modalidad = evento.modalidad === 'Remota' ? 'en línea' : evento.modalidad.toLowerCase()
+  return `${evento.tipo} ${modalidad}`
 }
 
+function horario(evento: Evento): string {
+  return `${formatTime(new Date(evento.inicio))} – ${formatTime(new Date(evento.fin))}`
+}
+
+type EstadoEvento = 'inscrito' | 'abierto' | 'agotado' | 'finalizado'
+
+const PRESENTACION_ESTADO: Record<EstadoEvento, { tone: BadgeTone; label: string }> = {
+  inscrito: { tone: 'success', label: 'Inscrito' },
+  abierto: { tone: 'info', label: 'Abierto' },
+  agotado: { tone: 'danger', label: 'Agotado' },
+  finalizado: { tone: 'neutral', label: 'Finalizado' },
+}
+
+function FechaBloque({ iso, oscuro = false }: { iso: string; oscuro?: boolean }) {
+  const { day, month } = formatDayMonth(new Date(iso))
+  return (
+    <span className={cx(styles.fecha, oscuro && styles.fechaOscura)} aria-hidden="true">
+      <span className={styles.fechaDia}>{day}</span>
+      <span className={styles.fechaMes}>{month}</span>
+    </span>
+  )
+}
+
+/** PARTE 4 – Cristopher · E1 Ferias y eventos (funcionalidad adicional). */
 export default function EventosPage() {
   const { user } = useSession()
 
@@ -93,14 +127,12 @@ export default function EventosPage() {
 
   const [notificacion, setNotificacion] = useState<Notificacion | null>(null)
 
-  const [tab, setTab] = useState<'explorar' | 'mis-inscripciones'>('explorar')
-
-  const [busqueda, setBusqueda] = useState('')
-  const [filtroTipo, setFiltroTipo] = useState('todos')
-  const [filtroModalidad, setFiltroModalidad] = useState('todas')
-
-  const [eventoDetalle, setEventoDetalle] = useState<Evento | null>(null)
+  const [filtroTipo, setFiltroTipo] = useState<FiltroTipo>('todos')
+  const [soloEnLinea, setSoloEnLinea] = useState(false)
+  const [seleccionadoId, setSeleccionadoId] = useState<string | null>(null)
   const [procesando, setProcesando] = useState(false)
+  // Referencia fija para saber qué eventos ya terminaron (no cambia en cada render).
+  const [ahora] = useState(() => Date.now())
 
   // Cargar eventos e inscripciones
   const cargarDatos = useCallback(async () => {
@@ -167,35 +199,34 @@ export default function EventosPage() {
     return mapa
   }, [inscripciones])
 
-  // Aplicar filtros de búsqueda
+  // Próximos primero; los ya finalizados quedan al final.
   const eventosFiltrados = useMemo(() => {
-    const consulta = busqueda.trim().toLowerCase()
-
-    return eventos.filter((evento) => {
-      if (filtroTipo !== 'todos' && evento.tipo !== filtroTipo) {
-        return false
-      }
-
-      if (filtroModalidad !== 'todas' && evento.modalidad !== filtroModalidad) {
-        return false
-      }
-
-      if (
-        consulta &&
-        !evento.titulo.toLowerCase().includes(consulta) &&
-        !evento.descripcion.toLowerCase().includes(consulta) &&
-        !evento.lugar.toLowerCase().includes(consulta)
-      ) {
-        return false
-      }
-
-      return true
-    })
-  }, [eventos, busqueda, filtroTipo, filtroModalidad])
+    const finalizado = (evento: Evento) => new Date(evento.fin).getTime() < ahora
+    return eventos
+      .filter((evento) => filtroTipo === 'todos' || evento.tipo === filtroTipo)
+      .filter((evento) => !soloEnLinea || evento.modalidad === 'Remota')
+      .toSorted(
+        (a, b) => Number(finalizado(a)) - Number(finalizado(b)) || a.inicio.localeCompare(b.inicio),
+      )
+  }, [eventos, filtroTipo, soloEnLinea, ahora])
 
   // Comprobar si el usuario ya está inscrito
-  const yaInscrito = (eventoId: string): boolean =>
-    misInscripcionesActivas.some((inscripcion) => inscripcion.eventoId === eventoId)
+  const inscripcionDe = (eventoId: string): Inscripcion | undefined =>
+    misInscripcionesActivas.find((inscripcion) => inscripcion.eventoId === eventoId)
+  const yaInscrito = (eventoId: string): boolean => Boolean(inscripcionDe(eventoId))
+
+  const disponiblesDe = (evento: Evento) =>
+    Math.max(0, evento.cupos - (cuposOcupadosPorEvento.get(evento.id) ?? 0))
+
+  const estadoDe = (evento: Evento): EstadoEvento => {
+    if (yaInscrito(evento.id)) return 'inscrito'
+    if (new Date(evento.fin).getTime() < ahora) return 'finalizado'
+    return disponiblesDe(evento) > 0 ? 'abierto' : 'agotado'
+  }
+
+  // El evento destacado es el elegido en la lista o, si no hay, el próximo del filtro.
+  const destacado =
+    eventosFiltrados.find((evento) => evento.id === seleccionadoId) ?? eventosFiltrados[0] ?? null
 
   // Inscribirse en un evento
   const inscribirse = async (evento: Evento) => {
@@ -217,9 +248,7 @@ export default function EventosPage() {
       return
     }
 
-    const ocupados = cuposOcupadosPorEvento.get(evento.id) ?? 0
-
-    if (ocupados >= evento.cupos) {
+    if (disponiblesDe(evento) <= 0) {
       setNotificacion({
         tone: 'danger',
         title: 'Evento sin cupos',
@@ -238,8 +267,6 @@ export default function EventosPage() {
         estado: 'Activa',
         fecha: new Date().toISOString(),
       })
-
-      setEventoDetalle(null)
 
       setNotificacion({
         tone: 'success',
@@ -286,337 +313,279 @@ export default function EventosPage() {
       setProcesando(false)
     }
   }
+
   if (!user) {
     return null
   }
 
+  const limpiarFiltros = () => {
+    setFiltroTipo('todos')
+    setSoloEnLinea(false)
+  }
+
   return (
     <>
-      <PageHeader title="Ferias y eventos" />
+      <PageHeader
+        breadcrumbs={[
+          { label: 'Portal del candidato', to: PATHS.candidato.inicio },
+          { label: 'Ferias y eventos' },
+        ]}
+        title="Ferias y eventos"
+        description="Funcionalidad adicional: inscríbete a ferias de empleo, talleres y charlas del Centro de Negocios."
+      />
 
-      <p
-        style={{
-          color: 'var(--color-text-muted, #64748b)',
-          marginTop: 0,
-          marginBottom: '1.25rem',
-        }}
-      >
-        Participa en ferias de empleo, talleres de competencias y charlas con empresas aliadas.
-      </p>
+      <div className={styles.filtros} role="group" aria-label="Filtrar eventos">
+        {FILTROS_TIPO.map((filtro) => (
+          <ToggleChip
+            key={filtro.value}
+            selected={filtroTipo === filtro.value}
+            onToggle={() => setFiltroTipo(filtro.value)}
+          >
+            {filtro.label}
+          </ToggleChip>
+        ))}
+        <ToggleChip selected={soloEnLinea} onToggle={() => setSoloEnLinea((valor) => !valor)}>
+          En línea
+        </ToggleChip>
+      </div>
 
-      {/* Notificaciones */}
       {notificacion && (
-        <div style={{ marginBottom: '1rem' }}>
-          <Alert tone={notificacion.tone} title={notificacion.title}>
+        <div className={styles.notificacion}>
+          <Alert tone={notificacion.tone} title={notificacion.title} live>
             {notificacion.description}
           </Alert>
         </div>
       )}
 
-      {/* Pestañas */}
-      <div
-        style={{
-          display: 'flex',
-          gap: '0.5rem',
-          flexWrap: 'wrap',
-          marginBottom: '1.25rem',
-        }}
-      >
-        <Button
-          variant={tab === 'explorar' ? 'primary' : 'secondary'}
-          onClick={() => setTab('explorar')}
-        >
-          Explorar eventos
-        </Button>
+      {loading && <LoadingState label="Cargando ferias y eventos…" />}
 
-        <Button
-          variant={tab === 'mis-inscripciones' ? 'primary' : 'secondary'}
-          onClick={() => setTab('mis-inscripciones')}
-        >
-          Mis inscripciones ({misInscripcionesActivas.length})
-        </Button>
-      </div>
-
-      {/* Estado de carga */}
-      {loading && (
-        <Card>
-          <p>Cargando ferias y eventos...</p>
-        </Card>
-      )}
-
-      {/* Estado de error */}
       {!loading && error && (
-        <Card>
-          <Alert tone="danger" title="Error al cargar los eventos">
-            {error}
-          </Alert>
-
-          <div style={{ marginTop: '1rem' }}>
-            <Button onClick={() => void cargarDatos()}>Reintentar</Button>
-          </div>
-        </Card>
+        <ErrorState
+          title="Error al cargar los eventos"
+          description={error}
+          actions={<Button onClick={() => void cargarDatos()}>Reintentar</Button>}
+        />
       )}
 
-      {/* Explorar eventos */}
-      {!loading && !error && tab === 'explorar' && (
-        <div style={{ display: 'grid', gap: '1.25rem' }}>
-          <Card>
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-                gap: '1rem',
-              }}
-            >
-              <TextField
-                label="Buscar evento"
-                placeholder="Título, lugar o tema..."
-                value={busqueda}
-                onChange={(e) => setBusqueda(e.target.value)}
-              />
-
-              <Select
-                label="Tipo"
-                options={TIPOS_EVENTO}
-                value={filtroTipo}
-                onChange={(e) => setFiltroTipo(e.target.value)}
-              />
-
-              <Select
-                label="Modalidad"
-                options={MODALIDADES}
-                value={filtroModalidad}
-                onChange={(e) => setFiltroModalidad(e.target.value)}
-              />
-            </div>
-          </Card>
-
-          {eventosFiltrados.length === 0 ? (
-            <Card>
-              <h3>No hay eventos disponibles</h3>
-              <p>
-                No se encontraron eventos con esos filtros. Prueba cambiando la búsqueda o la
-                modalidad.
-              </p>
-
-              <Button
-                variant="secondary"
-                onClick={() => {
-                  setBusqueda('')
-                  setFiltroTipo('todos')
-                  setFiltroModalidad('todas')
+      {!loading && !error && (
+        <div className={styles.layout}>
+          <div className={styles.principal}>
+            {destacado ? (
+              <EventoDestacado
+                evento={destacado}
+                estado={estadoDe(destacado)}
+                disponibles={disponiblesDe(destacado)}
+                procesando={procesando}
+                onInscribirse={() => void inscribirse(destacado)}
+                onCancelar={() => {
+                  const inscripcion = inscripcionDe(destacado.id)
+                  if (inscripcion) void cancelarInscripcion(inscripcion.id, destacado.titulo)
                 }}
-              >
-                Limpiar filtros
-              </Button>
-            </Card>
-          ) : (
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
-                gap: '1rem',
-              }}
-            >
-              {eventosFiltrados.map((evento) => {
-                const ocupados = cuposOcupadosPorEvento.get(evento.id) ?? 0
-
-                const disponibles = Math.max(0, evento.cupos - ocupados)
-
-                const inscrito = yaInscrito(evento.id)
-
-                return (
-                  <Card key={evento.id}>
-                    <div
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        gap: '0.5rem',
-                        flexWrap: 'wrap',
-                      }}
-                    >
-                      <Badge tone={TONE_TIPO[evento.tipo]}>{evento.tipo}</Badge>
-
-                      <Badge tone={disponibles > 0 ? 'success' : 'danger'}>
-                        {disponibles} cupos
-                      </Badge>
-                    </div>
-
-                    <h3 style={{ margin: '0.75rem 0 0.25rem' }}>{evento.titulo}</h3>
-
-                    <p
-                      style={{
-                        margin: '0 0 0.75rem',
-                        fontSize: '0.875rem',
-                        color: 'var(--color-text-muted, #64748b)',
-                      }}
-                    >
-                      {formatDate(new Date(evento.inicio))} · {evento.modalidad} · {evento.lugar}
-                    </p>
-
-                    <p
-                      style={{
-                        margin: '0 0 1rem',
-                        fontSize: '0.9rem',
-                      }}
-                    >
-                      {evento.descripcion}
-                    </p>
-
-                    <div
-                      style={{
-                        display: 'flex',
-                        gap: '0.5rem',
-                        flexWrap: 'wrap',
-                      }}
-                    >
-                      <Button
-                        variant={inscrito ? 'secondary' : 'primary'}
-                        onClick={() => setEventoDetalle(evento)}
-                      >
-                        {inscrito ? 'Ver detalle (Inscrito)' : 'Ver detalle e inscribirme'}
-                      </Button>
-
-                      <Button variant="tertiary" onClick={() => descargarIcs(evento)}>
-                        Agregar a mi calendario
-                      </Button>
-                    </div>
-                  </Card>
-                )
-              })}
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Mis inscripciones */}
-      {!loading && !error && tab === 'mis-inscripciones' && (
-        <div style={{ display: 'grid', gap: '1rem' }}>
-          {misInscripcionesActivas.length === 0 ? (
-            <Card>
-              <h3>Aún no tienes inscripciones activas</h3>
-
-              <p>Explora las ferias y talleres disponibles para reservar tu cupo.</p>
-
-              <Button onClick={() => setTab('explorar')}>Explorar eventos</Button>
-            </Card>
-          ) : (
-            misInscripcionesActivas.map((inscripcion) => {
-              const evento = eventos.find((item) => item.id === inscripcion.eventoId)
-
-              if (!evento) return null
-
-              return (
-                <Card key={inscripcion.id}>
-                  <div
-                    style={{
-                      display: 'flex',
-                      flexWrap: 'wrap',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      gap: '1rem',
-                    }}
-                  >
-                    <div>
-                      <h3 style={{ margin: '0 0 0.25rem' }}>{evento.titulo}</h3>
-
-                      <p
-                        style={{
-                          margin: 0,
-                          fontSize: '0.875rem',
-                          color: 'var(--color-text-muted, #64748b)',
-                        }}
-                      >
-                        {formatDate(new Date(evento.inicio))} · {evento.modalidad} · {evento.lugar}
-                      </p>
-                    </div>
-
-                    <div
-                      style={{
-                        display: 'flex',
-                        gap: '0.5rem',
-                        flexWrap: 'wrap',
-                      }}
-                    >
-                      <Button variant="secondary" onClick={() => descargarIcs(evento)}>
-                        Agregar a mi calendario
-                      </Button>
-
-                      <Button
-                        variant="danger"
-                        disabled={procesando}
-                        onClick={() => void cancelarInscripcion(inscripcion.id, evento.titulo)}
-                      >
-                        Cancelar inscripción
-                      </Button>
-                    </div>
-                  </div>
-                </Card>
-              )
-            })
-          )}
-        </div>
-      )}
-
-      {/* Modal de detalle */}
-      <Modal
-        open={Boolean(eventoDetalle)}
-        onClose={() => setEventoDetalle(null)}
-        title={eventoDetalle?.titulo ?? 'Detalle del evento'}
-      >
-        {eventoDetalle && (
-          <div style={{ display: 'grid', gap: '0.75rem' }}>
-            <p style={{ margin: 0 }}>{eventoDetalle.descripcion}</p>
-
-            <p style={{ margin: 0, fontSize: '0.9rem' }}>
-              <strong>Organizador:</strong> {eventoDetalle.organizador}
-            </p>
-
-            <p style={{ margin: 0, fontSize: '0.9rem' }}>
-              <strong>Fecha:</strong> {formatDate(new Date(eventoDetalle.inicio))}
-            </p>
-
-            <p style={{ margin: 0, fontSize: '0.9rem' }}>
-              <strong>Lugar:</strong> {eventoDetalle.lugar} ({eventoDetalle.modalidad})
-            </p>
-
-            <p style={{ margin: 0, fontSize: '0.9rem' }}>
-              <strong>Cupos disponibles:</strong>{' '}
-              {Math.max(
-                0,
-                eventoDetalle.cupos - (cuposOcupadosPorEvento.get(eventoDetalle.id) ?? 0),
-              )}{' '}
-              de {eventoDetalle.cupos}
-            </p>
-
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'flex-end',
-                gap: '0.75rem',
-                flexWrap: 'wrap',
-                marginTop: '0.5rem',
-              }}
-            >
-              <Button variant="secondary" onClick={() => descargarIcs(eventoDetalle)}>
-                Agregar a mi calendario (.ics)
-              </Button>
-
-              {!yaInscrito(eventoDetalle.id) && (
-                <Button
-                  disabled={
-                    procesando ||
-                    eventoDetalle.cupos - (cuposOcupadosPorEvento.get(eventoDetalle.id) ?? 0) <= 0
-                  }
-                  onClick={() => void inscribirse(eventoDetalle)}
-                >
-                  {procesando ? 'Confirmando...' : 'Confirmar inscripción'}
-                </Button>
-              )}
-            </div>
+              />
+            ) : (
+              <EmptyState
+                title="No hay eventos con esos filtros"
+                description="Prueba con otro tipo de evento o quita el filtro «En línea»."
+                actions={
+                  <Button variant="secondary" onClick={limpiarFiltros}>
+                    Limpiar filtros
+                  </Button>
+                }
+              />
+            )}
           </div>
-        )}
-      </Modal>
+
+          <aside className={styles.lateral} aria-label="Mis inscripciones y otros eventos">
+            <Card title="Mis inscripciones" titleAs="h2" compact>
+              {misInscripcionesActivas.length === 0 ? (
+                <p className={styles.textoSuave}>
+                  Aún no tienes inscripciones activas. Elige un evento y confirma tu cupo.
+                </p>
+              ) : (
+                <ul className={styles.misInscripciones}>
+                  {misInscripcionesActivas.map((inscripcion) => {
+                    const evento = eventos.find((item) => item.id === inscripcion.eventoId)
+                    if (!evento) return null
+                    return (
+                      <li key={inscripcion.id}>
+                        <CircleCheck size={18} aria-hidden="true" />
+                        <span>
+                          <strong>{evento.titulo}</strong>
+                          <span className={styles.textoSuave}>
+                            {formatLongDate(new Date(evento.inicio))} ·{' '}
+                            {formatTime(new Date(evento.inicio))}
+                          </span>
+                        </span>
+                      </li>
+                    )
+                  })}
+                </ul>
+              )}
+            </Card>
+
+            {eventosFiltrados.length > 0 && (
+              <ul className={styles.lista} aria-label="Eventos">
+                {eventosFiltrados.map((evento) => {
+                  const estado = estadoDe(evento)
+                  const actual = destacado?.id === evento.id
+                  return (
+                    <li key={evento.id}>
+                      <button
+                        type="button"
+                        className={cx(styles.itemEvento, actual && styles.itemActual)}
+                        aria-current={actual ? 'true' : undefined}
+                        onClick={() => setSeleccionadoId(evento.id)}
+                      >
+                        <FechaBloque iso={evento.inicio} oscuro={estado !== 'inscrito'} />
+                        <span className={styles.itemTexto}>
+                          <span className={styles.itemTitulo}>{evento.titulo}</span>
+                          <span className={styles.textoSuave}>
+                            <span className="visually-hidden">
+                              {formatLongDate(new Date(evento.inicio))},{' '}
+                            </span>
+                            {evento.modalidad === 'Remota' ? 'En línea' : evento.lugar} ·{' '}
+                            {formatTime(new Date(evento.inicio))}
+                          </span>
+                          <Badge tone={PRESENTACION_ESTADO[estado].tone}>
+                            {PRESENTACION_ESTADO[estado].label}
+                          </Badge>
+                        </span>
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </aside>
+        </div>
+      )}
     </>
+  )
+}
+
+interface EventoDestacadoProps {
+  evento: Evento
+  estado: EstadoEvento
+  disponibles: number
+  procesando: boolean
+  onInscribirse: () => void
+  onCancelar: () => void
+}
+
+/** Tarjeta principal del evento elegido (Figma E1: cabecera roja, datos y cupos). */
+function EventoDestacado({
+  evento,
+  estado,
+  disponibles,
+  procesando,
+  onInscribirse,
+  onCancelar,
+}: EventoDestacadoProps) {
+  const inicio = new Date(evento.inicio)
+  const ocupacion =
+    evento.cupos > 0 ? Math.round(((evento.cupos - disponibles) / evento.cupos) * 100) : 100
+
+  return (
+    <article className={styles.destacado} aria-labelledby="evento-destacado">
+      <header className={styles.destacadoCabecera}>
+        <span className={styles.destacadoEtiqueta}>{etiquetaEvento(evento)}</span>
+        <h2 id="evento-destacado" className={styles.destacadoTitulo}>
+          {evento.titulo}
+        </h2>
+        <p>{evento.descripcion}</p>
+      </header>
+
+      <div className={styles.destacadoCuerpo}>
+        <ul className={styles.datos}>
+          <li>
+            <span className={styles.datoIcono} aria-hidden="true">
+              <CalendarDays size={18} />
+            </span>
+            <span>
+              <strong className={styles.capitalizar}>{formatLongDate(inicio)}</strong>
+              <span className={styles.textoSuave}>{horario(evento)}</span>
+            </span>
+          </li>
+          <li>
+            <span className={styles.datoIcono} aria-hidden="true">
+              <MapPin size={18} />
+            </span>
+            <span>
+              <strong>{evento.lugar}</strong>
+              <span className={styles.textoSuave}>Organiza: {evento.organizador}</span>
+            </span>
+          </li>
+          <li>
+            <span className={styles.datoIcono} aria-hidden="true">
+              <Ticket size={18} />
+            </span>
+            <span>
+              <strong>Cupos disponibles</strong>
+              <span className={styles.textoSuave}>
+                {disponibles} de {evento.cupos}
+              </span>
+            </span>
+          </li>
+        </ul>
+
+        <div className={styles.ocupacion}>
+          <div className={styles.ocupacionTexto}>
+            <span id="ocupacion-etiqueta">Ocupación de cupos</span>
+            <strong>{ocupacion} %</strong>
+          </div>
+          <progress
+            className={styles.barra}
+            max={100}
+            value={ocupacion}
+            aria-labelledby="ocupacion-etiqueta"
+          />
+        </div>
+
+        {estado === 'inscrito' && (
+          <Alert tone="success" title="Ya estás inscrito en este evento">
+            Te esperamos. Agrega el evento a tu calendario para no olvidarlo.
+          </Alert>
+        )}
+        {estado === 'agotado' && (
+          <Alert tone="warning" title="Cupos agotados">
+            Ya no hay cupos disponibles para este evento.
+          </Alert>
+        )}
+        {estado === 'finalizado' && (
+          <Alert tone="info" title="Este evento ya finalizó">
+            Revisa los próximos eventos en la lista.
+          </Alert>
+        )}
+
+        <div className={styles.acciones}>
+          <Button
+            variant="secondary"
+            icon={<CalendarPlus size={18} />}
+            onClick={() => descargarIcs(evento)}
+          >
+            Agregar a mi calendario
+          </Button>
+          {estado === 'inscrito' ? (
+            <Button
+              variant="danger"
+              icon={<X size={18} />}
+              loading={procesando}
+              onClick={onCancelar}
+            >
+              Cancelar inscripción
+            </Button>
+          ) : (
+            <Button
+              icon={<Check size={18} />}
+              loading={procesando}
+              disabled={estado !== 'abierto'}
+              onClick={onInscribirse}
+            >
+              Confirmar inscripción
+            </Button>
+          )}
+        </div>
+      </div>
+    </article>
   )
 }

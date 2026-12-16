@@ -1,7 +1,7 @@
-import { LogOut, X } from 'lucide-react'
+import { CircleHelp, LogOut, X } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { Link, NavLink } from 'react-router'
-import { NAVIGATION } from '@/app/navigation'
+import { AREA_LABELS, NAVIGATION } from '@/app/navigation'
 import { ROLE_HOME } from '@/auth/roleHome'
 import { ROLE_LABELS, type Role, type SessionUser } from '@/auth/types'
 import { cx } from '@/lib/cx'
@@ -46,7 +46,7 @@ export function Sidebar({ role, user, open, onClose, onSignOut, id }: SidebarPro
           <X size={20} aria-hidden="true" />
         </button>
       </div>
-      <p className={styles.roleTag}>Panel de {ROLE_LABELS[role].toLowerCase()}</p>
+      <p className={styles.roleTag}>{AREA_LABELS[role]}</p>
 
       <nav aria-label="Secciones">
         <ul className={styles.navList}>
@@ -62,6 +62,13 @@ export function Sidebar({ role, user, open, onClose, onSignOut, id }: SidebarPro
       </nav>
 
       <div className={styles.sidebarFooter}>
+        <div className={styles.helpCard}>
+          <p className={styles.helpTitle}>
+            <CircleHelp size={16} aria-hidden="true" />
+            ¿Necesitas ayuda?
+          </p>
+          <p>Mesa de ayuda del Centro de Negocios, lunes a viernes.</p>
+        </div>
         <div className={styles.userRow}>
           <Avatar name={user.nombre} decorative />
           <div className={styles.userText}>

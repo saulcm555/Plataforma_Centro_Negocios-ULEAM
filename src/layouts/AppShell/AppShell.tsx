@@ -9,7 +9,9 @@ import { MAIN_ID, useRouteTitle } from '../shared/routeMeta'
 import { SkipLink } from '../shared/SkipLink'
 import { useDisclosure } from '../shared/useDisclosure'
 import { useSignOut } from '../shared/useSignOut'
+import { HelpButton } from './HelpButton'
 import { Sidebar } from './Sidebar'
+import { TopbarSearch } from './TopbarSearch'
 import styles from './AppShell.module.css'
 
 const SIDEBAR_ID = 'menu-lateral'
@@ -71,15 +73,21 @@ export function AppShell({ role }: { role: Role }) {
           >
             <Menu size={22} aria-hidden="true" />
           </button>
+          {/* El título solo se ve en móvil; en escritorio cada página muestra su <h1>. */}
           <p className={styles.topbarTitle} aria-hidden="true">
             {title}
           </p>
-          <div className={cx(styles.userRow, styles.topbarUser)}>
-            <div className={cx(styles.userText, styles.alignEnd)}>
-              <span className={styles.userName}>{user.nombre}</span>
-              <span className={styles.userMeta}>{ROLE_LABELS[role]}</span>
+          {role === 'candidato' && <TopbarSearch />}
+          <div className={styles.topbarActions}>
+            <HelpButton />
+            <span className={styles.topbarDivider} aria-hidden="true" />
+            <div className={cx(styles.userRow, styles.topbarUser)}>
+              <Avatar name={user.nombre} decorative />
+              <div className={styles.userText}>
+                <span className={styles.userName}>{user.nombre}</span>
+                <span className={styles.userMeta}>{ROLE_LABELS[role]}</span>
+              </div>
             </div>
-            <Avatar name={user.nombre} decorative />
           </div>
         </header>
 

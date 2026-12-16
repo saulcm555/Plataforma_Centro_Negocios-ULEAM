@@ -5,6 +5,7 @@ import {
   FilePlus2,
   FileText,
   House,
+  LayoutGrid,
   Kanban,
   LayoutDashboard,
   ListChecks,
@@ -27,7 +28,7 @@ export interface NavItem {
 /** Menú lateral por rol (Figma: Sidebar/Candidato, Sidebar/Empresa, Sidebar/Administrador). */
 export const NAVIGATION: Record<Role, readonly NavItem[]> = {
   candidato: [
-    { to: PATHS.candidato.inicio, label: 'Inicio', icon: House, end: true },
+    { to: PATHS.candidato.inicio, label: 'Inicio', icon: LayoutGrid, end: true },
     { to: PATHS.candidato.vacantes, label: 'Buscar vacantes', icon: Search },
     { to: PATHS.candidato.postulaciones, label: 'Mis postulaciones', icon: ListChecks },
     { to: PATHS.candidato.perfil, label: 'Perfil y competencias', icon: UserRound },
@@ -35,7 +36,7 @@ export const NAVIGATION: Record<Role, readonly NavItem[]> = {
     { to: PATHS.candidato.eventos, label: 'Ferias y eventos', icon: CalendarDays },
   ],
   empresa: [
-    { to: PATHS.empresa.inicio, label: 'Inicio y verificación', icon: ShieldCheck, end: true },
+    { to: PATHS.empresa.inicio, label: 'Inicio y verificación', icon: LayoutGrid, end: true },
     { to: PATHS.empresa.vacantes, label: 'Mis vacantes', icon: Briefcase, end: true },
     { to: PATHS.empresa.nuevaVacante, label: 'Publicar vacante', icon: FilePlus2 },
     { to: PATHS.empresa.postulantes, label: 'Postulantes (ATS)', icon: Kanban },
@@ -45,6 +46,13 @@ export const NAVIGATION: Record<Role, readonly NavItem[]> = {
     { to: PATHS.admin.empresas, label: 'Verificar empresas', icon: ShieldCheck },
     { to: PATHS.admin.vacantes, label: 'Moderar vacantes', icon: ClipboardCheck },
   ],
+}
+
+/** Etiqueta del área en el menú lateral (Figma: «Portal empresarial», «Portal del candidato»). */
+export const AREA_LABELS: Record<Role, string> = {
+  candidato: 'Portal del candidato',
+  empresa: 'Portal empresarial',
+  admin: 'Panel de administración',
 }
 
 /** Enlaces del menú público (Figma: Navbar / Público). */

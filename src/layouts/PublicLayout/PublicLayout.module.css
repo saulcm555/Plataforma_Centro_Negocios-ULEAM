@@ -11,9 +11,14 @@
 /* ---------- Barra institucional ---------- */
 .topbar {
   display: none;
-  background: var(--brand-red-900);
-  color: var(--neutral-0);
+  background: var(--color-surface-inverse);
+  color: var(--neutral-200);
   font: var(--text-caption);
+}
+
+.topbarStrong {
+  font-weight: 600;
+  color: var(--neutral-0);
 }
 
 .topbarInner {
@@ -69,7 +74,8 @@
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-md);
   color: var(--neutral-800);
-  font: var(--text-small-strong);
+  font: var(--text-body);
+  font-weight: 500;
   text-decoration: none;
 }
 
@@ -79,9 +85,13 @@
 }
 
 .navLink[aria-current='page'] {
-  color: var(--brand-red-800);
-  box-shadow: inset 0 -3px 0 var(--brand-red-700);
+  color: var(--color-action-text);
+  box-shadow: inset 0 -2px 0 var(--color-action-primary);
   border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+
+.navLink[aria-current='page']:hover {
+  background: transparent;
 }
 
 .actions {
@@ -124,9 +134,9 @@
 }
 
 .mobileList .navLink[aria-current='page'] {
-  box-shadow: inset 3px 0 0 var(--brand-red-700);
+  box-shadow: inset 3px 0 0 var(--color-action-primary);
   border-radius: 0 var(--radius-md) var(--radius-md) 0;
-  background: var(--brand-red-50);
+  background: var(--color-action-subtle);
 }
 
 .mobileActions {
@@ -155,6 +165,9 @@
 
 /* ---------- Footer ---------- */
 .footer {
+  /* Filete institucional: rojo con remate lima (Figma A1). */
+  border-top: 4px solid;
+  border-image: linear-gradient(90deg, var(--brand-red-700) 0 85%, var(--brand-lime-500) 85% 100%) 1;
   background: var(--neutral-900);
   color: var(--neutral-200);
   font: var(--text-small);
@@ -181,6 +194,26 @@
   flex-direction: column;
   gap: var(--space-4);
   max-width: 40ch;
+}
+
+.footerContact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  list-style: none;
+  padding: 0;
+  font-style: normal;
+}
+
+.footerContact li {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.footerContact svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--neutral-300);
 }
 
 .footerHeading {
@@ -224,6 +257,20 @@
 
 @media (min-width: 768px) {
   .footerGrid {
-    grid-template-columns: 2fr repeat(3, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+@media (min-width: 1024px) {
+  .footerGrid {
+    grid-template-columns: 1.6fr repeat(3, minmax(0, 1fr)) 1.3fr;
+  }
+}
+
+.footer a {
+  text-decoration: none;
+}
+
+.footer a:hover {
+  text-decoration: underline;
 }

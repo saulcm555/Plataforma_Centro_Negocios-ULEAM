@@ -1,56 +1,86 @@
+/*
+ * Diseño de la hoja de vida (Figma C3): foto circular con aro azul, nombre en mayúsculas,
+ * línea gruesa bajo el encabezado y títulos de sección con una línea fina. Solo azules de marca:
+ * es un documento para imprimir y leer rápido, sin colores decorativos.
+ */
 .hoja {
   background: var(--neutral-0);
   color: var(--color-text-primary);
   overflow-wrap: anywhere;
 }
 
-.membrete {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-5);
-  border-bottom: 3px solid var(--color-action-primary);
-}
-
-.tipo {
-  font: var(--text-overline);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--color-text-brand);
-}
-
-.cuerpo {
+.encabezado {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
-  padding: var(--space-5);
+  align-items: flex-start;
+  gap: var(--space-4);
+  margin-inline: var(--space-5);
+  padding-block: var(--space-6) var(--space-4);
+  border-bottom: 3px solid var(--brand-blue-800);
 }
 
-.persona {
+.foto {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  overflow: hidden;
+  border: 3px solid var(--brand-blue-800);
+  border-radius: 50%;
+  background: var(--brand-blue-50);
+  font: var(--text-h2);
+  color: var(--brand-blue-800);
+}
+
+.foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.identificacion {
   display: flex;
-  align-items: center;
-  gap: var(--space-4);
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
 }
 
 .nombre {
-  font: var(--text-h3);
+  font: var(--text-h2);
+  text-transform: uppercase;
+  color: var(--brand-blue-800);
 }
 
 .profesion {
-  font: var(--text-small-strong);
-  color: var(--color-text-brand);
+  margin-bottom: var(--space-1);
+  font: var(--text-caption-strong);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--brand-blue-700);
 }
 
 .contacto {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1) var(--space-5);
   padding: 0;
   list-style: none;
   font: var(--text-small);
   color: var(--color-text-secondary);
+}
+
+/* Separador «|» como en el diseño; es decorativo, la lista ya separa los datos. */
+.contacto li + li::before {
+  content: '|';
+  margin-inline: var(--space-2);
+  color: var(--color-text-secondary);
+}
+
+.cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
 }
 
 .seccion {
@@ -60,20 +90,53 @@
 }
 
 .tituloSeccion {
-  padding-inline-start: var(--space-2);
-  border-inline-start: 3px solid var(--brand-lime-500);
-  font: var(--text-overline);
+  padding-bottom: var(--space-1);
+  border-bottom: 1px solid var(--brand-blue-100);
+  font: var(--text-caption-strong);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
+  color: var(--brand-blue-800);
+}
+
+.bloque {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.filaTitulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-3);
 }
 
 .tituloBloque {
   font: var(--text-small-strong);
 }
 
+.fecha {
+  font: var(--text-caption);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
 .texto {
   font: var(--text-small);
   white-space: pre-line;
+  color: var(--color-text-secondary);
+}
+
+.texto strong {
+  color: var(--color-text-primary);
+}
+
+.puntos {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+  font: var(--text-small);
+  color: var(--color-text-secondary);
 }
 
 .secundario {
@@ -86,18 +149,28 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: var(--space-1) var(--space-4);
-  padding-top: var(--space-4);
+  padding: var(--space-3) var(--space-5) var(--space-5);
+  border-top: 1px solid var(--color-border-default);
   font: var(--text-caption);
   color: var(--color-text-secondary);
 }
 
 @media (min-width: 768px) {
-  .membreteTexto {
-    text-align: end;
+  .encabezado {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-6);
+    margin-inline: var(--space-8);
+    padding-top: var(--space-8);
   }
 
-  .membrete,
-  .cuerpo {
+  .foto {
+    width: 104px;
+    height: 104px;
+  }
+
+  .cuerpo,
+  .pie {
     padding-inline: var(--space-8);
   }
 }
