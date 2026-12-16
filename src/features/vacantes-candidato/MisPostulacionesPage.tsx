@@ -11,7 +11,6 @@ import {
   type Postulacion,
 } from '@/data'
 import { TONO_POSTULACION } from '@/features/vacantes-empresa/ats'
-import { Encabezado } from '@/features/vacantes-empresa/Encabezado'
 import { cx } from '@/lib/cx'
 import { formatDate } from '@/lib/format'
 import {
@@ -24,6 +23,7 @@ import {
   ErrorState,
   LoadingState,
   Modal,
+  PageHeader,
   Tabs,
   useToast,
 } from '@/ui'
@@ -250,8 +250,8 @@ export default function MisPostulacionesPage() {
 
   return (
     <div className={styles.pagina}>
-      <Encabezado
-        migas={MIGAS}
+      <PageHeader
+        breadcrumbs={MIGAS}
         title="Mis postulaciones"
         description="Sigue el estado de tus procesos y consulta las vacantes que guardaste."
       />

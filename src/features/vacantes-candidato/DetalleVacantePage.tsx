@@ -13,13 +13,9 @@ import { PATHS } from '@/app/paths'
 import { useSession } from '@/auth'
 import { candidatosRepo, empresasRepo, postulacionesRepo, useDatos, vacantesRepo } from '@/data'
 import { evaluarAfinidad } from '@/data/afinidad'
-import { Encabezado } from '@/features/vacantes-empresa/Encabezado'
-import {
-  mostrarFecha,
-  mostrarSalario,
-  NIVEL_LABELS,
-} from '@/features/vacantes-empresa/vacantesEmpresa'
+import { mostrarSalario, NIVEL_LABELS } from '@/features/vacantes-empresa/vacantesEmpresa'
 import { cx } from '@/lib/cx'
+import { formatIsoDate } from '@/lib/format'
 import {
   Alert,
   Avatar,
@@ -30,6 +26,7 @@ import {
   EmptyState,
   ErrorState,
   LoadingState,
+  PageHeader,
   TagChip,
 } from '@/ui'
 import { REPOS_CATALOGO, vacanteDisponible } from './catalogo'
@@ -138,7 +135,7 @@ export default function DetalleVacantePage() {
   const botonPostularId = useId()
   const { state } = useLocation()
   const busqueda = typeof state?.busqueda === 'string' ? state.busqueda : ''
-  const volver = { pathname: PATHS.candidato.vacantes, search: busqueda }
+  const volver = busqueda ? `${PATHS.candidato.vacantes}?${busqueda}` : PATHS.candidato.vacantes
   const { estado, datos, error, recargar } = useDatos(
     () => cargarDetalle(id, usuarioId),
     [id, usuarioId],
@@ -185,10 +182,10 @@ export default function DetalleVacantePage() {
       <Card className={styles.cabeceraDetalle}>
         <Avatar name={empresa.nombreComercial} size={64} decorative />
         <div className={styles.empresaTitulo}>
-          <Encabezado
-            migas={[
+          <PageHeader
+            breadcrumbs={[
               { label: 'Portal del candidato', to: PATHS.candidato.inicio },
-              { label: 'Vacantes', to: PATHS.candidato.vacantes },
+              { label: 'Vacantes', to: volver },
               { label: 'Detalle' },
             ]}
             title={vacante.titulo}
@@ -219,7 +216,7 @@ export default function DetalleVacantePage() {
             </li>
             <li>
               <CalendarDays size={16} aria-hidden="true" /> Cierra el{' '}
-              {mostrarFecha(vacante.fechaCierre)}
+              <time dateTime={vacante.fechaCierre}>{formatIsoDate(vacante.fechaCierre)}</time>
             </li>
           </ul>
         </div>

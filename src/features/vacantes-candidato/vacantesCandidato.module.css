@@ -1,6 +1,4 @@
 .pagina {
-  --color-action-primary: var(--info-700);
-  --color-action-primary-hover: var(--neutral-800);
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -105,6 +103,11 @@
   text-underline-offset: var(--space-1);
 }
 
+.empresaTitulo a:hover,
+.filaPostulacion h3 a:hover {
+  color: var(--color-text-link-hover);
+}
+
 .verificada,
 .metadatos li,
 .pieTarjeta > span:first-child {
@@ -162,6 +165,10 @@
 }
 
 @media (min-width: 600px) {
+  .pagina .volver {
+    display: none;
+  }
+
   .buscador {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: end;
@@ -287,7 +294,7 @@
 }
 
 .explicacion {
-  color: var(--info-700);
+  color: var(--color-text-link);
   font: var(--text-small);
 }
 
@@ -306,6 +313,10 @@
 
   .cabeceraDetalle .empresaTitulo {
     flex-basis: 100%;
+  }
+
+  .cabeceraDetalle nav {
+    display: none;
   }
 
   .detalle > aside {
@@ -450,7 +461,7 @@
 }
 
 .filaExpandida {
-  background: var(--color-surface-brand-subtle);
+  background: var(--color-action-subtle);
 }
 
 .progresoPostulacion {
@@ -495,7 +506,7 @@
 }
 
 .puntoActual {
-  background: var(--info-700);
+  background: var(--color-action-primary);
 }
 
 .puntoCumplido {
@@ -535,7 +546,7 @@
   width: var(--space-2);
   height: var(--space-2);
   border-radius: var(--radius-full);
-  background: var(--info-700);
+  background: var(--color-action-primary);
   content: '';
 }
 

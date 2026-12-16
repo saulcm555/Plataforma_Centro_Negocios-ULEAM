@@ -4,7 +4,8 @@ import { PATHS } from '@/app/paths'
 import type { Candidato } from '@/data'
 import { evaluarAfinidad } from '@/data/afinidad'
 import { tonoAfinidad } from '@/features/vacantes-empresa/ats'
-import { mostrarFecha, mostrarSalario } from '@/features/vacantes-empresa/vacantesEmpresa'
+import { mostrarSalario } from '@/features/vacantes-empresa/vacantesEmpresa'
+import { formatIsoDate } from '@/lib/format'
 import { Avatar, Badge, Card } from '@/ui'
 import type { ResultadoVacante } from './catalogo'
 import { GuardarVacante } from './GuardarVacante'
@@ -69,7 +70,7 @@ export function TarjetaVacante({ vacante, empresa, candidato, busqueda }: Props)
       <div className={styles.pieTarjeta}>
         <span>
           <CalendarDays size={15} aria-hidden="true" /> Publicada el{' '}
-          {mostrarFecha(vacante.fechaPublicacion)}
+          <time dateTime={vacante.fechaPublicacion}>{formatIsoDate(vacante.fechaPublicacion)}</time>
         </span>
         {afinidad !== null && (
           <Badge tone={tonoAfinidad(afinidad)} withDot={false}>

@@ -4,7 +4,6 @@ import { useSearchParams } from 'react-router'
 import { PATHS } from '@/app/paths'
 import { useSession } from '@/auth'
 import { useDatos } from '@/data'
-import { Encabezado } from '@/features/vacantes-empresa/Encabezado'
 import {
   Button,
   Card,
@@ -12,6 +11,7 @@ import {
   ErrorState,
   LoadingState,
   Modal,
+  PageHeader,
   Select,
   TagChip,
   TextField,
@@ -114,20 +114,21 @@ export default function BuscarVacantesPage() {
 
   return (
     <div className={styles.pagina}>
-      <Encabezado
-        migas={MIGAS}
+      <PageHeader
+        breadcrumbs={MIGAS}
         title="Buscar vacantes"
         description="Empleos y pasantías publicados en el Centro de Negocios."
       />
       <form
         className={styles.buscador}
         role="search"
-        aria-label="Buscar vacantes"
+        aria-label="Buscar en el catálogo de vacantes"
         onSubmit={buscar}
       >
         <TextField
           key={consulta}
           name="q"
+          type="search"
           label="¿Qué buscas?"
           placeholder="Cargo, empresa o palabra clave"
           defaultValue={consulta}
