@@ -244,6 +244,7 @@ export interface Vacante extends Entidad {
   fechaCierre: string
   estado: EstadoVacante
   motivoRechazo?: string
+  devueltaParaCambios?: boolean
   /** D3: contenido marcado como inapropiado por el administrador. */
   marcadaInapropiada?: boolean
   creadaEn: string

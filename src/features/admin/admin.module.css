@@ -1,3 +1,70 @@
+.lista {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+.vacante,
+.botones,
+.identidad {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.vacante {
+  justify-content: space-between;
+}
+.botones {
+  justify-content: flex-end;
+}
+.identidad {
+  flex: 1;
+  min-width: min(100%, 16rem);
+  font: var(--text-small);
+  color: var(--color-text-secondary);
+}
+.identidad h2 {
+  font: var(--text-body-strong);
+  color: var(--color-text-primary);
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  width: var(--space-12);
+  height: var(--space-12);
+  background: var(--color-surface-muted);
+  border-radius: var(--radius-md);
+  font: var(--text-body-strong);
+}
+.admin .riesgo {
+  border-color: var(--danger-700);
+}
+.criterio {
+  padding: var(--space-1) var(--space-2);
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+.criterio svg {
+  flex: none;
+}
+.alerta {
+  background: var(--danger-100);
+  color: var(--danger-700);
+  border-radius: var(--radius-sm);
+}
+@container (max-width:36rem) {
+  .botones {
+    justify-content: start;
+  }
+  .botones button {
+    white-space: normal;
+    flex: auto;
+  }
+  .lista .vacante {
+    align-items: start;
+  }
+}
 .formulario {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
