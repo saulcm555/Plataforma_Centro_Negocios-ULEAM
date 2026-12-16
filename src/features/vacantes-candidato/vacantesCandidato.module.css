@@ -341,6 +341,19 @@
   gap: var(--space-2);
 }
 
+.formPostulacion {
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 1280px) {
+  .accionesPostular {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+}
+
 .resumenEnvio,
 .archivoEnvio {
   display: flex;
