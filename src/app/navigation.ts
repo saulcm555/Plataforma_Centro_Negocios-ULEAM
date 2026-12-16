@@ -79,6 +79,7 @@ export const NAVIGATION: Record<Role, readonly NavGroup[]> = {
       label: 'Principal',
       items: [
         { to: PATHS.empresa.inicio, label: 'Inicio y verificación', icon: LayoutGrid, end: true },
+        { to: PATHS.empresa.perfil, label: 'Perfil de empresa', icon: Building2 },
       ],
     },
     {

@@ -23,19 +23,9 @@ import {
 } from '@/ui'
 import { validar, type ArchivoLike } from '@/validation'
 import styles from './RegistroEmpresa.module.css'
+import { SECTORES } from './sectores'
 
 const PASOS: string[] = ['Datos de la empresa', 'Documentos habilitantes', 'Revisión y envío']
-
-const SECTORES = [
-  { value: 'Tecnología y Software', label: 'Tecnología y Software' },
-  { value: 'Comercio y Retail', label: 'Comercio y Retail' },
-  { value: 'Agroindustria y Pesca', label: 'Agroindustria y Pesca' },
-  { value: 'Turismo y Hotelería', label: 'Turismo y Hotelería' },
-  { value: 'Construcción e Ingeniería', label: 'Construcción e Ingeniería' },
-  { value: 'Salud y Bienestar', label: 'Salud y Bienestar' },
-  { value: 'Servicios Profesionales', label: 'Servicios Profesionales' },
-  { value: 'Educación', label: 'Educación' },
-]
 
 interface FormDatos {
   razonSocial: string

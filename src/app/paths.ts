@@ -25,6 +25,7 @@ export const PATHS = {
   },
   empresa: {
     inicio: '/empresa',
+    perfil: '/empresa/perfil',
     vacantes: '/empresa/vacantes',
     nuevaVacante: '/empresa/vacantes/nueva',
     postulantes: '/empresa/postulantes',

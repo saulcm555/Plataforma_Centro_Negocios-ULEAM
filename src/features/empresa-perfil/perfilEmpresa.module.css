@@ -1,0 +1,148 @@
+/* B6 · Perfil de empresa: misma retícula que el registro (formulario + columna lateral). */
+.layout {
+  display: grid;
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.formulario,
+.lateral,
+.columna {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.lateral {
+  gap: var(--space-4);
+}
+
+.columna {
+  gap: var(--space-4);
+}
+
+.grid {
+  display: grid;
+  gap: var(--space-4) var(--space-5);
+}
+
+/* Datos verificados: se ven como no editables (fondo apagado y candado), pero se pueden copiar. */
+.soloLectura input {
+  background: var(--color-surface-muted);
+  color: var(--color-text-secondary);
+  cursor: default;
+}
+
+.solicitud {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.nota {
+  font: var(--text-small);
+  color: var(--color-text-secondary);
+}
+
+.documentos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.documento {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-page);
+}
+
+.iconoPdf {
+  flex-shrink: 0;
+  color: var(--danger-700);
+}
+
+.documentoTexto {
+  display: flex;
+  flex: 1 1 12rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-width: 0;
+  font: var(--text-small);
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.documentoTexto strong {
+  font: var(--text-small-strong);
+  color: var(--color-text-primary);
+}
+
+.logoActual,
+.vistaPrevia {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.vistaPrevia {
+  align-items: flex-start;
+  margin-bottom: 0;
+}
+
+.logo {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 72px;
+  height: 72px;
+  overflow: hidden;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-muted);
+  font: var(--text-body-strong);
+  color: var(--color-text-secondary);
+}
+
+.logo img {
+  width: 100%;
+  height: 100%;
+  padding: var(--space-1);
+  object-fit: contain;
+}
+
+.estado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+@media (min-width: 640px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+
+  .lateral {
+    position: sticky;
+    top: calc(var(--navbar-height) + var(--space-6));
+  }
+}

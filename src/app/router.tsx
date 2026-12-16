@@ -171,6 +171,11 @@ export const routes: RouteObject[] = [
           'Inicio y verificación',
           () => import('@/features/empresa-registro/EstadoVerificacionPage'),
         ),
+        page(
+          PATHS.empresa.perfil,
+          'Perfil de empresa',
+          () => import('@/features/empresa-perfil/PerfilEmpresaPage'),
+        ),
         // Parte 6 – Marcos
         page(
           PATHS.empresa.vacantes,
