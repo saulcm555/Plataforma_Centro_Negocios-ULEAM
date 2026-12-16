@@ -2,6 +2,8 @@
 import {
   candidatosRepo,
   empresasRepo,
+  postulacionesRepo,
+  RepositoryError,
   vacantesRepo,
   type CompetenciaRequerida,
   type Empresa,
@@ -52,6 +54,25 @@ export const MAX_FUNCIONES = 2000
 /** Una vacante cerrada es definitiva; las demás se corrigen y vuelven a moderación. */
 export function esEditable(vacante: Vacante): boolean {
   return vacante.estado !== 'Cerrada'
+}
+
+/**
+ * Se puede eliminar una vacante que nadie postuló: no hay procesos ni historial de personas
+ * candidatas que perder. Con postulaciones (incluso retiradas) solo se puede cerrar.
+ */
+export function puedeEliminar(postulantes: number): boolean {
+  return postulantes === 0
+}
+
+/** Elimina la vacante comprobando antes, con los datos vigentes, que siga sin postulaciones. */
+export async function eliminarVacante(vacanteId: string): Promise<void> {
+  const postulaciones = await postulacionesRepo.list((p) => p.vacanteId === vacanteId)
+  if (!puedeEliminar(postulaciones.length)) {
+    throw new RepositoryError(
+      'Esta vacante acaba de recibir postulaciones, así que ya no se puede eliminar. Puedes cerrarla.',
+    )
+  }
+  await vacantesRepo.remove(vacanteId)
 }
 
 /** Solo una vacante nueva o en borrador puede guardarse como borrador sin salir de su estado. */

@@ -13,7 +13,7 @@ const FOOTER_COLUMNS = [
     heading: 'Plataforma',
     links: [
       { to: PATHS.candidato.vacantes, label: 'Buscar vacantes' },
-      { to: PATHS.registroEmpresa, label: 'Publicar una vacante' },
+      { to: PATHS.accesoEmpresa, label: 'Publicar una vacante' },
       { to: PATHS.candidato.eventos, label: 'Ferias y eventos' },
     ],
   },

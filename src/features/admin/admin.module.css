@@ -127,6 +127,18 @@
   min-height: var(--space-8);
   color: var(--color-text-primary);
 }
+/* Toda la fila elige la empresa (clic con `onRowClick`); el nombre es el botón para teclado. */
+.tabla tbody tr {
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+.tabla tbody tr:hover,
+.tabla tbody tr:has(.nombre:focus-visible) {
+  background: var(--neutral-50);
+  box-shadow: inset 3px 0 var(--color-border-strong);
+}
+.tabla .nombre:hover {
+  background: transparent;
+}
 .tabla tr:has([aria-pressed='true']) {
   background: var(--color-surface-brand-subtle);
   box-shadow: inset var(--space-1) 0 var(--color-surface-brand);
@@ -351,5 +363,29 @@
 @container (min-width:58rem) {
   .cifras {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Ficha de revisión: destello breve al cambiar de empresa, para que se note el cambio. */
+.fichaContenedor {
+  border-radius: var(--radius-lg);
+  scroll-margin-block: var(--space-6);
+}
+.destello {
+  animation: destello 900ms var(--ease-out);
+}
+@keyframes destello {
+  from {
+    box-shadow:
+      0 0 0 6px var(--color-action-subtle),
+      0 0 0 7px var(--color-action-primary);
+  }
+  to {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .destello {
+    animation: none;
   }
 }

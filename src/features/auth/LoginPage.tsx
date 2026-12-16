@@ -1,4 +1,19 @@
-import { ArrowLeft, Info, LogIn } from 'lucide-react'
+import {
+  ArrowLeft,
+  ArrowRight,
+  BadgeCheck,
+  Building2,
+  ChevronDown,
+  Info,
+  LockKeyhole,
+  LogIn,
+  Mail,
+  Megaphone,
+  ShieldCheck,
+  UserPlus,
+  UserRound,
+  Users,
+} from 'lucide-react'
 import { useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { PATHS } from '@/app/paths'
@@ -8,20 +23,74 @@ import { ROLE_HOME } from '@/auth/roleHome'
 import { useSession } from '@/auth/sessionContext'
 import { ROLE_LABELS, type SessionUser } from '@/auth/types'
 import { ResetDemoDataButton } from '@/data/ResetDemoDataButton'
-import { Alert, Button, ButtonLink, Checkbox, TextField, useToast } from '@/ui'
+import { Alert, Badge, Button, ButtonLink, Checkbox, PageHeader, TextField, useToast } from '@/ui'
 import { useForm, validar } from '@/validation'
-import { AuthSplit } from './AuthSplit'
+import { AuthSplit, type Beneficio } from './AuthSplit'
 import styles from './auth.module.css'
 
 /** Contraseña común de las cuentas de prueba (datos ficticios, ver README). */
 export const DEMO_PASSWORD = 'Demo#2026uleam'
 
-const CUENTAS_PRUEBA = [
-  { rol: 'Candidato', correo: 'candidato@demo.ec' },
-  { rol: 'Empresa aprobada', correo: 'empresa@demo.ec' },
-  { rol: 'Empresa pendiente', correo: 'pendiente@demo.ec' },
-  { rol: 'Administrador', correo: 'admin@demo.ec' },
-] as const
+interface CuentaPrueba {
+  rol: string
+  correo: string
+}
+
+const CUENTA_CANDIDATO: CuentaPrueba = { rol: 'Candidato', correo: 'candidato@demo.ec' }
+const CUENTA_EMPRESA: CuentaPrueba = { rol: 'Empresa aprobada', correo: 'empresa@demo.ec' }
+const CUENTA_PENDIENTE: CuentaPrueba = { rol: 'Empresa pendiente', correo: 'pendiente@demo.ec' }
+const CUENTA_ADMIN: CuentaPrueba = { rol: 'Administrador', correo: 'admin@demo.ec' }
+
+const BENEFICIOS_EMPRESA: readonly Beneficio[] = [
+  { icon: BadgeCheck, text: 'Empresa verificada por el Centro de Negocios' },
+  { icon: Megaphone, text: 'Publica vacantes y pasantías para talento ULEAM' },
+  { icon: Users, text: 'Gestiona a tus postulantes en un solo lugar' },
+]
+
+/**
+ * Textos y enlaces de cada acceso. Es la misma pantalla y la misma cuenta: el acceso empresarial
+ * solo cambia el mensaje, las cuentas de prueba y lleva al registro de empresa en vez del general.
+ */
+const VARIANTES = {
+  general: {
+    panel: {
+      panelTitle: 'Bienvenido/a de nuevo',
+      panelText: 'Ingresa para revisar tus postulaciones, vacantes y procesos.',
+    },
+    overline: 'Tu portal profesional',
+    titulo: 'Inicia sesión',
+    descripcion: 'Usa el correo con el que te registraste.',
+    registro: { to: PATHS.registro, label: 'Crear una cuenta nueva', icon: UserPlus },
+    alterno: {
+      pregunta: '¿Eres empresa?',
+      label: 'Portal empresarial',
+      to: PATHS.accesoEmpresa,
+      icon: Building2,
+    },
+    cuentas: [CUENTA_CANDIDATO, CUENTA_EMPRESA, CUENTA_PENDIENTE, CUENTA_ADMIN],
+  },
+  empresa: {
+    panel: {
+      eyebrow: 'Portal empresarial',
+      panelTitle: 'Encuentra talento ULEAM',
+      panelText: 'Publica vacantes y pasantías, y da seguimiento a cada postulación.',
+      benefits: BENEFICIOS_EMPRESA,
+    },
+    overline: 'Portal empresarial',
+    titulo: 'Ingresa como empresa',
+    descripcion: 'Usa el correo con el que registraste tu empresa.',
+    registro: { to: PATHS.registroEmpresa, label: 'Registrar mi empresa', icon: Building2 },
+    alterno: {
+      pregunta: '¿Buscas empleo?',
+      label: 'Acceso para candidatos',
+      to: PATHS.ingresar,
+      icon: UserRound,
+    },
+    cuentas: [CUENTA_EMPRESA, CUENTA_PENDIENTE],
+  },
+} as const
+
+export type VarianteLogin = keyof typeof VARIANTES
 
 type AvisoLogin =
   { tipo: 'credenciales'; intentosRestantes: number } | { tipo: 'bloqueado'; hasta: Date }
@@ -38,8 +107,9 @@ function horaCorta(fecha: Date): string {
   return fecha.toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit' })
 }
 
-/** PARTE 2 – Lilibeth · A5 Iniciar sesión. */
-export default function LoginPage() {
+/** PARTE 2 – Lilibeth · A5 Iniciar sesión (y A6 Acceso para empresas con `variante="empresa"`). */
+export function LoginForm({ variante = 'general' }: { variante?: VarianteLogin }) {
+  const textos = VARIANTES[variante]
   const { user, login } = useSession()
   const navigate = useNavigate()
   const location = useLocation()
@@ -96,23 +166,35 @@ export default function LoginPage() {
     document.getElementById('login-submit')?.focus()
   }
 
+  const RegistroIcon = textos.registro.icon
+  const AlternoIcon = textos.alterno.icon
+
   return (
-    <AuthSplit
-      panelTitle="Bienvenido/a de nuevo"
-      panelText="Ingresa para revisar tus postulaciones, vacantes y procesos."
-    >
+    <AuthSplit {...textos.panel}>
       <div className={styles.topRow}>
         <Link to={PATHS.home} className={styles.backLink}>
           <ArrowLeft size={16} aria-hidden="true" />
           Volver al inicio
         </Link>
+        {/* Acceso del otro público como «chip»: ícono, recuadro y toda la frase clicable. */}
+        <Link to={textos.alterno.to} className={styles.altAccess}>
+          <span className={styles.altIcon} aria-hidden="true">
+            <AlternoIcon size={16} />
+          </span>
+          <span>
+            <span className={styles.altQuestion}>{textos.alterno.pregunta} </span>
+            <strong>{textos.alterno.label}</strong>
+          </span>
+          <ArrowRight size={16} aria-hidden="true" className={styles.altArrow} />
+        </Link>
       </div>
 
       <div className={styles.formColumn}>
-        <header className={styles.header}>
-          <h1 className={styles.title}>Inicia sesión</h1>
-          <p className={styles.subtitle}>Usa el correo con el que te registraste.</p>
-        </header>
+        <PageHeader
+          overline={textos.overline}
+          title={textos.titulo}
+          description={textos.descripcion}
+        />
 
         {redirectTo && !aviso && (
           <Alert tone="info">Inicia sesión para continuar a la pantalla que abriste.</Alert>
@@ -143,6 +225,7 @@ export default function LoginPage() {
             autoComplete="email"
             inputMode="email"
             placeholder="nombre@correo.ec"
+            icon={<Mail size={18} />}
             required
             {...form.campo('correo')}
           />
@@ -151,6 +234,8 @@ export default function LoginPage() {
             label="Contraseña"
             type="password"
             autoComplete="current-password"
+            placeholder="Ingresa tu contraseña"
+            icon={<LockKeyhole size={18} />}
             required
             revealable
             {...form.campo('contrasena')}
@@ -187,41 +272,74 @@ export default function LoginPage() {
           <span>o</span>
         </div>
 
-        <ButtonLink to={PATHS.registro} variant="secondary" fullWidth>
-          Crear una cuenta nueva
+        <ButtonLink
+          to={textos.registro.to}
+          variant="secondary"
+          fullWidth
+          icon={<RegistroIcon size={18} />}
+        >
+          {textos.registro.label}
         </ButtonLink>
 
-        <section className={styles.demoBox} aria-labelledby="cuentas-prueba">
-          <h2 id="cuentas-prueba" className={styles.demoTitle}>
-            <Info size={18} aria-hidden="true" />
-            Cuentas de prueba (datos ficticios)
-          </h2>
-          <ul className={styles.demoList}>
-            {CUENTAS_PRUEBA.map((cuenta) => (
-              <li key={cuenta.correo}>
-                <span>
-                  {cuenta.rol} · <span className={styles.mono}>{cuenta.correo}</span>
-                </span>
-                <Button
-                  variant="tertiary"
-                  size="sm"
-                  onClick={() => usarCuenta(cuenta.correo)}
-                  aria-label={`Completar con la cuenta de ${cuenta.rol.toLowerCase()}`}
-                >
-                  Usar
-                </Button>
-              </li>
-            ))}
-          </ul>
-          <p className={styles.demoNote}>
-            Contraseña para todas: <span className={styles.mono}>{DEMO_PASSWORD}</span>. No son
-            contraseñas reales: se guardan con un hash simulado solo en este navegador.
+        {variante === 'empresa' && (
+          <p className={styles.note}>
+            <Info size={16} aria-hidden="true" />
+            Podrás publicar vacantes cuando el Centro de Negocios verifique tu empresa (máximo 48
+            horas laborables).
           </p>
-          <ResetDemoDataButton />
+        )}
+
+        <section className={styles.demoBox} aria-labelledby="cuentas-prueba">
+          <details open>
+            <summary className={styles.demoSummary}>
+              <Info size={18} aria-hidden="true" className={styles.demoInfo} />
+              <span id="cuentas-prueba" className={styles.demoTitle}>
+                Cuentas de prueba
+              </span>
+              <Badge tone="neutral">Demo</Badge>
+              <ChevronDown size={18} aria-hidden="true" className={styles.demoChevron} />
+            </summary>
+            <div className={styles.demoContent}>
+              <p className={styles.demoNote}>Datos ficticios para explorar el portal.</p>
+              <ul className={styles.demoList}>
+                {textos.cuentas.map((cuenta) => (
+                  <li key={cuenta.correo}>
+                    <span className={styles.demoAccount}>
+                      <strong>{cuenta.rol}</strong>
+                      <span className={styles.mono}>{cuenta.correo}</span>
+                    </span>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => usarCuenta(cuenta.correo)}
+                      aria-label={`Completar con la cuenta de ${cuenta.rol.toLowerCase()}`}
+                    >
+                      Usar
+                      <ArrowRight size={14} aria-hidden="true" />
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+              <p className={styles.demoNote}>
+                Contraseña para todas: <span className={styles.mono}>{DEMO_PASSWORD}</span>. No son
+                contraseñas reales: se guardan con un hash simulado solo en este navegador.
+              </p>
+              <ResetDemoDataButton />
+            </div>
+          </details>
         </section>
+
+        <p className={styles.trust}>
+          <ShieldCheck size={16} aria-hidden="true" />
+          Un espacio seguro para tu futuro profesional
+        </p>
       </div>
     </AuthSplit>
   )
+}
+
+export default function LoginPage() {
+  return <LoginForm />
 }
 
 /** Vuelve a la ruta que pidió (si es de su rol) o va al inicio de su rol. */

@@ -82,6 +82,17 @@ describe('D1 · tablero', () => {
 })
 
 describe('D2 · verificación', () => {
+  it('al elegir otra empresa lleva su ficha a la vista y le pasa el foco', async () => {
+    const user = abrir(<VerificarEmpresasPage />, '/admin/empresas')
+    const otra = await screen.findByRole('button', { name: /AgroExport/ })
+    // Clic en otra celda de la fila (el RUC), no en el nombre.
+    await user.click(screen.getByText(SEMILLAS.empresas.find((e) => e.id === 'emp-05')!.ruc))
+    expect(otra).toHaveAttribute('aria-pressed', 'true')
+    const ficha = screen.getByText('Revisión de empresa').closest('[tabindex="-1"]')
+    await waitFor(() => expect(ficha).toHaveFocus())
+    expect(ficha).toHaveTextContent(/AgroExport/)
+  })
+
   it('guía el foco hasta la primera comprobación pendiente y aprueba al completarlas', async () => {
     const user = abrir(<VerificarEmpresasPage />, '/admin/empresas?id=emp-04')
     await user.click(await screen.findByText('Confirmar decisión'))

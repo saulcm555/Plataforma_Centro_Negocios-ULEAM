@@ -29,6 +29,8 @@ import {
   Button,
   ButtonLink,
   Card,
+  LinkCard,
+  LinkCardLink,
   EmptyState,
   ErrorState,
   LoadingState,
@@ -77,12 +79,12 @@ interface TarjetaVacanteProps {
 function TarjetaVacante({ item, guardada, guardando, onGuardar }: TarjetaVacanteProps) {
   const { vacante, empresa, estadoEmpresa, afinidad } = item
   return (
-    <li className={styles.recomendada}>
+    <LinkCard as="li" className={styles.recomendada}>
       <div className={styles.recomendadaCabecera}>
         <Avatar name={empresa} decorative />
         <div className={styles.filaTexto}>
           <h3 className={styles.filaTitulo}>
-            <Link to={PATHS.candidato.vacante(vacante.id)}>{vacante.titulo}</Link>
+            <LinkCardLink to={PATHS.candidato.vacante(vacante.id)}>{vacante.titulo}</LinkCardLink>
           </h3>
           <p className={styles.ubicacion}>
             {empresa}
@@ -125,7 +127,7 @@ function TarjetaVacante({ item, guardada, guardando, onGuardar }: TarjetaVacante
           <Badge>Reciente</Badge>
         )}
       </div>
-    </li>
+    </LinkCard>
   )
 }
 

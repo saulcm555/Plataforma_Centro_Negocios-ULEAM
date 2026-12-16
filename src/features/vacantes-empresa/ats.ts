@@ -2,6 +2,7 @@
 import {
   candidatosRepo,
   ESTADO_POSTULACION_LABELS,
+  ESTADOS_POSTULACION,
   postulacionesRepo,
   RepositoryError,
   usuariosRepo,
@@ -69,16 +70,25 @@ export const TONO_POSTULACION: Record<EstadoPostulacion, BadgeTone> = {
   Retirada: 'neutral',
 }
 
+/** «Retirada» la decide solo la persona candidata (C7): la empresa no la asigna ni la deshace. */
+const ESTADOS_DE_LA_EMPRESA = ESTADOS_POSTULACION.filter((estado) => estado !== 'Retirada')
+
+/** Cualquier otra etapa que gestiona la empresa, hacia adelante o hacia atrás. */
+function otrasEtapas(origen: EstadoPostulacion): readonly EstadoPostulacion[] {
+  return ESTADOS_DE_LA_EMPRESA.filter((destino) => destino !== origen)
+}
+
 /**
- * A qué estados puede pasar la empresa desde cada uno. Seleccionada y Descartada se pueden
- * corregir; "Retirada" la decide solo la persona candidata (C7), así que no tiene salida.
+ * A qué estados puede pasar la empresa desde cada uno. Puede corregir el proceso en ambos
+ * sentidos (p. ej. de «Entrevista» de vuelta a «En revisión»); una postulación retirada no
+ * tiene salida.
  */
 export const TRANSICIONES: Record<EstadoPostulacion, readonly EstadoPostulacion[]> = {
-  Recibida: ['EnRevision', 'Descartada'],
-  EnRevision: ['Entrevista', 'Descartada'],
-  Entrevista: ['Seleccionada', 'Descartada'],
-  Seleccionada: ['Entrevista', 'Descartada'],
-  Descartada: ['EnRevision'],
+  Recibida: otrasEtapas('Recibida'),
+  EnRevision: otrasEtapas('EnRevision'),
+  Entrevista: otrasEtapas('Entrevista'),
+  Seleccionada: otrasEtapas('Seleccionada'),
+  Descartada: otrasEtapas('Descartada'),
   Retirada: [],
 }
 

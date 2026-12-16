@@ -44,6 +44,10 @@
   background: var(--neutral-50);
 }
 
+.clicable {
+  cursor: pointer;
+}
+
 .end {
   text-align: end !important;
 }

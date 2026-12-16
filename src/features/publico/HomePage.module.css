@@ -804,3 +804,15 @@
     display: flex;
   }
 }
+
+/* Apartados a los que lleva el menú: dejan sitio para la barra fija al llegar. */
+.ancla {
+  scroll-margin-top: calc(var(--public-header-height, 72px) + var(--space-4));
+}
+
+/* Desplazamiento suave hacia los apartados, solo mientras el inicio está en pantalla (en las
+   demás páginas el cambio de ruta sigue siendo inmediato). «Reducir movimiento» lo anula en
+   global.css. */
+:global(html):has(.ancla) {
+  scroll-behavior: smooth;
+}

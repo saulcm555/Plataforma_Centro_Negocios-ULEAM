@@ -29,6 +29,13 @@ const solicitud = {
   hojaDeVida: prepararHojaDeVida(candidato, correo),
 }
 
+/**
+ * Estas pruebas montan la app completa: cada pantalla se carga por partes (lazy) la primera vez
+ * que se visita y, con toda la suite en paralelo, eso supera el segundo de espera por defecto.
+ * Solo se usa al esperar una pantalla recién abierta, no para el resto de comprobaciones.
+ */
+const ESPERA_PANTALLA = { timeout: 5_000 }
+
 function abrir(ruta: string) {
   sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(usuario))
   const router = createMemoryRouter(routes, { initialEntries: [ruta] })
@@ -47,11 +54,12 @@ beforeEach(() => {
 })
 afterEach(() => vi.useRealTimers())
 
-describe('F4 del candidato', () => {
+// Recorren varias pantallas de la app: en un CI lento pueden pasar de los 5 s por defecto.
+describe('F4 del candidato', { timeout: 15_000 }, () => {
   it('aplica la búsqueda de inicio, valida el rango y muestra una vacante aprobada por moderación', async () => {
     const user = userEvent.setup()
     abrir(`${PATHS.candidato.vacantes}?q=astronauta&ubicacion=portoviejo`)
-    await screen.findByRole('heading', { name: 'No encontramos vacantes' })
+    await screen.findByRole('heading', { name: 'No encontramos vacantes' }, ESPERA_PANTALLA)
     await user.click(screen.getByRole('button', { name: 'Limpiar filtros' }))
     await screen.findByRole('link', { name: 'Desarrollador/a Frontend Junior' })
     await user.type(screen.getByRole('textbox', { name: 'Salario mín.' }), '1000')
@@ -73,8 +81,12 @@ describe('F4 del candidato', () => {
   it('recibe las búsquedas frecuentes del inicio y la consulta de la nueva barra superior', async () => {
     const user = userEvent.setup()
     abrir(PATHS.home)
-    await user.click(await screen.findByRole('link', { name: 'Pasantías' }))
-    const resultados = await screen.findByRole('region', { name: 'Resultados de vacantes' })
+    await user.click(await screen.findByRole('link', { name: 'Pasantías' }, ESPERA_PANTALLA))
+    const resultados = await screen.findByRole(
+      'region',
+      { name: 'Resultados de vacantes' },
+      ESPERA_PANTALLA,
+    )
     expect(
       await within(resultados).findByRole('link', { name: 'Pasante de Marketing Digital' }),
     ).toBeVisible()
@@ -100,8 +112,12 @@ describe('F4 del candidato', () => {
   it('envía el CV revisado, sigue los cambios del ATS y retira desde su historial', async () => {
     const user = userEvent.setup()
     abrir(PATHS.candidato.vacantes)
-    await user.click(await screen.findByRole('link', { name: 'Desarrollador/a Frontend Junior' }))
-    expect(await screen.findByRole('heading', { name: 'Afinidad con tu perfil' })).toBeVisible()
+    await user.click(
+      await screen.findByRole('link', { name: 'Desarrollador/a Frontend Junior' }, ESPERA_PANTALLA),
+    )
+    expect(
+      await screen.findByRole('heading', { name: 'Afinidad con tu perfil' }, ESPERA_PANTALLA),
+    ).toBeVisible()
     await user.click(screen.getByRole('button', { name: 'Postularme' }))
     const modal = screen.getByRole('dialog', { name: 'Confirmar postulación' })
     await user.click(within(modal).getByRole('button', { name: 'Ver CV' }))

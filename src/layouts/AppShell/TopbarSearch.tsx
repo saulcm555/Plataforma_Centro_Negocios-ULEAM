@@ -33,7 +33,7 @@ export function TopbarSearch() {
       <label htmlFor={inputId} className="visually-hidden">
         Buscar vacantes
       </label>
-      <Search size={18} className={styles.searchIcon} aria-hidden="true" />
+      <Search size={20} className={styles.searchIcon} aria-hidden="true" />
       <input
         id={inputId}
         type="search"

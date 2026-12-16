@@ -5,6 +5,8 @@
 export const PATHS = {
   home: '/',
   ingresar: '/ingresar',
+  /** Acceso del portal empresarial («Para empresas»): ingreso y enlace al registro de empresa. */
+  accesoEmpresa: '/empresas',
   registro: '/registro',
   registroCandidato: '/registro/candidato',
   registroEmpresa: '/registro/empresa',

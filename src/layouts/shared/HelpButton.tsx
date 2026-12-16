@@ -3,18 +3,17 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { CONTACTO_CENTRO } from '@/app/contacto'
 import { PATHS } from '@/app/paths'
-import { cx } from '@/lib/cx'
 import { Modal } from '@/ui'
-import styles from './AppShell.module.css'
+import styles from './accionesSesion.module.css'
 
-/** Botón «Ayuda» de la barra superior: abre la mesa de ayuda del Centro de Negocios. */
+/** Botón «Ayuda» de la barra superior (panel y header público): abre la mesa de ayuda del Centro de Negocios. */
 export function HelpButton() {
   const [open, setOpen] = useState(false)
   return (
     <>
       <button
         type="button"
-        className={cx(styles.iconButton, styles.ghostButton)}
+        className={styles.accion}
         onClick={() => setOpen(true)}
         aria-label="Ayuda"
         aria-haspopup="dialog"
@@ -27,7 +26,7 @@ export function HelpButton() {
         title="Mesa de ayuda del Centro de Negocios"
       >
         <p>Atendemos de lunes a viernes. Escríbenos o llámanos si algo no funciona como esperas.</p>
-        <ul className={styles.helpList}>
+        <ul className={styles.ayudaLista}>
           <li>
             Correo: <strong>{CONTACTO_CENTRO.correo}</strong>
           </li>

@@ -292,13 +292,11 @@
   font: var(--text-body-strong);
 }
 
-.empresaTitulo a,
 .filaPostulacion h3 a {
   color: var(--color-text-primary);
   text-decoration: none;
 }
 
-.empresaTitulo a:hover,
 .filaPostulacion h3 a:hover {
   color: var(--color-text-link-hover);
   text-decoration: underline;

@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { SESSION_STORAGE_KEY, SessionProvider } from '@/auth/SessionProvider'
 import { iniciarVerificacion } from '@/auth/authService'
 import { ToastProvider } from '@/ui'
+import LoginEmpresaPage from './LoginEmpresaPage'
 import LoginPage, { DEMO_PASSWORD } from './LoginPage'
 import VerificarCorreoPage from './VerificarCorreoPage'
 
@@ -13,6 +14,8 @@ function renderAt(path: string) {
     [
       { path: '/', element: <p>Inicio público</p> },
       { path: '/ingresar', element: <LoginPage /> },
+      { path: '/empresas', element: <LoginEmpresaPage /> },
+      { path: '/registro/empresa', element: <p>Registro de empresa</p> },
       { path: '/verificar-correo', element: <VerificarCorreoPage /> },
       { path: '/registro', element: <p>Crear cuenta</p> },
       { path: '/candidato', element: <p>Inicio candidato</p> },
@@ -84,6 +87,29 @@ describe('A5 · Iniciar sesión', () => {
     await userEvent.type(screen.getByLabelText(/^Contraseña/), DEMO_PASSWORD)
     await userEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }))
     expect(await screen.findByRole('heading', { name: 'Revisa tu correo' })).toBeInTheDocument()
+  })
+})
+
+describe('A6 · Acceso para empresas', () => {
+  it('ofrece el registro de empresa y solo las cuentas de prueba de empresa', async () => {
+    renderAt('/empresas')
+    expect(screen.getByRole('heading', { level: 1, name: 'Ingresa como empresa' })).toBeVisible()
+    expect(screen.getByRole('link', { name: 'Registrar mi empresa' })).toHaveAttribute(
+      'href',
+      '/registro/empresa',
+    )
+    expect(screen.getByRole('link', { name: /Acceso para candidatos/ })).toHaveAttribute(
+      'href',
+      '/ingresar',
+    )
+    expect(
+      screen.queryByRole('button', { name: 'Completar con la cuenta de candidato' }),
+    ).toBeNull()
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Completar con la cuenta de empresa aprobada' }),
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }))
+    expect(await screen.findByText('Inicio empresa')).toBeInTheDocument()
   })
 })
 

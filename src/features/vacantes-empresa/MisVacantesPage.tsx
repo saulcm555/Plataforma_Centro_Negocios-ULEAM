@@ -1,4 +1,4 @@
-import { FilePlus2, RotateCcw } from 'lucide-react'
+import { FilePlus2, Lock, Pencil, RotateCcw, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { PATHS } from '@/app/paths'
@@ -27,9 +27,11 @@ import {
 import { AvisoBloqueo } from './AvisoBloqueo'
 import { Encabezado } from './Encabezado'
 import {
+  eliminarVacante,
   empresaDeUsuario,
   esEditable,
   mostrarFecha,
+  puedeEliminar,
   puedePublicar,
   TONO_VACANTE,
 } from './vacantesEmpresa'
@@ -64,10 +66,34 @@ export default function MisVacantesPage() {
   const [porCerrar, setPorCerrar] = useState<Vacante | null>(null)
   const [cerrando, setCerrando] = useState(false)
   const [errorCierre, setErrorCierre] = useState('')
+  const [porEliminar, setPorEliminar] = useState<Vacante | null>(null)
+  const [eliminando, setEliminando] = useState(false)
+  const [errorEliminar, setErrorEliminar] = useState('')
 
   function pedirCierre(vacante: Vacante | null) {
     setErrorCierre('')
     setPorCerrar(vacante)
+  }
+
+  function pedirEliminacion(vacante: Vacante | null) {
+    setErrorEliminar('')
+    setPorEliminar(vacante)
+  }
+
+  async function eliminar(vacante: Vacante) {
+    setEliminando(true)
+    setErrorEliminar('')
+    try {
+      await eliminarVacante(vacante.id)
+      setPorEliminar(null)
+      showToast({ title: 'Vacante eliminada', message: `«${vacante.titulo}» se eliminó.` })
+    } catch (causa) {
+      setErrorEliminar(
+        causa instanceof RepositoryError ? causa.message : 'No pudimos eliminar la vacante.',
+      )
+    } finally {
+      setEliminando(false)
+    }
   }
 
   async function cerrar(vacante: Vacante) {
@@ -153,31 +179,53 @@ export default function MisVacantesPage() {
     {
       key: 'acciones',
       header: 'Acciones',
-      render: ({ vacante }) => (
-        <div className={styles.acciones}>
-          {esEditable(vacante) && (
-            <ButtonLink
-              size="sm"
-              variant="secondary"
-              to={`${PATHS.empresa.nuevaVacante}?editar=${encodeURIComponent(vacante.id)}`}
-              aria-label={`Editar ${vacante.titulo}`}
-            >
-              Editar
-            </ButtonLink>
-          )}
-          {vacante.estado === 'Publicada' && (
-            <Button
-              size="sm"
-              variant="tertiary"
-              onClick={() => pedirCierre(vacante)}
-              aria-label={`Cerrar ${vacante.titulo}`}
-            >
-              Cerrar
-            </Button>
-          )}
-          {vacante.estado === 'Cerrada' && <span className={styles.secundario}>Sin acciones</span>}
-        </div>
-      ),
+      render: ({ vacante, postulantes }) => {
+        const editable = esEditable(vacante)
+        const cerrable = vacante.estado === 'Publicada'
+        const eliminable = puedeEliminar(postulantes)
+        return (
+          <div className={styles.acciones}>
+            {editable && (
+              <ButtonLink
+                size="sm"
+                variant="secondary"
+                icon={<Pencil size={14} />}
+                to={`${PATHS.empresa.nuevaVacante}?editar=${encodeURIComponent(vacante.id)}`}
+                aria-label={`Editar ${vacante.titulo}`}
+              >
+                Editar
+              </ButtonLink>
+            )}
+            {cerrable && (
+              <Button
+                size="sm"
+                variant="secondary"
+                icon={<Lock size={14} />}
+                className={styles.botonCerrar}
+                onClick={() => pedirCierre(vacante)}
+                aria-label={`Cerrar ${vacante.titulo}`}
+              >
+                Cerrar
+              </Button>
+            )}
+            {eliminable && (
+              <Button
+                size="sm"
+                variant="secondary"
+                icon={<Trash2 size={14} />}
+                className={styles.botonEliminar}
+                onClick={() => pedirEliminacion(vacante)}
+                aria-label={`Eliminar ${vacante.titulo}`}
+              >
+                Eliminar
+              </Button>
+            )}
+            {!editable && !cerrable && !eliminable && (
+              <span className={styles.secundario}>Sin acciones</span>
+            )}
+          </div>
+        )
+      },
     },
   ]
 
@@ -264,6 +312,43 @@ export default function MisVacantesPage() {
           {errorCierre && (
             <Alert tone="danger" live title="No se cerró la vacante">
               {errorCierre}
+            </Alert>
+          )}
+        </div>
+      </Modal>
+
+      <Modal
+        open={porEliminar !== null}
+        onClose={() => pedirEliminacion(null)}
+        title="¿Eliminar esta vacante?"
+        description={porEliminar?.titulo ?? ''}
+        footer={
+          <>
+            <Button
+              variant="secondary"
+              onClick={() => pedirEliminacion(null)}
+              disabled={eliminando}
+            >
+              Cancelar
+            </Button>
+            <Button
+              variant="danger"
+              loading={eliminando}
+              onClick={() => porEliminar && void eliminar(porEliminar)}
+            >
+              Eliminar vacante
+            </Button>
+          </>
+        }
+      >
+        <div className={styles.columna}>
+          <p>
+            Nadie ha postulado a esta vacante. Se borrará por completo y no podrás recuperarla; si
+            solo quieres dejar de recibir postulaciones, ciérrala.
+          </p>
+          {errorEliminar && (
+            <Alert tone="danger" live title="No se eliminó la vacante">
+              {errorEliminar}
             </Alert>
           )}
         </div>

@@ -61,6 +61,11 @@ export const routes: RouteObject[] = [
               // Parte 2 – Lilibeth
               page(PATHS.ingresar, 'Iniciar sesión', () => import('@/features/auth/LoginPage')),
               page(
+                PATHS.accesoEmpresa,
+                'Acceso para empresas',
+                () => import('@/features/auth/LoginEmpresaPage'),
+              ),
+              page(
                 PATHS.verificarCorreo,
                 'Verificar correo',
                 () => import('@/features/auth/VerificarCorreoPage'),

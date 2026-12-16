@@ -1,11 +1,10 @@
 import { BadgeCheck, Briefcase, Clock, DollarSign, MapPin, Sparkles } from 'lucide-react'
-import { Link } from 'react-router'
 import { PATHS } from '@/app/paths'
 import type { Candidato } from '@/data'
 import { evaluarAfinidad } from '@/data/afinidad'
 import { haceDias } from '@/features/perfil/perfil'
 import { mostrarSalario } from '@/features/vacantes-empresa/vacantesEmpresa'
-import { Avatar, Badge, Card } from '@/ui'
+import { Avatar, Badge, LinkCard, LinkCardLink } from '@/ui'
 import type { ResultadoVacante } from './catalogo'
 import { GuardarVacante } from './GuardarVacante'
 import styles from './vacantesCandidato.module.css'
@@ -21,14 +20,14 @@ export function TarjetaVacante({ vacante, empresa, candidato, busqueda }: Props)
     : null
 
   return (
-    <Card as="article" compact className={styles.tarjeta}>
+    <LinkCard className={styles.tarjeta}>
       <div className={styles.encabezadoTarjeta}>
         <Avatar name={empresa.nombreComercial} size={40} decorative />
         <div className={styles.empresaTitulo}>
           <h3>
-            <Link to={PATHS.candidato.vacante(vacante.id)} state={{ busqueda }}>
+            <LinkCardLink to={PATHS.candidato.vacante(vacante.id)} state={{ busqueda }}>
               {vacante.titulo}
-            </Link>
+            </LinkCardLink>
           </h3>
           <p className={styles.verificada}>
             {empresa.nombreComercial}
@@ -77,6 +76,6 @@ export function TarjetaVacante({ vacante, empresa, candidato, busqueda }: Props)
           </Badge>
         )}
       </div>
-    </Card>
+    </LinkCard>
   )
 }

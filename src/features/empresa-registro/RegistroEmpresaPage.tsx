@@ -302,7 +302,11 @@ export default function RegistroEmpresaPage() {
   return (
     <div className={`container ${styles.pagina}`}>
       <PageHeader
-        breadcrumbs={[{ label: 'Inicio', to: PATHS.home }, { label: 'Registro de empresa' }]}
+        breadcrumbs={[
+          { label: 'Inicio', to: PATHS.home },
+          { label: 'Portal empresarial', to: PATHS.accesoEmpresa },
+          { label: 'Registro de empresa' },
+        ]}
         title="Registro de la empresa"
         description="Completa los datos legales y adjunta los documentos. El Centro de Negocios verificará la información en máximo 48 horas laborables."
       />

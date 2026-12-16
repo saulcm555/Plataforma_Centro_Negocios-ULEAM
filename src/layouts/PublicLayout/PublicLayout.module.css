@@ -8,17 +8,28 @@
   flex: 1;
 }
 
-/* ---------- Barra institucional ---------- */
+/* ---------- Barra institucional (rojo ULEAM) ---------- */
 .topbar {
   display: none;
-  background: var(--color-surface-inverse);
-  color: var(--neutral-200);
+  background: var(--brand-red-800);
+  color: var(--neutral-0);
   font: var(--text-caption);
 }
 
 .topbarStrong {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   font-weight: 600;
-  color: var(--neutral-0);
+}
+
+/* Punto lima decorativo: el texto ya comunica el beneficio. */
+.topbarStrong::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--brand-lime-500);
 }
 
 .topbarInner {
@@ -28,13 +39,23 @@
   padding-block: var(--space-2);
 }
 
-/* ---------- Navbar ---------- */
+/* ---------- Header (Figma: Navbar / Público) ---------- */
 .header {
   position: sticky;
   top: 0;
   z-index: var(--z-sticky);
   background: var(--neutral-0);
   border-bottom: 1px solid var(--color-border-default);
+  transition:
+    box-shadow var(--duration-base) var(--ease-out),
+    background-color var(--duration-base) var(--ease-out);
+}
+
+/* Al desplazarse: más bajo, translúcido y con sombra para separarse del contenido. */
+.headerCompact {
+  background: rgb(255 255 255 / 0.92);
+  box-shadow: var(--elevation-2);
+  backdrop-filter: blur(12px);
 }
 
 .headerInner {
@@ -42,56 +63,96 @@
   align-items: center;
   gap: var(--space-4);
   min-height: var(--navbar-height);
+  padding-block: var(--space-2);
+  transition: padding var(--duration-base) var(--ease-out);
 }
 
 .brand {
   display: flex;
   align-items: center;
   flex-shrink: 0;
+  gap: var(--space-4);
   border-radius: var(--radius-sm);
+  color: inherit;
+  text-decoration: none;
 }
 
 .brand img {
   height: 40px;
   width: auto;
+  transition: height var(--duration-base) var(--ease-out);
+}
+
+/* Nombre del servicio junto al logo (solo en escritorio y con el header amplio). */
+.brandService {
+  display: none;
+  flex-direction: column;
+  padding-inline-start: var(--space-4);
+  border-inline-start: 1px solid var(--color-border-default);
+}
+
+.brandName {
+  font: var(--text-small-strong);
+  font-family: var(--font-heading);
+  color: var(--color-text-primary);
+}
+
+.brandUnit {
+  font: var(--text-caption);
+  color: var(--color-text-secondary);
 }
 
 .nav {
   display: none;
 }
 
+/* Navegación segmentada: contenedor gris; la opción actual es una píldora blanca. */
 .navList {
   display: flex;
   gap: var(--space-1);
+  padding: 6px;
+  border-radius: var(--radius-full);
+  background: var(--neutral-100);
   list-style: none;
-  padding: 0;
 }
 
 .navLink {
   display: inline-flex;
   align-items: center;
+  gap: var(--space-2);
   min-height: var(--target-min);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
-  color: var(--neutral-800);
-  font: var(--text-body);
-  font-weight: 500;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-full);
+  color: var(--neutral-700);
+  font: var(--text-small-strong);
+  font-size: 0.9375rem;
   text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.navLink svg {
+  flex-shrink: 0;
+  color: var(--neutral-600);
 }
 
 .navLink:hover {
-  background: var(--neutral-100);
+  background: rgb(255 255 255 / 0.6);
   color: var(--neutral-900);
 }
 
-.navLink[aria-current='page'] {
+/* Apartado actual: píldora blanca con sombra, texto azul e ícono azul (no solo color). */
+.navLink[aria-current] {
+  background: var(--neutral-0);
   color: var(--color-action-text);
-  box-shadow: inset 0 -2px 0 var(--color-action-primary);
-  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  box-shadow: 0 2px 6px rgb(17 19 23 / 0.12);
 }
 
-.navLink[aria-current='page']:hover {
-  background: transparent;
+.navLink[aria-current] svg {
+  color: var(--color-action-primary);
 }
 
 .actions {
@@ -101,15 +162,28 @@
   margin-inline-start: auto;
 }
 
+/* Ayuda y cerrar sesión: también en móvil, junto al botón del menú. */
+.accountActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-inline-start: auto;
+}
+
+/* «Ir a mi panel» redondeado, como las opciones del menú y el resto de acciones del header. */
+/* `.header` sube la especificidad sobre el radio base del botón. */
+.header .panelButton {
+  border-radius: var(--radius-full);
+}
+
 .menuButton {
   display: inline-grid;
   place-items: center;
   width: var(--target-min);
   height: var(--target-min);
-  margin-inline-start: auto;
-  border: 1.5px solid var(--color-border-default);
+  border: 0;
   border-radius: var(--radius-md);
-  background: var(--neutral-0);
+  background: var(--neutral-100);
   color: var(--neutral-900);
 }
 
@@ -120,23 +194,70 @@
   box-shadow: var(--elevation-2);
 }
 
+.mobileHeading {
+  padding: var(--space-4) var(--space-2) var(--space-1);
+  font: var(--text-overline);
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
 .mobileList {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: 6px;
+  padding: var(--space-1) 0 var(--space-4);
   list-style: none;
-  padding: var(--space-3) 0;
 }
 
-.mobileList .navLink {
-  width: 100%;
-  font: var(--text-body-strong);
+.mobileLink {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2);
+  border-radius: 10px;
+  color: var(--neutral-700);
+  font: var(--text-body);
+  text-decoration: none;
 }
 
-.mobileList .navLink[aria-current='page'] {
-  box-shadow: inset 3px 0 0 var(--color-action-primary);
-  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+.mobileLink > svg {
+  color: var(--neutral-600);
+}
+
+.mobileIcon {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  background: var(--neutral-100);
+}
+
+.mobileText {
+  flex: 1;
+}
+
+.mobileLink:hover {
+  background: var(--neutral-50);
+}
+
+.mobileLink[aria-current] {
   background: var(--color-action-subtle);
+  color: var(--color-action-text);
+  font-weight: 600;
+}
+
+.mobileLink[aria-current] .mobileIcon {
+  background: var(--color-action-primary);
+  color: var(--color-text-inverse);
+}
+
+.mobileLink[aria-current] > svg {
+  color: var(--color-action-primary);
 }
 
 .mobileActions {
@@ -154,11 +275,56 @@
   .actions {
     display: flex;
   }
+  /* Navegación centrada entre la marca y las acciones. */
   .nav {
-    margin-inline-start: var(--space-6);
+    flex: 1;
+    justify-content: center;
+  }
+  .actions,
+  .accountActions {
+    margin-inline-start: 0;
+  }
+  .headerInner {
+    padding-block: var(--space-4);
+  }
+  .brand img {
+    height: 52px;
+  }
+  .brandService {
+    display: flex;
+  }
+  .headerCompact .headerInner {
+    padding-block: var(--space-2);
+  }
+  .headerCompact .brand img {
+    height: 40px;
+  }
+  .headerCompact .brandService {
+    display: none;
   }
   .menuButton,
   .mobilePanel {
+    display: none;
+  }
+}
+
+/* Entre 1024 y 1279 px no caben la marca con nombre, cuatro opciones con ícono y dos botones:
+   se quitan el nombre del servicio y los íconos (el texto ya identifica cada opción). */
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .headerInner {
+    gap: var(--space-3);
+  }
+  .brand img,
+  .headerCompact .brand img {
+    height: 40px;
+  }
+  .brandService {
+    display: none;
+  }
+  .navLink {
+    padding-inline: var(--space-3);
+  }
+  .navLink svg {
     display: none;
   }
 }

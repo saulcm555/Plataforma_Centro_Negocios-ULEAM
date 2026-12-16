@@ -162,13 +162,9 @@
   color: var(--success-700);
 }
 
-.recomendada {
-  display: flex;
-  flex-direction: column;
+/* Tarjeta de vacante del inicio (LinkCard): más compacta que la del buscador. */
+li.recomendada {
   gap: var(--space-1);
-  padding: var(--space-4);
-  border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-lg);
 }
 
 .recomendada + .recomendada {

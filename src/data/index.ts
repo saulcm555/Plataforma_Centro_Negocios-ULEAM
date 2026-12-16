@@ -30,5 +30,6 @@ export {
   registrarConsentimiento,
   type TextoConsentimiento,
 } from './consentimientos'
+export { contarPostulacionesActivas, ESTADOS_POSTULACION_ACTIVOS } from './contadores'
 export { useDatos, type EstadoCarga, type ResultadoDatos } from './useDatos'
 export { ResetDemoDataButton } from './ResetDemoDataButton'

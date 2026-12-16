@@ -2,6 +2,7 @@
 import {
   candidatosRepo,
   empresasRepo,
+  ESTADOS_POSTULACION_ACTIVOS,
   eventosRepo,
   inscripcionesRepo,
   postulacionesRepo,
@@ -429,8 +430,6 @@ export function nombreArchivoCv(c: Pick<Candidato, 'nombres' | 'apellidos'>): st
 // Inicio del candidato (C1)
 // ---------------------------------------------------------------------------
 
-const ESTADOS_ACTIVOS = ['Recibida', 'EnRevision', 'Entrevista']
-
 export interface CitaEntrevista {
   fecha: Date
   hora?: string
@@ -540,7 +539,7 @@ export async function cargarInicio(usuarioId: string, ahora: Date = new Date()) 
   return {
     candidato,
     postulaciones,
-    activas: postulaciones.filter((p) => ESTADOS_ACTIVOS.includes(p.estado)).length,
+    activas: postulaciones.filter((p) => ESTADOS_POSTULACION_ACTIVOS.includes(p.estado)).length,
     entrevistas,
     proxima,
     vigentes,

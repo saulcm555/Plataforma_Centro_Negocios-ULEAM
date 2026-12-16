@@ -2,16 +2,15 @@ import { Menu } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { Outlet, ScrollRestoration } from 'react-router'
 import { useSession } from '@/auth/sessionContext'
-import { ROLE_LABELS, type Role } from '@/auth/types'
+import type { Role } from '@/auth/types'
 import { cx } from '@/lib/cx'
-import { Avatar } from '@/ui'
 import { MAIN_ID, useRouteTitle } from '../shared/routeMeta'
 import { SkipLink } from '../shared/SkipLink'
 import { useDisclosure } from '../shared/useDisclosure'
-import { useSignOut } from '../shared/useSignOut'
-import { HelpButton } from './HelpButton'
 import { Sidebar } from './Sidebar'
 import { TopbarSearch } from './TopbarSearch'
+import { HelpButton } from '../shared/HelpButton'
+import { SignOutButton } from '../shared/SignOutButton'
 import styles from './AppShell.module.css'
 
 const SIDEBAR_ID = 'menu-lateral'
@@ -23,7 +22,6 @@ const SIDEBAR_ID = 'menu-lateral'
 export function AppShell({ role }: { role: Role }) {
   const { user } = useSession()
   const menu = useDisclosure()
-  const signOut = useSignOut()
   const title = useRouteTitle()
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   const wasOpen = useRef(false)
@@ -41,14 +39,7 @@ export function AppShell({ role }: { role: Role }) {
   return (
     <div className={styles.shell}>
       <SkipLink targetId={MAIN_ID} />
-      <Sidebar
-        id={SIDEBAR_ID}
-        role={role}
-        user={user}
-        open={menu.open}
-        onClose={menu.close}
-        onSignOut={signOut}
-      />
+      <Sidebar id={SIDEBAR_ID} role={role} user={user} open={menu.open} onClose={menu.close} />
       {menu.open && (
         <button
           type="button"
@@ -79,15 +70,9 @@ export function AppShell({ role }: { role: Role }) {
           </p>
           {role === 'candidato' && <TopbarSearch />}
           <div className={styles.topbarActions}>
+            {/* El nombre y el rol se muestran una sola vez, al pie del menú lateral. */}
             <HelpButton />
-            <span className={styles.topbarDivider} aria-hidden="true" />
-            <div className={cx(styles.userRow, styles.topbarUser)}>
-              <Avatar name={user.nombre} decorative />
-              <div className={styles.userText}>
-                <span className={styles.userName}>{user.nombre}</span>
-                <span className={styles.userMeta}>{ROLE_LABELS[role]}</span>
-              </div>
-            </div>
+            <SignOutButton />
           </div>
         </header>
 

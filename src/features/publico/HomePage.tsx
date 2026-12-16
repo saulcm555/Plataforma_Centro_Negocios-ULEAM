@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import { useId, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
+import { SECCIONES_INICIO } from '@/app/navigation'
 import { PATHS } from '@/app/paths'
 import { useDatos, type Evento, type Vacante } from '@/data'
 import {
@@ -25,6 +26,7 @@ import {
   formatTime,
   initialsOf,
 } from '@/lib/format'
+import { useScrollToHash } from '@/layouts/shared/useScrollToHash'
 import { Badge, Button, ButtonLink, EmptyState, ErrorState, Logo, Skeleton } from '@/ui'
 import { cargarDatosInicio, DESTACADAS_MAX, EVENTOS_MAX, type VacanteDestacada } from './homeData'
 import styles from './HomePage.module.css'
@@ -254,7 +256,11 @@ function HeroConnection() {
 
 function Hero() {
   return (
-    <section className={styles.hero} aria-labelledby="hero-title">
+    <section
+      id={SECCIONES_INICIO.inicio}
+      className={`${styles.hero} ${styles.ancla}`}
+      aria-labelledby="hero-title"
+    >
       <div className={`container ${styles.heroInner}`}>
         <div className={styles.heroCopy}>
           <p className={styles.overline}>
@@ -464,7 +470,11 @@ function Highlights() {
 
   return (
     <>
-      <section className={styles.sectionJobs} aria-labelledby="jobs-title">
+      <section
+        id={SECCIONES_INICIO.oportunidades}
+        className={`${styles.sectionJobs} ${styles.ancla}`}
+        aria-labelledby="jobs-title"
+      >
         <div className="container">
           <SectionHeader
             id="jobs-title"
@@ -508,7 +518,11 @@ function Highlights() {
         <RoleCards />
       </div>
 
-      <section className={styles.sectionAgenda} aria-labelledby="events-title">
+      <section
+        id={SECCIONES_INICIO.agenda}
+        className={`${styles.sectionAgenda} ${styles.ancla}`}
+        aria-labelledby="events-title"
+      >
         <div className="container">
           <SectionHeader
             id="events-title"
@@ -561,8 +575,11 @@ function RoleCard({
   audience,
   steps,
   cta,
+  anclaId,
 }: {
   id: string
+  /** `id` del apartado, para que el menú pueda llevar directamente a esta tarjeta. */
+  anclaId?: string
   title: string
   icon: ReactNode
   audience: Audience
@@ -570,7 +587,11 @@ function RoleCard({
   cta: ReactNode
 }) {
   return (
-    <article className={`${styles.roleCard} ${AUDIENCE_CLASS[audience]}`} aria-labelledby={id}>
+    <article
+      id={anclaId}
+      className={`${styles.roleCard} ${AUDIENCE_CLASS[audience]} ${styles.ancla}`}
+      aria-labelledby={id}
+    >
       <div className={styles.roleHead}>
         <span className={styles.roleIcon} aria-hidden="true">
           {icon}
@@ -614,6 +635,7 @@ function RoleCards() {
       />
       <RoleCard
         id="rol-empresas"
+        anclaId={SECCIONES_INICIO.empresas}
         title="Para empresas"
         icon={<Building size={24} />}
         audience="company"
@@ -634,6 +656,8 @@ function RoleCards() {
 
 /** A1 · Inicio público (Parte 1). Estructura y contenido según Figma «02 · Prototipo Desktop». */
 export default function HomePage() {
+  // El menú público lleva a los apartados de esta página («/#oportunidades»…).
+  useScrollToHash()
   return (
     <>
       <Hero />

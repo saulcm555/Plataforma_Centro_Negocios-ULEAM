@@ -1,6 +1,8 @@
 .dialog {
   width: min(560px, calc(100vw - var(--space-8)));
   max-height: calc(100dvh - var(--space-8));
+  /* El reset global (`* { margin: 0 }`) quita el centrado que el navegador da a <dialog>. */
+  margin: auto;
   padding: 0;
   border: 0;
   border-radius: var(--radius-lg);

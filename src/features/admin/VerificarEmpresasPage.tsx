@@ -1,5 +1,5 @@
 import { Download, Eye, FileText, X } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { PATHS } from '@/app/paths'
 import {
@@ -25,6 +25,16 @@ const documentos = {
   nombramiento: 'Nombramiento del representante',
   logo: 'Logotipo',
 }
+/** Lleva la ficha a la vista, le pasa el foco y la hace destellar para señalar el cambio. */
+function mostrarFicha(ficha: HTMLElement) {
+  const reducir = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ficha.scrollIntoView?.({ behavior: reducir ? 'auto' : 'smooth', block: 'nearest' })
+  ficha.focus({ preventScroll: true })
+  ficha.classList.remove(s.destello ?? '')
+  void ficha.offsetWidth // Reinicia la animación si se elige otra empresa enseguida.
+  ficha.classList.add(s.destello ?? '')
+}
+
 function fecha(iso: string) {
   const date = new Date(iso)
   return Number.isNaN(+date)
@@ -114,6 +124,21 @@ export default function VerificarEmpresasPage() {
   const [id, setId] = useState<string | null>(params.get('id'))
   const [tab, setTab] = useState<EstadoEmpresa>('Pendiente')
   const ahora = useAhora()
+  // La ficha solo se lleva a la vista cuando la persona elige una empresa, no al abrir la página.
+  const fichaRef = useRef<HTMLDivElement>(null)
+  const elegidaConClic = useRef(false)
+  useEffect(() => {
+    if (!elegidaConClic.current || !fichaRef.current) return
+    elegidaConClic.current = false
+    mostrarFicha(fichaRef.current)
+    // `id` no se lee: marca el momento en que ya se pintó la ficha de la empresa elegida.
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies
+  }, [id])
+
+  function elegir(empresaId: string) {
+    elegidaConClic.current = true
+    setId(empresaId)
+  }
   if (!consulta.datos || consulta.estado === 'error') return <EstadoConsulta consulta={consulta} />
   const empresas = consulta.datos
   const grupos = {
@@ -145,6 +170,7 @@ export default function VerificarEmpresasPage() {
           hideCaption
           rows={filas}
           getRowKey={(e) => e.id}
+          onRowClick={(e) => elegir(e.id)}
           columns={[
             {
               key: 'empresa',
@@ -155,7 +181,7 @@ export default function VerificarEmpresasPage() {
                     variant="tertiary"
                     className={s.nombre}
                     aria-pressed={actual?.id === e.id}
-                    onClick={() => setId(e.id)}
+                    onClick={() => elegir(e.id)}
                   >
                     {e.razonSocial}
                   </Button>
@@ -181,7 +207,9 @@ export default function VerificarEmpresasPage() {
         />
       </div>
       {actual && (
-        <Ficha key={actual.id + actual.fechaEnvio} empresa={actual} cerrar={() => setId('')} />
+        <div ref={fichaRef} tabIndex={-1} className={s.fichaContenedor}>
+          <Ficha key={actual.id + actual.fechaEnvio} empresa={actual} cerrar={() => setId('')} />
+        </div>
       )}
     </div>
   ) : (

@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -6,12 +6,20 @@ import { SESSION_STORAGE_KEY, SessionProvider } from '@/auth/SessionProvider'
 import { postulacionesRepo, SEMILLAS, vacantesRepo, type Postulacion, type Vacante } from '@/data'
 import { formatDate } from '@/lib/format'
 import { ToastProvider } from '@/ui'
-import { aCsv, calcularAfinidad, cambiarEstado, cargarPostulantes, prepararCambio } from './ats'
+import {
+  aCsv,
+  calcularAfinidad,
+  cambiarEstado,
+  cargarPostulantes,
+  prepararCambio,
+  TRANSICIONES,
+} from './ats'
 import MisVacantesPage from './MisVacantesPage'
 import PostulantesPage from './PostulantesPage'
 import PublicarVacantePage from './PublicarVacantePage'
 import {
   agregarCompetencia,
+  eliminarVacante,
   aFormulario,
   aVacante,
   mostrarFecha,
@@ -135,6 +143,14 @@ describe('reglas del ATS', () => {
       motivoDescarte: 'Sin experiencia',
     }
     expect(prepararCambio(descartada, 'EnRevision', '').motivoDescarte).toBeUndefined()
+  })
+
+  it('permite volver a etapas anteriores, pero nunca asignar ni deshacer «Retirada»', () => {
+    expect(TRANSICIONES.Entrevista).toContain('EnRevision')
+    expect(TRANSICIONES.Seleccionada).toContain('Recibida')
+    expect(TRANSICIONES.EnRevision).not.toContain('EnRevision')
+    expect(Object.values(TRANSICIONES).flat()).not.toContain('Retirada')
+    expect(TRANSICIONES.Retirada).toEqual([])
   })
 
   it('no mueve una postulación que la persona retiró mientras tanto', async () => {
@@ -290,6 +306,37 @@ describe('Mis vacantes', () => {
     expect((await vacantesRepo.get('vac-001'))?.estado).toBe('Cerrada')
   })
 
+  it('elimina, tras confirmar, una vacante sin postulantes', async () => {
+    abrir('/empresa/vacantes')
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Eliminar Desarrollador/a Backend Node.js' }),
+    )
+    expect(screen.getByText(/no podrás recuperarla/)).toBeInTheDocument()
+    await pulsar('Eliminar vacante')
+    expect(await screen.findByText('Vacante eliminada')).toBeInTheDocument()
+    expect(await vacantesRepo.get('vac-007')).toBeNull()
+  })
+
+  it('no ofrece eliminar una vacante con postulantes, solo cerrarla', async () => {
+    abrir('/empresa/vacantes')
+    expect(
+      await screen.findByRole('button', { name: 'Cerrar Desarrollador/a Frontend Junior' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Eliminar Desarrollador/a Frontend Junior' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('no elimina si llegó una postulación mientras se confirmaba', async () => {
+    await postulacionesRepo.create({
+      ...SEMILLAS.postulaciones[0]!,
+      id: 'pos-prueba',
+      vacanteId: 'vac-007',
+    })
+    await expect(eliminarVacante('vac-007')).rejects.toThrow(/ya no se puede eliminar/)
+    expect(await vacantesRepo.get('vac-007')).not.toBeNull()
+  })
+
   it('muestra el estado vacío y el bloqueo a una empresa pendiente', async () => {
     abrir('/empresa/vacantes', 'usr-emp-04')
     expect(await screen.findByText('Aún no tienes vacantes')).toBeInTheDocument()
@@ -310,7 +357,7 @@ describe('B4 · Postulantes (ATS)', () => {
     await abrirMenu(/Acciones de María/)
     expect(screen.getByRole('menuitem', { name: 'Ver hoja de vida' })).toHaveFocus()
     await userEvent.keyboard('{ArrowDown}')
-    expect(screen.getByRole('menuitem', { name: /Mover a… Entrevista/ })).toHaveFocus()
+    expect(screen.getByRole('menuitem', { name: /Mover a… Recibida/ })).toHaveFocus()
     await userEvent.click(screen.getByRole('menuitem', { name: /Descartada/ }))
     expect(screen.getByLabelText(/Nuevo estado/)).toHaveValue('Descartada')
     await pulsar('Descartar postulación')
@@ -323,6 +370,54 @@ describe('B4 · Postulantes (ATS)', () => {
     const tarjeta = (await within(columna).findByText(/María Fernanda/)).closest('li')
     await waitFor(() => expect(tarjeta).toHaveFocus())
     expect(within(columna).getByText('Falta experiencia')).toBeInTheDocument()
+  })
+
+  describe('arrastrar y soltar', () => {
+    // jsdom no implementa DataTransfer: basta con lo que usa el tablero.
+    const dataTransfer = () => ({ setData() {}, effectAllowed: '', dropEffect: '' })
+    const columna = (nombre: RegExp) => screen.getByRole('region', { name: nombre })
+    async function arrastrarA(persona: RegExp, destino: RegExp) {
+      // El aviso «… pasó a …» también nombra a la persona: se busca la tarjeta del tablero.
+      const tarjeta = (await screen.findAllByText(persona))
+        .map((texto) => texto.closest('li[draggable]'))
+        .find((li) => li !== null)!
+      const zona = columna(destino)
+      const datos = dataTransfer()
+      fireEvent.dragStart(tarjeta, { dataTransfer: datos })
+      fireEvent.dragOver(zona, { dataTransfer: datos })
+      fireEvent.drop(zona, { dataTransfer: datos })
+      fireEvent.dragEnd(tarjeta, { dataTransfer: datos })
+    }
+
+    it('mueve la tarjeta a una columna permitida y lo confirma', async () => {
+      abrir('/empresa/postulantes?vacante=vac-001')
+      await arrastrarA(/María Fernanda/, /^Entrevista/)
+      expect(await within(columna(/^Entrevista/)).findByText(/María Fernanda/)).toBeInTheDocument()
+      expect(await screen.findByText('Estado actualizado')).toBeInTheDocument()
+    })
+
+    it('ignora la columna «Retirada» (solo la persona candidata se retira)', async () => {
+      abrir('/empresa/postulantes?vacante=vac-001')
+      await arrastrarA(/María Fernanda/, /^Retirada/)
+      expect(within(columna(/En revisión/)).getByText(/María Fernanda/)).toBeInTheDocument()
+      expect(within(columna(/^Retirada/)).queryByText(/María Fernanda/)).toBeNull()
+    })
+
+    it('permite regresar de «Entrevista» a «En revisión»', async () => {
+      abrir('/empresa/postulantes?vacante=vac-001')
+      await arrastrarA(/María Fernanda/, /^Entrevista/)
+      await within(columna(/^Entrevista/)).findByText(/María Fernanda/)
+      await arrastrarA(/María Fernanda/, /En revisión/)
+      expect(await within(columna(/En revisión/)).findByText(/María Fernanda/)).toBeInTheDocument()
+    })
+
+    it('al soltar en Descartada pide el motivo antes de guardar', async () => {
+      abrir('/empresa/postulantes?vacante=vac-001')
+      await arrastrarA(/María Fernanda/, /^Descartada/)
+      expect(screen.getByRole('dialog')).toBeInTheDocument()
+      expect(screen.getByLabelText(/Nuevo estado/)).toHaveValue('Descartada')
+      expect(within(columna(/En revisión/)).getByText(/María Fernanda/)).toBeInTheDocument()
+    })
   })
 
   it('cierra el menú con Esc y devuelve el foco al botón', async () => {

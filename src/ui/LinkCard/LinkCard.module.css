@@ -1,0 +1,59 @@
+.card {
+  position: relative;
+  cursor: pointer;
+  transition:
+    border-color var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out),
+    transform var(--duration-base) var(--ease-out);
+}
+
+.link {
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+
+/* El área del enlace se extiende a toda la tarjeta. */
+.link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: var(--radius-lg);
+}
+
+/* Realce del encuadre al pasar el cursor o al llegar con el teclado. */
+.card:hover,
+.card:has(.link:focus-visible) {
+  border-color: var(--color-action-primary);
+  box-shadow:
+    0 0 0 1px var(--color-action-primary),
+    var(--elevation-2);
+  transform: translateY(-2px);
+}
+
+.card:hover .link,
+.link:focus-visible {
+  color: var(--color-action-text);
+}
+
+/* Con teclado, el anillo de foco rodea la tarjeta entera, no solo el texto del título. */
+.link:focus-visible {
+  outline: none;
+}
+
+.link:focus-visible::after {
+  box-shadow: var(--focus-ring);
+}
+
+/* Los controles secundarios quedan por encima del enlace estirado y se pulsan por separado. */
+.card :is(button, a:not(.link), input, select, textarea, summary, label) {
+  position: relative;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card:hover,
+  .card:has(.link:focus-visible) {
+    transform: none;
+  }
+}

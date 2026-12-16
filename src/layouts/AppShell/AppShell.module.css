@@ -25,21 +25,51 @@
 }
 
 .sidebarHeader {
+  position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: var(--space-2);
   padding: var(--space-5) var(--space-5) var(--space-3);
 }
 
+/* Logo a todo el ancho del menú. El PNG trae márgenes transparentes desiguales (dibujo de 1594×459
+   dentro de 1832×612; 164 px a la izquierda y 74 a la derecha): se agranda la imagen y se recortan
+   esos márgenes para que el dibujo visible ocupe justo el ancho disponible y quede centrado.
+   Los márgenes en % se calculan sobre el ancho del contenedor. */
+.sidebarBrand {
+  display: block;
+  width: 100%;
+  border-radius: var(--radius-sm);
+}
+
 .sidebarHeader img {
-  height: 38px;
-  width: auto;
+  display: block;
+  width: calc(100% * 1832 / 1594);
+  max-width: none;
+  height: auto;
+  margin: calc(-100% * 66 / 1594) calc(-100% * 74 / 1594) calc(-100% * 87 / 1594)
+    calc(-100% * 164 / 1594);
+}
+
+/* En móvil el botón de cerrar va a la derecha; el mismo espacio a ambos lados mantiene el logo
+   centrado sin que lo tape. */
+.sidebarHeader .closeButton {
+  position: absolute;
+  inset-inline-end: var(--space-2);
+}
+
+@media (max-width: 1023.98px) {
+  .sidebarHeader {
+    padding-inline: calc(var(--space-2) + var(--target-min) + var(--space-1));
+  }
 }
 
 .roleTag {
-  align-self: flex-start;
-  margin: var(--space-1) var(--space-5) var(--space-5);
+  align-self: center;
+  max-width: calc(100% - 2 * var(--space-3));
+  margin: var(--space-1) var(--space-3) var(--space-4);
+  white-space: nowrap;
   padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-full);
   background: var(--brand-red-50);
@@ -49,48 +79,129 @@
   color: var(--brand-red-800);
 }
 
-.navList {
+/* ---------- Navegación agrupada (Figma: «Menú lateral») ---------- */
+.nav {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
-  padding: 0 var(--space-3);
-  list-style: none;
+  gap: var(--space-5);
+  min-height: 0;
+  padding: 0 var(--space-3) var(--space-2);
   overflow-y: auto;
 }
 
-.navLink {
+.navGroup {
   display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: var(--target-min);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
-  color: var(--neutral-700);
-  font: var(--text-body);
-  text-decoration: none;
+  flex-direction: column;
+  gap: var(--space-2);
 }
 
-.navLink svg {
+.navGroupLabel {
+  padding-inline: var(--space-2);
+  font: var(--text-overline);
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+.navList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.navLink {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: var(--space-2);
+  border-radius: 10px;
+  color: var(--neutral-700);
+  font: var(--text-body);
+  font-size: 0.9375rem;
+  text-decoration: none;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+/* Baldosa del ícono: da ritmo visual y un área de clic más clara. */
+.navIcon {
+  display: inline-grid;
+  place-items: center;
   flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  background: var(--neutral-100);
+  color: var(--neutral-700);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.navText {
+  flex: 1;
+  min-width: 0;
+}
+
+.navBadge {
+  flex-shrink: 0;
+  min-width: 24px;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--neutral-100);
+  font: var(--text-caption-strong);
+  color: var(--neutral-700);
+  text-align: center;
 }
 
 .navLink:hover {
-  background: var(--neutral-100);
+  background: var(--neutral-50);
   color: var(--neutral-900);
 }
 
+.navLink:hover .navIcon {
+  background: var(--neutral-200);
+}
+
+/* Página actual: fondo azul suave, baldosa azul, negrita y barra a la izquierda (no solo color). */
 .navLink[aria-current='page'] {
   background: var(--color-action-subtle);
   color: var(--color-action-text);
   font-weight: 600;
 }
 
+.navLink[aria-current='page'] .navIcon {
+  background: var(--color-action-primary);
+  color: var(--color-text-inverse);
+}
+
+.navLink[aria-current='page'] .navBadge {
+  background: var(--neutral-0);
+}
+
+.navLink[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  inset-block: 12px;
+  inset-inline-start: calc(-1 * var(--space-3));
+  width: 3px;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--color-action-primary);
+}
+
 .sidebarFooter {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-3);
   margin-top: auto;
-  padding: var(--space-4) var(--space-3) var(--space-5);
+  padding: var(--space-2) var(--space-3) var(--space-4);
 }
 
 .sidebarFooter > .userRow {
@@ -114,14 +225,6 @@
   gap: var(--space-2);
   font: var(--text-small-strong);
   color: var(--color-text-primary);
-}
-
-.helpList {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  margin-block: var(--space-3);
-  padding-inline-start: var(--space-5);
 }
 
 .userRow {
@@ -168,12 +271,6 @@
   background: var(--neutral-100);
 }
 
-.ghostButton {
-  border-color: transparent;
-  border-radius: var(--radius-full);
-  color: var(--neutral-700);
-}
-
 .backdrop {
   position: fixed;
   inset: 0;
@@ -214,27 +311,16 @@
 .topbarActions {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-1);
   margin-inline-start: auto;
-}
-
-.topbarDivider {
-  display: none;
-  width: 1px;
-  height: 28px;
-  background: var(--color-border-default);
-}
-
-.topbarUser {
-  display: none;
 }
 
 /* Buscador de la barra superior (solo candidato). */
 .search {
   display: none;
   position: relative;
-  flex: 1;
-  max-width: 440px;
+  width: 100%;
+  max-width: 600px;
 }
 
 .searchIcon {
@@ -248,13 +334,13 @@
 
 .searchInput {
   width: 100%;
-  min-height: 40px;
-  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-10);
+  min-height: 48px;
+  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-10);
   border: 1px solid var(--color-border-default);
   border-radius: var(--radius-md);
   background: var(--neutral-100);
   color: var(--color-text-primary);
-  font: var(--text-small);
+  font: var(--text-body);
 }
 
 .searchInput::placeholder {
@@ -281,10 +367,6 @@
   .main {
     padding: var(--space-8);
   }
-  .topbarUser,
-  .topbarDivider {
-    display: flex;
-  }
 }
 
 /* Escritorio: sidebar fijo y siempre visible. */
@@ -302,8 +384,15 @@
   .content {
     margin-inline-start: var(--sidebar-width);
   }
+  /* Tres columnas iguales a los lados: el buscador queda centrado y la ayuda, al extremo derecho. */
   .topbar {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 600px) 1fr;
     padding-inline: var(--space-8);
+  }
+  .topbarActions {
+    grid-column: 3;
+    justify-self: end;
   }
   /* En escritorio la página ya muestra su <h1>; la barra lleva buscador y acciones (Figma). */
   .topbarTitle {
@@ -311,16 +400,11 @@
   }
   .search {
     display: block;
+    grid-column: 2;
   }
 }
 
-.signOut {
-  width: 100%;
-  border: 0;
-  background: transparent;
-  text-align: start;
-}
-
+/* Cerrar sesión: acción de salida, se tiñe de rojo institucional al pasar el cursor. */
 .alignEnd {
   text-align: end;
 }

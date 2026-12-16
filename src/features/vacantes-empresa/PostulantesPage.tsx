@@ -9,7 +9,7 @@ import {
   Sparkles,
   Users,
 } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type DragEvent } from 'react'
 import { useSearchParams } from 'react-router'
 import { PATHS } from '@/app/paths'
 import { useSession } from '@/auth'
@@ -17,6 +17,7 @@ import {
   ESTADO_POSTULACION_LABELS,
   ESTADO_VACANTE_LABELS,
   ESTADOS_POSTULACION,
+  RepositoryError,
   useDatos,
   type EstadoPostulacion,
 } from '@/data'
@@ -33,9 +34,12 @@ import {
   Modal,
   Select,
   TextField,
+  useToast,
   type Column,
 } from '@/ui'
+import { cx } from '@/lib/cx'
 import {
+  cambiarEstado,
   cargarPostulantes,
   descargarCsv,
   fechaCorta,
@@ -110,6 +114,11 @@ export default function PostulantesPage() {
   const [vista, setVista] = useState<Vista>('tablero')
   // Referencia fija para el filtro de fecha (no cambia en cada render).
   const [ahora] = useState(() => Date.now())
+  const { showToast } = useToast()
+  // Arrastrar y soltar en el tablero: la tarjeta que se arrastra y la columna bajo el cursor.
+  const [arrastrada, setArrastrada] = useState<Postulante | null>(null)
+  const [columnaSobre, setColumnaSobre] = useState<EstadoPostulacion | null>(null)
+  const [guardando, setGuardando] = useState<string | null>(null)
 
   // Al cambiar de estado la tarjeta cambia de columna: el foco la sigue cuando llegan los datos.
   const movida = useRef<string | null>(null)
@@ -160,6 +169,68 @@ export default function PostulantesPage() {
     ]
   }
 
+  const puedeSoltarEn = (columna: EstadoPostulacion) =>
+    arrastrada !== null && TRANSICIONES[arrastrada.postulacion.estado].includes(columna)
+
+  function terminarArrastre() {
+    setArrastrada(null)
+    setColumnaSobre(null)
+  }
+
+  /**
+   * Cambio de estado al soltar una tarjeta. Descartar exige un motivo que la persona leerá,
+   * así que abre la misma confirmación que el menú; los demás cambios se guardan al instante.
+   */
+  async function soltarEn(postulante: Postulante, destino: EstadoPostulacion) {
+    if (destino === 'Descartada') {
+      setDialogo({ tipo: 'estado', postulante, estado: destino })
+      return
+    }
+    const { postulacion, nombre } = postulante
+    setGuardando(postulacion.id)
+    try {
+      await cambiarEstado(postulacion.id, destino, '')
+      movida.current = `postulante-${postulacion.id}`
+      showToast({
+        title: 'Estado actualizado',
+        message: `${nombre} pasó a «${ESTADO_POSTULACION_LABELS[destino]}».`,
+      })
+    } catch (causa) {
+      showToast({
+        tone: 'danger',
+        title: 'No se cambió el estado',
+        message: causa instanceof RepositoryError ? causa.message : 'No pudimos guardar el cambio.',
+      })
+    } finally {
+      setGuardando(null)
+    }
+  }
+
+  function zonaDeSoltar(columna: EstadoPostulacion) {
+    return {
+      onDragOver: (event: DragEvent<HTMLElement>) => {
+        if (!puedeSoltarEn(columna)) return
+        event.preventDefault() // Sin esto el navegador no permite soltar aquí.
+        event.dataTransfer.dropEffect = 'move'
+        if (columnaSobre !== columna) setColumnaSobre(columna)
+      },
+      onDragLeave: (event: DragEvent<HTMLElement>) => {
+        // Solo al salir de la columna, no al pasar entre sus tarjetas.
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+          setColumnaSobre((actual) => (actual === columna ? null : actual))
+        }
+      },
+      onDrop: (event: DragEvent<HTMLElement>) => {
+        event.preventDefault()
+        const postulante = arrastrada
+        terminarArrastre()
+        if (postulante && TRANSICIONES[postulante.postulacion.estado].includes(columna)) {
+          void soltarEn(postulante, columna)
+        }
+      },
+    }
+  }
+
   function menu(postulante: Postulante) {
     const opciones = opcionesDe(postulante)
     if (opciones.length === 0) return null
@@ -174,12 +245,28 @@ export default function PostulantesPage() {
   function tarjeta(postulante: Postulante) {
     const { postulacion, candidato, nombre } = postulante
     const nota = postulacion.historial.at(-1)?.nota
+    const arrastrable = TRANSICIONES[postulacion.estado].length > 0 && guardando !== postulacion.id
     return (
+      // Arrastrar es un atajo de mouse: con teclado o lector de pantalla el mismo cambio se hace
+      // desde el menú «⋯ → Mover a…» (alternativa sin arrastre, WCAG 2.5.7).
+      // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
       <li
         key={postulacion.id}
         id={`postulante-${postulacion.id}`}
         tabIndex={-1}
-        className={styles.tarjeta}
+        className={cx(
+          styles.tarjeta,
+          arrastrable && styles.tarjetaArrastrable,
+          arrastrada?.postulacion.id === postulacion.id && styles.tarjetaArrastrada,
+        )}
+        draggable={arrastrable}
+        aria-busy={guardando === postulacion.id || undefined}
+        onDragStart={(event) => {
+          event.dataTransfer.effectAllowed = 'move'
+          event.dataTransfer.setData('text/plain', postulacion.id)
+          setArrastrada(postulante)
+        }}
+        onDragEnd={terminarArrastre}
       >
         <div className={styles.tarjetaCabecera}>
           <Avatar name={nombre} size={32} decorative />
@@ -279,12 +366,23 @@ export default function PostulantesPage() {
       )
     }
     return (
-      <div className={styles.tablero}>
+      // Región desplazable: con foco se recorre con las flechas (WCAG 2.1.1).
+      // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+      <div className={styles.tablero} role="region" aria-label="Tablero por etapa" tabIndex={0}>
         {ESTADOS_POSTULACION.map((columna) => {
           const tarjetas = visibles.filter((p) => p.postulacion.estado === columna)
           const tituloId = `columna-${columna}`
           return (
-            <section key={columna} className={styles.estado} aria-labelledby={tituloId}>
+            <section
+              key={columna}
+              className={cx(
+                styles.estado,
+                puedeSoltarEn(columna) && styles.estadoDestino,
+                columnaSobre === columna && styles.estadoSobre,
+              )}
+              aria-labelledby={tituloId}
+              {...zonaDeSoltar(columna)}
+            >
               <h2 id={tituloId} className={styles.tituloEstado}>
                 <Badge tone={TONO_POSTULACION[columna]}>{ESTADO_POSTULACION_LABELS[columna]}</Badge>
                 <span>
@@ -406,6 +504,12 @@ export default function PostulantesPage() {
           La afinidad es orientativa: solo compara competencias con los requisitos. La decisión la
           toma una persona.
         </p>
+        {vista === 'tablero' && (
+          <p className={styles.ayudaTablero}>
+            Arrastra una tarjeta a otra etapa para cambiar su estado, o usa el menú «⋯» de la
+            tarjeta. Desplaza el tablero a los lados para ver todas las etapas.
+          </p>
+        )}
         <p className="visually-hidden" role="status">
           {visibles.length} postulantes con los filtros actuales.
         </p>
