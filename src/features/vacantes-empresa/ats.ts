@@ -9,10 +9,10 @@ import {
   type CambiosRegistro,
   type Candidato,
   type EstadoPostulacion,
-  type NivelCompetencia,
   type Postulacion,
   type Vacante,
 } from '@/data'
+import { evaluarAfinidad } from '@/data/afinidad'
 import { formatDate } from '@/lib/format'
 import type { BadgeTone } from '@/ui'
 import { empresaDeUsuario } from './vacantesEmpresa'
@@ -27,27 +27,11 @@ export interface Postulante {
   afinidad: number | null
 }
 
-const PESO_NIVEL: Record<NivelCompetencia, number> = { basico: 1, intermedio: 2, avanzado: 3 }
-
-/**
- * Afinidad orientativa (IA responsable, §10.5): SOLO compara competencias requeridas con las del
- * perfil, nunca edad, sexo u otros atributos. Cumplir el nivel suma 1; tenerla en un nivel menor,
- * 0,5. Versión local: cuando la Parte 7 entregue su cálculo de C5, impórtalo y borra este.
- */
 export function calcularAfinidad(
   candidato: Pick<Candidato, 'competencias'>,
   vacante: Pick<Vacante, 'competenciasRequeridas'>,
 ): number | null {
-  const requeridas = vacante.competenciasRequeridas
-  if (requeridas.length === 0) return null
-  const puntos = requeridas.reduce((suma, requerida) => {
-    const propia = candidato.competencias.find(
-      (c) => c.nombre.toLowerCase() === requerida.nombre.toLowerCase(),
-    )
-    if (!propia) return suma
-    return suma + (PESO_NIVEL[propia.nivel] >= PESO_NIVEL[requerida.nivel] ? 1 : 0.5)
-  }, 0)
-  return Math.round((puntos / requeridas.length) * 100)
+  return evaluarAfinidad(candidato.competencias, vacante.competenciasRequeridas).porcentaje
 }
 
 export function tonoAfinidad(afinidad: number): BadgeTone {
@@ -124,15 +108,13 @@ export function prepararCambio(
   }
 }
 
-/** Vuelve a leer la postulación antes de guardar, por si la persona la retiró mientras tanto. */
+/** Valida sobre el estado vigente, por si la persona retiró su postulación. */
 export async function cambiarEstado(
   id: string,
   estado: EstadoPostulacion,
   nota: string,
 ): Promise<Postulacion> {
-  const actual = await postulacionesRepo.get(id)
-  if (!actual) throw new RepositoryError('Esta postulación ya no existe.')
-  return postulacionesRepo.update(id, prepararCambio(actual, estado, nota))
+  return postulacionesRepo.update(id, (actual) => prepararCambio(actual, estado, nota))
 }
 
 /** Vacantes de la empresa y quienes postularon, de la postulación más reciente a la más antigua. */
@@ -154,7 +136,7 @@ export async function cargarPostulantes(
       if (!vacante || !candidato) return []
       const nombre = `${candidato.nombres} ${candidato.apellidos}`
       const correo = usuarios.find((u) => u.id === candidato.usuarioId)?.correo ?? ''
-      const afinidad = calcularAfinidad(candidato, vacante)
+      const afinidad = calcularAfinidad(postulacion.hojaDeVida?.perfil ?? candidato, vacante)
       return [{ postulacion, vacante, candidato, nombre, correo, afinidad }]
     })
     .toSorted((a, b) =>

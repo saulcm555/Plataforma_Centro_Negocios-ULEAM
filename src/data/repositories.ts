@@ -67,6 +67,15 @@ export const consentimientosRepo = createRepository<Consentimiento>(
   'con',
 )
 
+export function cambiarVacanteGuardada(candidatoId: string, vacanteId: string, guardar: boolean) {
+  return candidatosRepo.update(candidatoId, (candidato) => {
+    const ids = new Set(candidato.vacantesGuardadas)
+    if (guardar) ids.add(vacanteId)
+    else ids.delete(vacanteId)
+    return { vacantesGuardadas: [...ids] }
+  })
+}
+
 /** Prefijo de las claves de autenticación simulada (intentos fallidos, verificación pendiente…). */
 const AUTH_KEY_PREFIX = 'uleam.auth.'
 

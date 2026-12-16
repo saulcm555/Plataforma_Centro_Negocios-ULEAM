@@ -11,6 +11,7 @@ import {
   type Competencia,
   type EstadoEmpresa,
   type NivelCompetencia,
+  type PerfilHojaDeVida,
   type PreferenciasCandidato,
   type Vacante,
 } from '@/data'
@@ -323,7 +324,11 @@ export interface OpcionesCv {
  * Contenido de la hoja de vida. Nunca incluye cédula ni fecha de nacimiento: no hacen falta para
  * evaluar a la persona. Las secciones sin datos se omiten.
  */
-export function contenidoCv(c: Candidato, correo: string, opciones: OpcionesCv = {}): ContenidoCv {
+export function contenidoCv(
+  c: PerfilHojaDeVida,
+  correo: string,
+  opciones: OpcionesCv = {},
+): ContenidoCv {
   const t = TEXTOS[opciones.idioma ?? 'es']
   const incluidas = opciones.secciones ?? SECCIONES_CV.map((s) => s.id)
   const situacion =

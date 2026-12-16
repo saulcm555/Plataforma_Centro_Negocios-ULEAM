@@ -1,14 +1,15 @@
+import { HojaDeVida as HojaEstandarizada } from '@/features/perfil/HojaDeVida'
 import { formatDate } from '@/lib/format'
-import { TagChip } from '@/ui'
+import { Card, TagChip } from '@/ui'
 import type { Postulante } from './ats'
 import { mostrarFecha, NIVEL_LABELS } from './vacantesEmpresa'
 import styles from './vacantesEmpresa.module.css'
 
 /**
  * Resumen de la hoja de vida para la empresa. Omite cédula y fecha de nacimiento: no hacen falta
- * para decidir. Versión local: se reemplaza por el componente de C3 cuando la Parte 5 lo entregue.
+ * para decidir. Se conserva para los registros anteriores sin una copia del CV.
  */
-export function HojaDeVida({ postulante }: { postulante: Postulante }) {
+function HojaDeVidaHistorica({ postulante }: { postulante: Postulante }) {
   const { candidato, correo } = postulante
   const situacion =
     candidato.tipo === 'graduado'
@@ -74,6 +75,22 @@ export function HojaDeVida({ postulante }: { postulante: Postulante }) {
           </ul>
         </section>
       )}
+    </div>
+  )
+}
+
+export function HojaDeVida({ postulante }: { postulante: Postulante }) {
+  const { hojaDeVida, mensaje } = postulante.postulacion
+  if (!hojaDeVida) return <HojaDeVidaHistorica postulante={postulante} />
+
+  return (
+    <div className={styles.columna}>
+      {mensaje && (
+        <Card title="Mensaje de la persona candidata" titleAs="h3" compact>
+          {mensaje}
+        </Card>
+      )}
+      <HojaEstandarizada candidato={hojaDeVida.perfil} correo={hojaDeVida.correo} />
     </div>
   )
 }

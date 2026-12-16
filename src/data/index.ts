@@ -5,6 +5,7 @@
 export * from './types'
 export {
   candidatosRepo,
+  cambiarVacanteGuardada,
   consentimientosRepo,
   empresasRepo,
   eventosRepo,
