@@ -190,6 +190,8 @@ export interface Empresa extends Entidad {
   fechaRevision?: string
   /** Obligatorio cuando el estado es "Rechazada". */
   motivoRechazo?: string
+  /** D2: distingue una solicitud de correcciones sin cambiar los estados de B2. */
+  devueltaParaCambios?: boolean
   documentos: DocumentoEmpresa[]
 }
 
@@ -242,6 +244,7 @@ export interface Vacante extends Entidad {
   fechaCierre: string
   estado: EstadoVacante
   motivoRechazo?: string
+  devueltaParaCambios?: boolean
   /** D3: contenido marcado como inapropiado por el administrador. */
   marcadaInapropiada?: boolean
   creadaEn: string

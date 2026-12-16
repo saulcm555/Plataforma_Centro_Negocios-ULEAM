@@ -31,5 +31,6 @@ export const PATHS = {
     inicio: '/admin',
     empresas: '/admin/empresas',
     vacantes: '/admin/vacantes',
+    reportes: '/admin/reportes',
   },
 } as const

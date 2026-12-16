@@ -105,7 +105,10 @@ export default function MisVacantesPage() {
             </span>
           )}
           {vacante.estado === 'Rechazada' && vacante.motivoRechazo && (
-            <span className={styles.motivo}>Motivo del rechazo: {vacante.motivoRechazo}</span>
+            <span className={styles.motivo}>
+              {vacante.devueltaParaCambios ? 'Cambios solicitados' : 'Motivo del rechazo'}:{' '}
+              {vacante.motivoRechazo}
+            </span>
           )}
         </div>
       ),
@@ -114,7 +117,11 @@ export default function MisVacantesPage() {
       key: 'estado',
       header: 'Estado',
       render: ({ vacante }) => (
-        <Badge tone={TONO_VACANTE[vacante.estado]}>{ESTADO_VACANTE_LABELS[vacante.estado]}</Badge>
+        <Badge tone={TONO_VACANTE[vacante.estado]}>
+          {vacante.devueltaParaCambios
+            ? 'Devuelta para cambios'
+            : ESTADO_VACANTE_LABELS[vacante.estado]}
+        </Badge>
       ),
     },
     {

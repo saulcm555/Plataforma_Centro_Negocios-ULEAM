@@ -12,7 +12,7 @@ import {
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { PATHS } from '@/app/paths'
 import { useSession } from '@/auth'
-import { empresasRepo, type Empresa, type EstadoEmpresa } from '@/data'
+import { empresasRepo, suscribirseADatos, type Empresa, type EstadoEmpresa } from '@/data'
 import { cx } from '@/lib/cx'
 import { formatDate, formatFileSize } from '@/lib/format'
 import {
@@ -28,10 +28,10 @@ import {
   type BadgeTone,
 } from '@/ui'
 import { validar } from '@/validation'
+import { calcularFechaLimite } from './plazo'
 import { puedePublicar } from './puedePublicar'
 import styles from './EstadoVerificacion.module.css'
 
-const HORAS_LABORABLES_PLAZO = 48
 const horaFormatter = new Intl.DateTimeFormat('es-EC', {
   hour: '2-digit',
   minute: '2-digit',
@@ -42,19 +42,6 @@ const horaFormatter = new Intl.DateTimeFormat('es-EC', {
 function fechaYHora(fecha: Date): string | null {
   if (Number.isNaN(fecha.getTime())) return null
   return `${formatDate(fecha)} a las ${horaFormatter.format(fecha)}`
-}
-
-/** 48 horas laborables = 2 días hábiles (lunes a viernes) después del envío, a la misma hora. */
-function calcularFechaLimite(fechaIso: string): Date | null {
-  const fecha = new Date(fechaIso)
-  if (Number.isNaN(fecha.getTime())) return null
-  let diasHabiles = 0
-  while (diasHabiles < HORAS_LABORABLES_PLAZO / 24) {
-    fecha.setDate(fecha.getDate() + 1)
-    const dia = fecha.getDay()
-    if (dia !== 0 && dia !== 6) diasHabiles += 1
-  }
-  return fecha
 }
 
 interface PresentacionEstado {
@@ -119,7 +106,9 @@ function BannerEstado({ empresa, onVerDatos }: { empresa: Empresa; onVerDatos: (
       ),
     },
     Rechazada: {
-      titulo: 'Tu solicitud fue rechazada',
+      titulo: empresa.devueltaParaCambios
+        ? 'Tu solicitud fue devuelta para cambios'
+        : 'Tu solicitud fue rechazada',
       texto: (
         <>
           <strong>Motivo:</strong> {empresa.motivoRechazo || 'Los documentos requieren corrección.'}{' '}
@@ -142,7 +131,11 @@ function BannerEstado({ empresa, onVerDatos }: { empresa: Empresa; onVerDatos: (
           <h2 id="estado-titulo" className={styles.bannerTitle}>
             {contenido.titulo}
           </h2>
-          <EstadoBadge estado={empresa.estado} />
+          {empresa.devueltaParaCambios ? (
+            <Badge tone="warning">Devuelta para cambios</Badge>
+          ) : (
+            <EstadoBadge estado={empresa.estado} />
+          )}
         </div>
         <p>{contenido.texto}</p>
       </div>
@@ -187,7 +180,7 @@ function pasosSeguimiento(empresa: Empresa): PasoSeguimiento[] {
       detalle:
         empresa.estado === 'Pendiente'
           ? 'Pendiente'
-          : `${empresa.estado}${revisado ? ` · ${revisado}` : ''}`,
+          : `${empresa.devueltaParaCambios ? 'Devuelta para cambios' : empresa.estado}${revisado ? ` · ${revisado}` : ''}`,
       texto:
         empresa.estado === 'Rechazada'
           ? 'Revisa el motivo, corrige los datos y reenvía la solicitud.'
@@ -416,6 +409,14 @@ export default function EstadoVerificacionPage() {
     }
   }, [])
 
+  useEffect(
+    () =>
+      suscribirseADatos((entidad) => {
+        if (entidad === 'empresas' || entidad === '*') void cargarEmpresas()
+      }),
+    [cargarEmpresas],
+  )
+
   // Buscar empresa del usuario actual
   const empresa: Empresa | null = empresas.find((e: Empresa) => e.usuarioId === user?.id) ?? null
 
@@ -460,6 +461,8 @@ export default function EstadoVerificacionPage() {
         contactoCelular: contactoCelular.trim(),
         estado: 'Pendiente',
         fechaEnvio: new Date().toISOString(),
+        fechaRevision: undefined,
+        devueltaParaCambios: undefined,
         motivoRechazo: undefined,
       })
 
@@ -470,8 +473,6 @@ export default function EstadoVerificacionPage() {
         title: 'Solicitud reenviada',
         description: 'Tu empresa volvió a estado Pendiente para revisión.',
       })
-
-      await cargarEmpresas()
     } catch (err) {
       setMensaje({
         tone: 'danger',

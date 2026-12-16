@@ -245,7 +245,11 @@ function guardar(
 ): Promise<Vacante> {
   const campos = { ...aVacante(datos), estado }
   return vacante
-    ? vacantesRepo.update(vacante.id, { ...campos, motivoRechazo: undefined })
+    ? vacantesRepo.update(vacante.id, {
+        ...campos,
+        motivoRechazo: undefined,
+        devueltaParaCambios: undefined,
+      })
     : vacantesRepo.create({ ...campos, empresaId, creadaEn: new Date().toISOString() })
 }
 
