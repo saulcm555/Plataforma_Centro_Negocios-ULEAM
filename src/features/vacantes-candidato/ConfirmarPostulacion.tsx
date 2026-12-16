@@ -1,4 +1,4 @@
-import { ArrowRight, FileText } from 'lucide-react'
+import { Check, FileText } from 'lucide-react'
 import { useId, useState, type FormEvent } from 'react'
 import {
   CONSENTIMIENTOS_VIGENTES,
@@ -82,12 +82,13 @@ export function ConfirmarPostulacion({
         if (!enviando) onClose()
       }}
       title="Confirmar postulación"
+      className={styles.confirmacion}
       footer={
         <>
           <Button variant="secondary" disabled={enviando} onClick={onClose}>
             Cancelar
           </Button>
-          <Button type="submit" form={formId} loading={enviando} icon={<ArrowRight size={18} />}>
+          <Button type="submit" form={formId} loading={enviando} icon={<Check size={16} />}>
             Enviar postulación
           </Button>
         </>
@@ -123,9 +124,10 @@ export function ConfirmarPostulacion({
             size="sm"
             aria-expanded={mostrarCv}
             aria-controls={cvId}
+            aria-label={mostrarCv ? 'Ocultar CV' : 'Ver CV'}
             onClick={() => setMostrarCv(!mostrarCv)}
           >
-            {mostrarCv ? 'Ocultar CV' : 'Ver CV'}
+            {mostrarCv ? 'Ocultar' : 'Ver'}
           </Button>
         </div>
         <div id={cvId} hidden={!mostrarCv}>
@@ -135,6 +137,7 @@ export function ConfirmarPostulacion({
           label="Mensaje para la empresa"
           showOptional
           rows={3}
+          placeholder="Cuéntale a la empresa por qué te interesa esta vacante…"
           maxLength={LIMITE_MENSAJE}
           hint={`${mensaje.length}/${LIMITE_MENSAJE} caracteres`}
           value={mensaje}

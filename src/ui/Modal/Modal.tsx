@@ -12,6 +12,7 @@ interface ModalProps {
   /** Botones de acción; el principal al final (queda a la derecha en escritorio). */
   footer?: ReactNode
   size?: 'md' | 'lg' | 'sheet'
+  className?: string
 }
 
 /**
@@ -26,6 +27,7 @@ export function Modal({
   children,
   footer,
   size = 'md',
+  className,
 }: ModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const titleId = useId()
@@ -46,7 +48,12 @@ export function Modal({
     // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
     <dialog
       ref={dialogRef}
-      className={cx(styles.dialog, size === 'lg' && styles.lg, size === 'sheet' && styles.sheet)}
+      className={cx(
+        styles.dialog,
+        size === 'lg' && styles.lg,
+        size === 'sheet' && styles.sheet,
+        className,
+      )}
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       onClose={() => {

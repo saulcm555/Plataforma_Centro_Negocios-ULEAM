@@ -4,12 +4,15 @@ import {
   BadgeCheck,
   Briefcase,
   CalendarDays,
+  Check,
+  CircleHelp,
   MapPin,
   Wallet,
 } from 'lucide-react'
 import { useId, useState } from 'react'
-import { useLocation, useNavigate, useParams } from 'react-router'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { PATHS } from '@/app/paths'
+import { CONTACTO_CENTRO } from '@/app/contacto'
 import { useSession } from '@/auth'
 import { candidatosRepo, empresasRepo, postulacionesRepo, useDatos, vacantesRepo } from '@/data'
 import { evaluarAfinidad } from '@/data/afinidad'
@@ -26,8 +29,6 @@ import {
   EmptyState,
   ErrorState,
   LoadingState,
-  PageHeader,
-  TagChip,
 } from '@/ui'
 import { REPOS_CATALOGO, vacanteDisponible } from './catalogo'
 import { ConfirmarPostulacion } from './ConfirmarPostulacion'
@@ -73,55 +74,73 @@ function Afinidad({ afinidad }: { afinidad: ReturnType<typeof evaluarAfinidad> }
       </div>
       {afinidad.porcentaje !== null && (
         <>
+          <p className={styles.etiquetaAfinidad}>
+            <strong>Competencias</strong>
+            <span>
+              {afinidad.cumple.length} de {afinidad.cumple.length + afinidad.pendiente.length}{' '}
+              cumplidas
+            </span>
+          </p>
           <progress
             className={styles.medidor}
             value={afinidad.porcentaje}
             max={100}
             aria-label="Afinidad con la vacante"
           />
-          <div className={styles.desglose}>
-            <h3>Competencias que cumples</h3>
-            {afinidad.cumple.length ? (
-              <ul>
-                {afinidad.cumple.map(({ nombre, nivel }) => (
-                  <li key={nombre}>
-                    {nombre} · {NIVEL_LABELS[nivel]}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className={styles.secundario}>
-                Aún no cumples el nivel de ninguna competencia requerida.
-              </p>
-            )}
-            <h3>Competencias por completar</h3>
-            {afinidad.pendiente.length ? (
-              <ul>
-                {afinidad.pendiente.map(({ nombre, nivel, puntos }) => (
-                  <li key={nombre}>
-                    {nombre} · {NIVEL_LABELS[nivel]}{' '}
-                    {puntos ? '(subir de nivel)' : '(agregar al perfil)'}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className={styles.secundario}>Cumples todas las competencias solicitadas.</p>
-            )}
-          </div>
           <details className={styles.explicacion}>
             <summary>¿Cómo se calcula?</summary>
-            <p>
-              Cada competencia suma un punto si cumples el nivel, medio si tienes uno menor y cero
-              si falta. El porcentaje divide los puntos obtenidos entre las competencias
-              solicitadas.
-            </p>
+            <div className={styles.desglose}>
+              <h3>Competencias que cumples</h3>
+              {afinidad.cumple.length ? (
+                <ul>
+                  {afinidad.cumple.map(({ nombre, nivel }) => (
+                    <li key={nombre}>
+                      {nombre} · {NIVEL_LABELS[nivel]}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className={styles.secundario}>
+                  Aún no cumples el nivel de ninguna competencia requerida.
+                </p>
+              )}
+              <h3>Competencias por completar</h3>
+              {afinidad.pendiente.length ? (
+                <ul>
+                  {afinidad.pendiente.map(({ nombre, nivel, puntos }) => (
+                    <li key={nombre}>
+                      {nombre} · {NIVEL_LABELS[nivel]}{' '}
+                      {puntos ? '(subir de nivel)' : '(agregar al perfil)'}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className={styles.secundario}>Cumples todas las competencias solicitadas.</p>
+              )}
+              <p className={styles.secundario}>
+                Cada competencia suma un punto si cumples el nivel, medio si tienes uno menor y cero
+                si falta. El porcentaje divide los puntos obtenidos entre las competencias
+                solicitadas.
+              </p>
+            </div>
           </details>
         </>
       )}
-      <Alert tone="info" title="Uso responsable de la afinidad">
-        Es una ayuda orientativa; la decisión la toma una persona. Comparamos únicamente
-        competencias y niveles requeridos.
-      </Alert>
+      <div className={styles.avisoAfinidad}>
+        <strong>
+          <CircleHelp size={14} aria-hidden="true" /> Uso responsable de la afinidad
+        </strong>
+        <p>
+          Es una ayuda orientativa. La decisión la toma una persona. Comparamos únicamente
+          competencias y niveles requeridos.
+        </p>
+      </div>
+      <div className={styles.enlacesAfinidad}>
+        <Link to={PATHS.privacidad}>Más información</Link>
+        <a href={`mailto:${CONTACTO_CENTRO.correo}?subject=Reporte%20de%20afinidad`}>
+          Reportar un error
+        </a>
+      </div>
     </Card>
   )
 }
@@ -168,8 +187,16 @@ export default function DetalleVacantePage() {
   const { vacante, candidato, empresa, postulacion } = datos
   const disponible = vacanteDisponible(vacante)
   const afinidad = evaluarAfinidad(candidato?.competencias ?? [], vacante.competenciasRequeridas)
+  const competenciasCumplidas = new Set(afinidad.cumple.map(({ nombre }) => nombre))
   return (
     <div className={cx(styles.pagina, candidato && styles.conAcciones)}>
+      <nav className={styles.migasDetalle} aria-label="Ruta de navegación">
+        <Link to={PATHS.candidato.inicio}>Portal del candidato</Link>
+        <span aria-hidden="true">/</span>
+        <Link to={volver}>Vacantes</Link>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{vacante.titulo}</span>
+      </nav>
       <ButtonLink
         className={styles.volver}
         to={volver}
@@ -180,19 +207,12 @@ export default function DetalleVacantePage() {
         Resultados
       </ButtonLink>
       <Card className={styles.cabeceraDetalle}>
-        <Avatar name={empresa.nombreComercial} size={64} decorative />
+        <Avatar name={empresa.nombreComercial} size={40} decorative />
         <div className={styles.empresaTitulo}>
-          <PageHeader
-            breadcrumbs={[
-              { label: 'Portal del candidato', to: PATHS.candidato.inicio },
-              { label: 'Vacantes', to: volver },
-              { label: 'Detalle' },
-            ]}
-            title={vacante.titulo}
-            badge={
-              <Badge tone={vacante.tipo === 'Empleo' ? 'brand' : 'info'}>{vacante.tipo}</Badge>
-            }
-          />
+          <div className={styles.tituloDetalle}>
+            <h1>{vacante.titulo}</h1>
+            <Badge tone={vacante.tipo === 'Empleo' ? 'brand' : 'info'}>{vacante.tipo}</Badge>
+          </div>
           <p className={styles.verificada}>
             {empresa.nombreComercial}
             {empresa.estado === 'Aprobada' && (
@@ -280,13 +300,27 @@ export default function DetalleVacantePage() {
                 <ul className={styles.etiquetas}>
                   {vacante.competenciasRequeridas.map(({ nombre, nivel }) => (
                     <li key={nombre}>
-                      <TagChip>{`${nombre} · ${NIVEL_LABELS[nivel]}`}</TagChip>
+                      <Badge
+                        tone={competenciasCumplidas.has(nombre) ? 'success' : 'neutral'}
+                        withDot={false}
+                      >
+                        {competenciasCumplidas.has(nombre) && (
+                          <Check size={13} aria-hidden="true" />
+                        )}
+                        {nombre} · {NIVEL_LABELS[nivel]}
+                      </Badge>
                     </li>
                   ))}
                 </ul>
               ) : (
                 <p>La empresa no especificó competencias.</p>
               )}
+            </section>
+            <section>
+              <h3>Condiciones</h3>
+              <p>
+                {vacante.tipo} · {vacante.modalidad} · {mostrarSalario(vacante)}
+              </p>
             </section>
           </Card>
         </div>

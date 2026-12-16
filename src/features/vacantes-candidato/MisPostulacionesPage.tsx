@@ -1,7 +1,16 @@
-import { Check, ChevronDown, ChevronUp, ClipboardList, Heart } from 'lucide-react'
+import {
+  CalendarDays,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  CircleCheck,
+  ClipboardList,
+  Heart,
+} from 'lucide-react'
 import { useId, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { PATHS } from '@/app/paths'
+import { CONTACTO_CENTRO } from '@/app/contacto'
 import { useSession } from '@/auth'
 import {
   ESTADO_POSTULACION_LABELS,
@@ -11,6 +20,7 @@ import {
   type Postulacion,
 } from '@/data'
 import { TONO_POSTULACION } from '@/features/vacantes-empresa/ats'
+import { leerCita } from '@/features/perfil/perfil'
 import { cx } from '@/lib/cx'
 import { formatDate } from '@/lib/format'
 import {
@@ -94,6 +104,11 @@ function RegistroPostulacion({
   const historial = postulacion.historial.length
     ? postulacion.historial
     : [{ estado: postulacion.estado, fecha: postulacion.fechaPostulacion }]
+  const notaEntrevista =
+    postulacion.estado === 'Entrevista'
+      ? historial.findLast(({ estado }) => estado === 'Entrevista')?.nota
+      : undefined
+  const cita = leerCita(notaEntrevista)
   return (
     <li className={styles.registroPostulacion}>
       <div className={cx(styles.filaPostulacion, expandida && styles.filaExpandida)}>
@@ -125,24 +140,52 @@ function RegistroPostulacion({
       <div id={historialId} className={styles.historialPostulacion} hidden={!expandida}>
         {expandida && (
           <>
-            <h4>Historial del proceso</h4>
-            <ol className={styles.eventosPostulacion}>
-              {historial.map(({ estado, fecha, nota }, indice) => (
-                <li key={`${fecha}-${indice}`}>
-                  <p>
-                    <strong>{ESTADO_POSTULACION_LABELS[estado]}</strong>
-                  </p>
-                  <time className={styles.secundario} dateTime={fecha}>
-                    {formatDate(new Date(fecha))} · {hora.format(new Date(fecha))}
-                  </time>
-                  {nota && <p>{nota}</p>}
-                </li>
-              ))}
-            </ol>
+            <div>
+              <h4>Historial del proceso</h4>
+              <ol className={styles.eventosPostulacion}>
+                {historial.map(({ estado, fecha, nota }, indice) => (
+                  <li key={`${fecha}-${indice}`}>
+                    {estado === 'Entrevista' ? (
+                      <CalendarDays size={15} aria-hidden="true" />
+                    ) : (
+                      <CircleCheck size={15} aria-hidden="true" />
+                    )}
+                    <p>
+                      <strong>{ESTADO_POSTULACION_LABELS[estado]}</strong>
+                    </p>
+                    <time className={styles.secundario} dateTime={fecha}>
+                      {formatDate(new Date(fecha))} · {hora.format(new Date(fecha))}
+                    </time>
+                    {nota && <p>{nota}</p>}
+                  </li>
+                ))}
+              </ol>
+            </div>
             {puedeRetirar(postulacion) && (
-              <Button size="sm" variant="secondary" onClick={retirar}>
-                Retirar postulación
-              </Button>
+              <aside className={styles.accionesSeguimiento} aria-label="Acciones de la postulación">
+                {postulacion.estado === 'Entrevista' && (
+                  <>
+                    <h4>Prepárate para tu entrevista</h4>
+                    <p>
+                      {cita
+                        ? `${formatDate(cita.fecha)}${cita.hora ? ` · ${cita.hora}` : ''}${cita.modalidad ? ` · ${cita.modalidad}` : ''}`
+                        : 'Consulta el historial para conocer los detalles de la entrevista.'}
+                    </p>
+                  </>
+                )}
+                <div className={styles.accionesEntrevista}>
+                  {postulacion.estado === 'Entrevista' && (
+                    <a
+                      href={`mailto:${CONTACTO_CENTRO.correo}?subject=Asesor%C3%ADa%20para%20entrevista`}
+                    >
+                      <CalendarDays size={14} aria-hidden="true" /> Agendar asesoría
+                    </a>
+                  )}
+                  <Button size="sm" variant="tertiary" onClick={retirar}>
+                    Retirar postulación
+                  </Button>
+                </div>
+              </aside>
             )}
           </>
         )}
@@ -249,7 +292,7 @@ export default function MisPostulacionesPage() {
   }
 
   return (
-    <div className={styles.pagina}>
+    <div className={cx(styles.pagina, styles.cabeceraPantalla)}>
       <PageHeader
         breadcrumbs={MIGAS}
         title="Mis postulaciones"
@@ -314,6 +357,13 @@ export default function MisPostulacionesPage() {
               },
             ]}
           />
+          {((tab === 'activas' && activas.length > 0) ||
+            (tab === 'finalizadas' && finalizadas.length > 0)) && (
+            <p className={styles.secundario}>
+              <strong>Etapas:</strong>{' '}
+              {ETAPAS.map((etapa) => ESTADO_POSTULACION_LABELS[etapa]).join(' → ')}
+            </p>
+          )}
         </div>
       )}
       <Modal
@@ -322,6 +372,7 @@ export default function MisPostulacionesPage() {
           if (!retirando) setObjetivo(null)
         }}
         title="Retirar postulación"
+        className={styles.retiro}
         description={`Se cerrará tu participación en «${objetivo?.vacante?.titulo ?? 'esta vacante'}». Podrás consultar el historial en Finalizadas.`}
         footer={
           <>
